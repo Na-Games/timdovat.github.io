@@ -1,0 +1,468 @@
+/*
+ * game.js — màn chơi: dựng phòng và đồ vật, nhận thao tác chạm / kéo / phóng to, và diễn hoạt các sự kiện
+ * do Engine (core.js) trả về. Mọi luật chơi nằm ở core.js; tệp này chỉ lo hiển thị và nhịp hoạt ảnh.
+ */
+(function () {
+  'use strict';
+  const SN = window.SN;
+  const { core, art, fx, audio, store } = SN;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const G = (SN.game = {});
+  const COST = (G.COST = { hint: 30, magnet: 60, undo: 20, box: 80, slot: 50, revive: 60 });
+
+  let E = null, lv = null, n = 0, els = null;
+  let over = true, paused = false, busy = 0, flights = 0;
+  let started = false, running = false, tStart = 0, tAcc = 0, timerId = 0;
+  let combo = 0, lastHit = 0, maxCombo = 0;
+  let boxUI = [null, null, null];
+  const inFlight = new Set();
+  const view = { s: 1, x: 0, y: 0 };
+  let tutTimer = 0, tutStep = 0;
+  const timers = new Set();
+  const after = (ms, fn) => { const id = setTimeout(() => { timers.delete(id); fn(); }, store.d.calm ? ms * 0.5 : ms); timers.add(id); };
+
+  function init() {
+    els = {
+      scr: $('#scr-game'), vp: $('#viewport'), world: $('#world'), room: $('#room'), items: $('#items'),
+      boxes: $('#boxes'), tray: $('#tray'), boost: $('#boosters'), praise: $('#praise'), tut: $('#tut'),
+      name: $('#g-name'), time: $('#g-time'), timer: $('#g-timer'),
+    };
+    els.boxes.innerHTML = '<div class="bslot"></div><div class="bslot"></div><div class="bslot"></div>';
+    const vp = els.vp;
+    vp.addEventListener('pointerdown', onDown);
+    vp.addEventListener('pointermove', onMove);
+    vp.addEventListener('pointerup', onUp);
+    vp.addEventListener('pointercancel', onUp);
+    vp.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, view.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: false });
+    els.boost.addEventListener('click', (e) => { const b = e.target.closest('[data-boost]'); if (b) useBoost(b.dataset.boost); });
+    els.boxes.addEventListener('click', (e) => { if (e.target.closest('.box.locked')) unlockBox(); });
+    els.tray.addEventListener('click', (e) => { if (e.target.closest('.slot.lock')) unlockSlot(); });
+    els.tut.addEventListener('click', () => { if (els.tut.classList.contains('block')) tutNext(); });
+    window.addEventListener('resize', applyView);
+  }
+
+  /* ---------- bắt đầu màn ---------- */
+  G.start = function (num) {
+    if (!els) init();
+    timers.forEach(clearTimeout); timers.clear();
+    n = num; lv = core.genLevel(n); E = new core.Engine(lv);
+    over = false; paused = false; busy = 0; flights = 0; combo = 0; maxCombo = 0; lastHit = 0;
+    inFlight.clear(); started = false; running = false; tAcc = 0; clearInterval(timerId);
+    showTime(0); tutHide();
+    view.s = 1; view.x = 0; view.y = 0; applyView();
+    const pal = art.PALS[lv.pal];
+    els.scr.style.setProperty('--wall', lv.kind === 'garden' ? pal.sky : pal.wall);
+    els.room.innerHTML = art.room(lv.kind, lv.pal);
+    els.items.innerHTML = '';
+    $('#fly').innerHTML = ''; els.praise.innerHTML = '';
+    [...E.items.values()].sort((a, b) => a.z - b.z).forEach((it, i) => els.items.appendChild(mkItem(it, 250 + i * 18)));
+    refreshBlocked();
+    for (let s = 0; s < 3; s++) setSlot(s, E.boxes[s], true);
+    renderTray(); renderBoost(); G.relabel(); G.applySettings();
+    SN.app.updateCoins();
+    if (n === 1 && !store.d.tut.intro) after(1300, () => { tutStep = 1; tutShow(SN.t('tut1'), fx.center(els.boxes), { block: true, r: 0.36 }); });
+  };
+  G.level = () => n;
+  G.info = () => lv;
+  G.relabel = function () {
+    if (!lv) return;
+    els.name.textContent = SN.t('r_' + lv.kind);
+    boxUI.forEach((ui) => { if (ui) boxText(ui); });
+  };
+  G.applySettings = function () {
+    if (!els) return;
+    els.scr.classList.toggle('assist', !!store.d.assist);
+    els.scr.classList.toggle('bigtray', !!store.d.bigTray);
+    els.timer.style.visibility = store.d.timer ? 'visible' : 'hidden';
+  };
+
+  /* ---------- đồ vật ---------- */
+  function mkItem(it, delay) {
+    const d = document.createElement('div');
+    d.className = 'item' + (delay !== undefined ? ' in' : '');
+    d.dataset.id = it.id;
+    d.style.cssText = `left:${it.x / 10}%;top:${it.y / 15}%;width:${it.size / 10}%;--r:${it.rot}deg;z-index:${it.z};--d:${delay || 0}ms`;
+    d.innerHTML = art.item(it.type, it.col);
+    return d;
+  }
+  const itemEl = (id) => els.items.querySelector(`.item[data-id="${id}"]`);
+  const svgOf = (it) => art.item(it.type, it.col);
+  function itemRect(el, it) { const c = fx.center(el); return { x: c.x, y: c.y, w: el.offsetWidth * view.s, rot: it.rot }; }
+  function refreshBlocked() {
+    els.items.querySelectorAll('.item').forEach((el) => el.classList.toggle('blk', E.blk.has(+el.dataset.id)));
+  }
+  // đưa một món từ khay trở lại phòng
+  function returnToScene(it, from, delay) {
+    const el = mkItem(it);
+    el.style.opacity = '0';
+    els.items.appendChild(el);
+    const to = itemRect(el, it);
+    flights++;
+    fx.fly(svgOf(it), { x: from.x, y: from.y, w: from.w * 0.85 }, to, { delay: delay || 0, dur: 480, arc: 0.1 }).then(() => {
+      flights--; el.style.opacity = ''; el.classList.add('pop');
+      audio.sfx('land'); refreshBlocked(); settle();
+    });
+  }
+
+  /* ---------- hộp ---------- */
+  function setSlot(slot, box, enter) {
+    const host = els.boxes.children[slot];
+    host.innerHTML = '';
+    boxUI[slot] = null;
+    if (box) {
+      const d = document.createElement('div');
+      d.className = 'box' + (enter ? ' enter' : '');
+      d.style.setProperty('--c', core.CATS[box.cat].color);
+      d.style.setProperty('--d', slot * 90 + 'ms');
+      d.innerHTML = `<div class="b-in"></div><div class="b-peek"></div><div class="b-body"><div class="b-row"><i class="b-ico">${art.item(core.CATS[box.cat].icon, 0)}</i><b class="b-name"></b></div><span class="b-cnt"></span></div><div class="b-lid"></div><div class="b-ok">${art.icon('check')}</div>`;
+      host.appendChild(d);
+      boxUI[slot] = { el: d, box, shown: 0, slot };
+      boxText(boxUI[slot]);
+    } else if (slot === 2 && E.slots < 3) {
+      host.innerHTML = `<button class="box locked">${art.icon('plus')}<span>${art.icon('coin')}${COST.box}</span></button>`;
+    }
+  }
+  function boxText(ui) {
+    const name = SN.t('c_' + ui.box.cat), nm = $('.b-name', ui.el);
+    nm.textContent = name;
+    nm.className = 'b-name' + (name.length > 11 ? ' l3' : name.length > 7 ? ' l2' : '');
+    $('.b-cnt', ui.el).textContent = ui.shown + ' / ' + ui.box.cap;
+  }
+  function boxTarget(ui) { const c = fx.center($('.b-in', ui.el)); return { x: c.x, y: c.y, w: fx.W * 0.085 }; }
+  function landInBox(ui, it) {
+    ui.shown++;
+    boxText(ui);
+    const peek = $('.b-peek', ui.el);
+    const m = document.createElement('i');
+    m.innerHTML = svgOf(it); m.style.rotate = ((it.id * 37) % 40) - 20 + 'deg';
+    peek.appendChild(m);
+    while (peek.children.length > 4) peek.firstChild.remove();
+    ui.el.classList.remove('bump'); void ui.el.offsetWidth; ui.el.classList.add('bump');
+    const c = boxTarget(ui);
+    fx.burst(c.x, c.y, { n: 7, speed: 0.6, life: 0.5, gravity: 10, colors: ['#fff', core.CATS[ui.box.cat].color, '#ffe08a'] });
+    audio.sfx('land');
+    if (ui.shown >= ui.box.cap && ui.box.state === 'closing' && !ui.closing) closeBox(ui);
+  }
+  function closeBox(ui) {
+    ui.closing = true; busy++;
+    ui.el.classList.add('done');
+    audio.sfx('box'); audio.vibrate(30);
+    const c = fx.center(ui.el);
+    fx.burst(c.x, c.y, { type: 'star', n: 12, speed: 0.9, life: 0.9, gravity: 30, colors: ['#ffd56b', '#fff6c4', '#ffb86b'] });
+    praise(SN.t('packed'), c.x, c.y + fx.W * 0.2, 'sm');
+    after(640, () => {
+      ui.el.classList.add('leave'); audio.sfx('whoosh');
+      after(360, () => {
+        const before = E.tray.map((it) => it.id);
+        const rects = before.map((id, i) => fx.center(els.tray.children[i]));
+        const r = E.replace(ui.slot);
+        setSlot(ui.slot, r.box, true);
+        if (r.box) audio.sfx('newbox');
+        renderTray();
+        absorbInto(boxUI[ui.slot], r.absorbed, before, rects);
+        if (r.tossed !== null) {
+          returnToScene(E.items.get(r.tossed), rects[before.indexOf(r.tossed)], 260);
+          if (!store.d.tut.toss) { store.d.tut.toss = 1; store.save(); after(500, () => tutShow(SN.t('tut5'), fx.center(els.tray), { auto: 3600, r: 0.3 })); }
+        }
+        refreshBlocked();
+        busy--; settle();
+      });
+    });
+  }
+  function absorbInto(ui, ids, before, rects) {
+    ids.forEach((id, k) => {
+      const it = E.items.get(id), from = rects[before.indexOf(id)];
+      flights++;
+      fx.fly(svgOf(it), { x: from.x, y: from.y, w: from.w * 0.85 }, boxTarget(ui), { delay: 240 + k * 110, arc: 0.06 }).then(() => { flights--; landInBox(ui, it); settle(); });
+    });
+  }
+  function unlockBox() {
+    if (over || E.slots >= 3) return;
+    if (!store.spend(COST.box)) return SN.app.toast(SN.t('noCoins'));
+    SN.app.updateCoins(); audio.sfx('coin');
+    const before = E.tray.map((it) => it.id), rects = before.map((id, i) => fx.center(els.tray.children[i]));
+    const r = E.unlockBox();
+    setSlot(2, r.box, true);
+    renderTray();
+    if (boxUI[2]) absorbInto(boxUI[2], r.absorbed, before, rects);
+  }
+
+  /* ---------- khay chờ ---------- */
+  function renderTray() {
+    let h = '';
+    for (let i = 0; i < 7; i++) {
+      if (i < E.traySlots) {
+        const it = E.tray[i];
+        h += `<div class="slot">${it && !inFlight.has(it.id) ? svgOf(it) : ''}</div>`;
+      } else h += `<button class="slot lock">${art.icon('coin')}<b>${COST.slot}</b></button>`;
+    }
+    els.tray.innerHTML = h;
+    els.tray.classList.toggle('warn', E.tray.length >= E.traySlots - 1 && E.tray.length > 0);
+  }
+  function unlockSlot() {
+    if (over || E.traySlots >= 7) return;
+    if (!store.spend(COST.slot)) return SN.app.toast(SN.t('noCoins'));
+    SN.app.updateCoins(); audio.sfx('coin');
+    E.unlockTray(); renderTray();
+  }
+
+  /* ---------- chạm vào đồ ---------- */
+  function tapItem(el, px, py) {
+    if (over || paused) return;
+    const id = +el.dataset.id, it = E.items.get(id);
+    const res = E.tap(id);
+    if (!res) return;
+    if (res.type === 'blocked') {
+      combo = 0;
+      el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      res.by.filter((b) => !E.blk.has(b)).slice(0, 3).forEach((b) => { const o = itemEl(b); if (o) { o.classList.remove('nudge'); void o.offsetWidth; o.classList.add('nudge'); } });
+      audio.sfx('blocked'); audio.vibrate(20);
+      if (!store.d.tut.blocked) { store.d.tut.blocked = 1; store.save(); tutShow(SN.t('tut3'), fx.center(el), { auto: 3400, r: 0.16 }); }
+      return;
+    }
+    if (res.type === 'full') {
+      els.tray.classList.remove('shake'); void els.tray.offsetWidth; els.tray.classList.add('shake');
+      audio.sfx('blocked'); SN.app.toast(SN.t('trayWait'));
+      return;
+    }
+    startTimer();
+    if (tutStep === 2) { tutStep = 0; tutHide(); }
+    const from = itemRect(el, it);
+    el.remove();
+    refreshBlocked();
+    if (res.type === 'box') {
+      const now = performance.now();
+      combo = now - lastHit < 2600 ? combo + 1 : 1; lastHit = now; maxCombo = Math.max(maxCombo, combo);
+      audio.sfx('pick', combo); audio.vibrate(10);
+      const pr = { 3: 'p1', 5: 'p2', 8: 'p3', 12: 'p4' }[combo];
+      if (pr) praise(SN.t(pr), px, py - fx.W * 0.08);
+      const ui = boxUI[res.slot];
+      flights++;
+      fx.fly(svgOf(it), from, boxTarget(ui)).then(() => { flights--; landInBox(ui, it); settle(); });
+    } else {
+      combo = 0;
+      audio.sfx('tray'); audio.vibrate(25);
+      inFlight.add(id);
+      const c = fx.center(els.tray.children[res.index]);
+      flights++;
+      fx.fly(svgOf(it), from, { x: c.x, y: c.y, w: c.w * 0.85 }, { arc: 0.1 }).then(() => {
+        flights--; inFlight.delete(id); renderTray();
+        if (!store.d.tut.tray) { store.d.tut.tray = 1; store.save(); tutShow(SN.t('tut4'), fx.center(els.tray), { auto: 3600, r: 0.3 }); }
+        settle();
+      });
+    }
+  }
+  function settle() {
+    if (over || busy || flights) return;
+    if (E.isWin() && !E.closing()) return win();
+    if (E.isFail()) fail();
+  }
+
+  /* ---------- thắng / thua ---------- */
+  function win() {
+    over = true; pauseTimer();
+    const time = Math.max(1, Math.round(tAcc / 1000));
+    const stars = time <= lv.t3 ? 3 : time <= lv.t2 ? 2 : 1;
+    const reward = 15 + stars * 10 + Math.min(maxCombo, 15);
+    const d = store.d, prev = d.levels[n];
+    const newBest = !prev || time < prev.best;
+    d.levels[n] = { stars: Math.max(stars, prev ? prev.stars : 0), best: newBest ? time : prev.best };
+    d.unlocked = Math.max(d.unlocked, Math.min(n + 1, core.TOTAL_LEVELS));
+    if (!prev) d.newPhotos = (d.newPhotos || 0) + 1;
+    d.first = false; d.tut.intro = 1;
+    store.earn(reward);
+    after(450, () => { audio.sfx('win'); fx.confetti(); SN.app.winModal({ n, time, stars, reward, best: d.levels[n].best, newBest: newBest && !!prev, lv }); });
+  }
+  function fail() {
+    over = true; pauseTimer();
+    audio.sfx('fail'); audio.vibrate([40, 60, 40]);
+    els.tray.classList.remove('shake'); void els.tray.offsetWidth; els.tray.classList.add('shake');
+    after(500, () => SN.app.failModal({ n }));
+  }
+  G.revive = function () {
+    const rects = E.tray.map((it, i) => fx.center(els.tray.children[i]));
+    const items = E.tray.slice();
+    E.revive();
+    renderTray();
+    items.forEach((it, i) => returnToScene(it, rects[i], i * 90));
+    over = false; resumeTimer();
+  };
+
+  /* ---------- trợ giúp ---------- */
+  function renderBoost() {
+    els.boost.querySelectorAll('[data-boost]').forEach((b) => {
+      const k = b.dataset.boost, c = store.d.boost[k];
+      $('em', b).innerHTML = c > 0 ? c : art.icon('coin') + COST[k];
+      $('em', b).classList.toggle('price', !(c > 0));
+    });
+  }
+  function pay(kind) {
+    if (store.d.boost[kind] > 0) { store.d.boost[kind]--; store.save(); renderBoost(); return true; }
+    if (store.spend(COST[kind])) { SN.app.updateCoins(); audio.sfx('coin'); return true; }
+    SN.app.toast(SN.t('noCoins'));
+    return false;
+  }
+  function useBoost(kind) {
+    if (over || paused || !E) return;
+    if (kind === 'hint') {
+      const id = E.hint();
+      if (id === null) return SN.app.toast(SN.t('noUse'));
+      if (!pay(kind)) return;
+      const el = itemEl(id);
+      el.classList.remove('hintfx'); void el.offsetWidth; el.classList.add('hintfx');
+      const c = fx.center(el);
+      fx.burst(c.x, c.y, { n: 12, speed: 0.8, life: 0.8, gravity: 0, colors: ['#fff', '#ffe08a'] });
+      audio.sfx('hint');
+    } else if (kind === 'undo') {
+      if (!E.tray.length || inFlight.size) return SN.app.toast(SN.t('trayEmpty'));
+      if (!pay(kind)) return;
+      const from = fx.center(els.tray.children[E.tray.length - 1]);
+      const id = E.undo();
+      renderTray();
+      returnToScene(E.items.get(id), from, 0);
+      audio.sfx('whoosh');
+    } else if (kind === 'magnet') {
+      const can = E.boxes.some((b) => b && b.state === 'open' && b.count < b.cap);
+      if (!can) return SN.app.toast(SN.t('noUse'));
+      if (!pay(kind)) return;
+      const r = E.magnet();
+      if (!r) return;
+      startTimer();
+      const ui = boxUI[r.slot];
+      audio.sfx('hint');
+      r.ids.forEach((id, k) => {
+        const el = itemEl(id), it = E.items.get(id), from = itemRect(el, it);
+        el.remove(); flights++;
+        fx.fly(svgOf(it), from, boxTarget(ui), { delay: k * 130 }).then(() => { flights--; landInBox(ui, it); settle(); });
+      });
+      refreshBlocked();
+    }
+  }
+
+  /* ---------- đồng hồ ---------- */
+  function showTime(ms) { els.time.textContent = SN.app.fmtTime(Math.floor(ms / 1000)); }
+  function tick() { if (running) showTime(tAcc + performance.now() - tStart); }
+  function startTimer() {
+    if (started || over) return;
+    started = true; running = true; tStart = performance.now();
+    timerId = setInterval(tick, 250);
+  }
+  function pauseTimer() { if (running) { tAcc += performance.now() - tStart; running = false; } }
+  function resumeTimer() { if (started && !running && !over) { running = true; tStart = performance.now(); } }
+  G.pause = function () { paused = true; pauseTimer(); };
+  G.resume = function () { paused = false; resumeTimer(); };
+  G.stop = function () { over = true; pauseTimer(); clearInterval(timerId); timers.forEach(clearTimeout); timers.clear(); tutHide(); };
+  G.active = () => !!E && !over;
+
+  /* ---------- lời khen ---------- */
+  function praise(text, x, y, cls) {
+    const d = document.createElement('div');
+    d.className = 'praise ' + (cls || '');
+    d.textContent = text;
+    d.style.left = Math.max(fx.W * 0.2, Math.min(fx.W * 0.8, x)) + 'px';
+    d.style.top = y + 'px';
+    els.praise.appendChild(d);
+    setTimeout(() => d.remove(), 1100);
+  }
+
+  /* ---------- hướng dẫn ---------- */
+  function tutShow(text, c, o) {
+    clearTimeout(tutTimer);
+    const t = els.tut;
+    t.className = 'on' + (o.block ? ' block' : '');
+    t.style.setProperty('--x', c.x + 'px');
+    t.style.setProperty('--y', c.y + 'px');
+    t.style.setProperty('--r', fx.W * (o.r || 0.2) + 'px');
+    $('p', t).textContent = text;
+    $('.tut-cat', t).innerHTML = art.cat();
+    const bub = $('.tut-bub', t), below = c.y < fx.H * 0.5;
+    bub.style.top = below ? c.y + fx.W * (o.r || 0.2) + fx.W * 0.06 + 'px' : '';
+    bub.style.bottom = below ? '' : fx.H - c.y + fx.W * (o.r || 0.2) + fx.W * 0.06 + 'px';
+    const ar = $('.tut-arrow', t);
+    ar.style.display = o.arrow ? 'block' : 'none';
+    if (o.arrow) { ar.style.left = c.x + 'px'; ar.style.top = c.y - fx.W * 0.13 + 'px'; }
+    if (o.auto) tutTimer = setTimeout(tutHide, o.auto);
+  }
+  function tutHide() { clearTimeout(tutTimer); if (els) els.tut.className = ''; }
+  function tutNext() {
+    audio.sfx('click');
+    if (tutStep === 1) {
+      const id = E.hint(), el = id !== null && itemEl(id);
+      store.d.tut.intro = 1; store.save();
+      if (!el) { tutStep = 0; return tutHide(); }
+      tutStep = 2;
+      tutShow(SN.t('tut2'), fx.center(el), { r: 0.15, arrow: true });
+    } else tutHide();
+  }
+
+  /* ---------- kéo, phóng to, chạm ---------- */
+  const ptrs = new Map();
+  let moved = false, downT = 0, pinch = null;
+  function applyView() {
+    if (!els) return;
+    const W = els.vp.clientWidth, H = els.vp.clientHeight;
+    view.s = core.clamp(view.s, 1, 2.6);
+    view.x = core.clamp(view.x, W - W * view.s, 0);
+    view.y = core.clamp(view.y, H - H * view.s, 0);
+    els.world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`;
+  }
+  function zoomAt(cx, cy, ns) {
+    const r = els.vp.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
+    const wx = (px - view.x) / view.s, wy = (py - view.y) / view.s;
+    view.s = core.clamp(ns, 1, 2.6);
+    view.x = px - wx * view.s; view.y = py - wy * view.s;
+    applyView();
+  }
+  function onDown(e) {
+    try { els.vp.setPointerCapture(e.pointerId); } catch (err) { /* con trỏ đã mất */ }
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
+    if (ptrs.size === 1) { moved = false; downT = performance.now(); }
+    if (ptrs.size === 2) {
+      moved = true;
+      const [a, b] = [...ptrs.values()];
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: view.s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+    }
+  }
+  function onMove(e) {
+    const p = ptrs.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (ptrs.size === 1) {
+      if (Math.hypot(p.x - p.sx, p.y - p.sy) > 9) moved = true;
+      if (moved && view.s > 1) { view.x += dx; view.y += dy; applyView(); }
+    } else if (ptrs.size === 2 && pinch) {
+      const [a, b] = [...ptrs.values()];
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      view.x += mx - pinch.mx; view.y += my - pinch.my; pinch.mx = mx; pinch.my = my;
+      zoomAt(mx, my, (pinch.s * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.d);
+    }
+  }
+  function onUp(e) {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) pinch = null;
+    if (e.type === 'pointerup' && !moved && ptrs.size === 0 && performance.now() - downT < 600) hitTest(e.clientX, e.clientY);
+  }
+  // tìm món đồ dưới điểm chạm; đồ mảnh (bút, thước) khó trúng nên dò thêm một vòng quanh điểm chạm
+  function hitTest(x, y) {
+    const probe = (px, py) => { const el = document.elementFromPoint(px, py); return el && el.closest ? el.closest('.item') : null; };
+    let el = probe(x, y);
+    const rad = Math.max(8, fx.W * 0.022);
+    for (let i = 0; i < 8 && !el; i++) el = probe(x + Math.cos((i * Math.PI) / 4) * rad, y + Math.sin((i * Math.PI) / 4) * rad);
+    if (!el) return;
+    const r = els.scr.getBoundingClientRect(); // đổi sang toạ độ sân khấu
+    tapItem(el, x - r.left, y - r.top);
+  }
+
+  G.renderBoost = renderBoost;
+  // Kiểm thử: tự chơi bằng nước đi gợi ý (?lv=3&auto=150 = mỗi 150 ms chạm một lần).
+  G.autoPlay = function (ms) {
+    const id = setInterval(() => {
+      if (over) return clearInterval(id);
+      if (els.tut.classList.contains('block')) return tutNext();
+      const h = E.hint(), el = h !== null && itemEl(h);
+      if (el) { const c = fx.center(el); tapItem(el, c.x, c.y); }
+    }, Math.max(60, ms || 200));
+  };
+})();

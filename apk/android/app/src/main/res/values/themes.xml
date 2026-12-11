@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.SnugNook" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/snug_bg</item>
+        <item name="android:statusBarColor">@color/snug_bg</item>
+        <item name="android:navigationBarColor">@color/snug_bg</item>
+    </style>
+</resources>

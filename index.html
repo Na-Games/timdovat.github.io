@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-theme="mint">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#bfe6d2">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Snug Nook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+ <div id="app">
+
+  <!-- Màn tải -->
+  <section id="scr-loading" class="screen bgpat on">
+    <div class="logo" data-logo></div>
+    <div class="load-wrap">
+      <div class="load-bar"><i id="load-fill"></i><span class="load-cat" id="load-cat"></span></div>
+      <p class="load-txt"><span data-i18n="loading"></span> <b id="load-pct">0%</b></p>
+      <p class="load-tip" id="load-tip"></p>
+    </div>
+  </section>
+
+  <!-- Trang chủ -->
+  <section id="scr-home" class="screen bgpat">
+    <div class="topbar">
+      <button class="ibtn" data-act="settings" data-ic="gear" aria-label="Settings"></button>
+      <button class="pill hearts" data-act="hearts"><i data-ic="heart"></i><b class="h-count">5</b><span class="h-time"></span></button>
+      <div class="pill coins"><i data-ic="coin"></i><b class="coin-val">0</b></div>
+    </div>
+    <div class="logo float" data-logo></div>
+    <p class="tagline" data-i18n="tagline"></p>
+    <div class="home-stars"><i data-ic="star"></i><b id="home-stars">0</b></div>
+    <div class="home-bottom">
+      <button class="sq" data-act="levels"><i data-ic="list"></i><span data-i18n="levels"></span></button>
+      <button class="btn pri play" data-act="play"><span data-i18n="play"></span><i data-ic="heart"></i></button>
+      <button class="sq" data-act="album"><em class="bubble" id="album-new" data-i18n="isNew"></em><i data-ic="photo"></i><span data-i18n="album"></span></button>
+    </div>
+    <p class="home-level" id="home-level"></p>
+  </section>
+
+  <!-- Danh sách cấp độ -->
+  <section id="scr-levels" class="screen bgpat">
+    <div class="head">
+      <button class="ibtn ghost" data-act="home" data-ic="back" aria-label="Back"></button>
+      <h1 class="ttl" data-i18n="levels"></h1>
+      <button class="ibtn ghost" data-act="starinfo" data-ic="help" aria-label="Help"></button>
+    </div>
+    <div class="book lv-book"><div class="page" id="lv-page"></div></div>
+    <div class="pager">
+      <button class="btn sec jump" data-act="lv-back" aria-label="-10">&laquo;</button>
+      <button class="btn sec" data-act="lv-prev" data-i18n="prev"></button>
+      <b id="lv-pg">1 / 167</b>
+      <button class="btn sec" data-act="lv-next" data-i18n="next"></button>
+      <button class="btn sec jump" data-act="lv-fwd" aria-label="+10">&raquo;</button>
+    </div>
+  </section>
+
+  <!-- Album -->
+  <section id="scr-album" class="screen bgpat">
+    <div class="head">
+      <button class="ibtn ghost" data-act="home" data-ic="back" aria-label="Back"></button>
+      <h1 class="ttl" data-i18n="album"></h1>
+      <span class="ibtn ghost blank"></span>
+    </div>
+    <div class="book al-book">
+      <div class="al-cover"></div>
+      <div class="al-rings"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="page" id="al-page"></div>
+    </div>
+    <div class="pager">
+      <button class="btn sec jump" data-act="al-back" aria-label="-10">&laquo;</button>
+      <button class="btn sec" data-act="al-prev" data-i18n="prev"></button>
+      <b id="al-pg">1 / 334</b>
+      <button class="btn sec" data-act="al-next" data-i18n="next"></button>
+      <button class="btn sec jump" data-act="al-fwd" aria-label="+10">&raquo;</button>
+    </div>
+  </section>
+
+  <!-- Màn chơi -->
+  <section id="scr-game" class="screen">
+    <div id="viewport">
+      <div id="world">
+        <div id="scene">
+          <div id="room"></div>
+          <div class="rays"></div>
+          <div id="items"></div>
+          <div class="glow"></div>
+        </div>
+      </div>
+    </div>
+    <div id="hud">
+      <div class="g-top">
+        <button class="ibtn" data-act="pause" data-ic="gear" aria-label="Settings"></button>
+        <div class="g-title"><b id="g-name"></b><span id="g-timer"><i data-ic="clock"></i><em id="g-time">00:00</em></span></div>
+        <div class="pill coins"><i data-ic="coin"></i><b class="coin-val">0</b></div>
+      </div>
+      <div id="boxes"></div>
+      <div id="tray"></div>
+    </div>
+    <div id="boosters">
+      <button class="boost" data-boost="hint"><i data-ic="search"></i><em></em><span data-i18n="hint"></span></button>
+      <button class="boost" data-boost="undo"><i data-ic="undo"></i><em></em><span data-i18n="undo"></span></button>
+      <button class="boost" data-boost="magnet"><i data-ic="magnet"></i><em></em><span data-i18n="magnet"></span></button>
+    </div>
+    <div id="praise"></div>
+    <div id="tut"><div class="tut-bub"><i class="tut-cat"></i><p></p><small data-i18n="tapGo"></small></div><div class="tut-arrow"></div></div>
+  </section>
+
+  <div id="fly"></div>
+  <div id="modals"></div>
+  <div id="toast"></div>
+  <div id="wipe"><i></i></div>
+  <canvas id="fx"></canvas>
+ </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/store.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/game.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

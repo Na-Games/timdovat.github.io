@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Linh vat meo (ve lai tu catHead trong js/art.js), nam gon trong vung an toan cua adaptive icon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="54" android:translateY="70" android:scaleX="0.56" android:scaleY="0.56">
+        <path
+            android:pathData="M-44,8c-8,-44 0,-66 6,-72l22,22c10,-4 22,-4 32,0l22,-22c6,6 14,28 6,72z"
+            android:fillColor="#F7B267"
+            android:strokeColor="#4B3527"
+            android:strokeWidth="7"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M-36,-50l14,14M36,-50L22,-36"
+            android:strokeColor="#F9D3A4"
+            android:strokeWidth="7"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M-9,-40v12M0,-43v14M9,-40v12"
+            android:strokeColor="#E08C3C"
+            android:strokeWidth="5"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M-26,-12q7,-9 14,0M12,-12q7,-9 14,0"
+            android:strokeColor="#4B3527"
+            android:strokeWidth="5"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M-5,-2h10l-5,6z"
+            android:fillColor="#E8698A"
+            android:strokeColor="#4B3527"
+            android:strokeWidth="3"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M-37,0a7,7 0 1,0 14,0a7,7 0 1,0 -14,0M23,0a7,7 0 1,0 14,0a7,7 0 1,0 -14,0"
+            android:fillColor="#FF9D8A"
+            android:fillAlpha="0.6" />
+    </group>
+</vector>

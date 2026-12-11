@@ -1,0 +1,394 @@
+/*
+ * app.js — khởi động, chuyển màn hình, trang chủ, danh sách cấp độ, album (lật trang), cài đặt và các hộp thoại.
+ * Thử nhanh bằng tham số địa chỉ: ?lv=5 (vào thẳng màn 5), ?scr=home|levels|album, ?m=settings|win|fail|stars|how.
+ */
+(function () {
+  'use strict';
+  const SN = window.SN;
+  const { core, art, fx, audio, store } = SN;
+  const t = SN.t;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const ic = art.icon;
+  const A = (SN.app = {});
+  const PER_LV = 12, PER_AL = 6, TOTAL = core.TOTAL_LEVELS;
+  const REFILL_COST = 100;
+  const THEMES = { mint: ['#bfe6d2', '#ff8f7a'], honey: ['#ffdc8f', '#ef6f8f'], sakura: ['#ffd6e0', '#7fb4ee'], night: ['#3b3566', '#ffb86b'] };
+  let cur = 'loading', lvPage = 0, alPage = 0, switching = false;
+  const LV_PAGES = Math.ceil(TOTAL / PER_LV), AL_PAGES = Math.ceil(TOTAL / PER_AL), JUMP = 10;
+  // lật sách: by = số trang (âm là lật lùi); nút « » nhảy 10 trang cho danh sách dài
+  function turnLv(by) { const old = lvPage, p = core.clamp(old + by, 0, LV_PAGES - 1); if (p === old) return; lvPage = p; if (!renderLevels(by < 0 ? 'prev' : 'next')) lvPage = old; }
+  function turnAl(by) { const old = alPage, p = core.clamp(old + by, 0, AL_PAGES - 1); if (p === old) return; alPage = p; if (!renderAlbum(by < 0 ? 'prev' : 'next')) alPage = old; }
+
+  A.fmtTime = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  A.updateCoins = () => $$('.coin-val').forEach((e) => { e.textContent = store.d.coins; });
+  const stars = (n) => [0, 1, 2].map((i) => ic(i < n ? 'star' : 'star0')).join('');
+  const kindOf = core.kindOf;
+
+  let toastT = 0;
+  A.toast = function (msg) {
+    const el = $('#toast');
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1700);
+  };
+
+  /* ---------- chuyển màn ---------- */
+  function show(name) {
+    $$('.screen').forEach((s) => s.classList.toggle('on', s.id === 'scr-' + name));
+    cur = name;
+  }
+  A.go = function (name, cb) {
+    if (switching) return;
+    switching = true;
+    const w = $('#wipe');
+    if (store.d.calm) { show(name); if (cb) cb(); switching = false; return; }
+    audio.sfx('whoosh');
+    w.className = 'in';
+    setTimeout(() => {
+      show(name); if (cb) cb();
+      w.className = 'out';
+      setTimeout(() => { w.className = ''; switching = false; }, 430);
+    }, 380);
+  };
+  function applyTheme() {
+    document.documentElement.dataset.theme = store.d.theme;
+    const m = $('meta[name=theme-color]'); if (m) m.content = THEMES[store.d.theme][0];
+    $('#app').classList.toggle('calm', !!store.d.calm);
+  }
+
+  /* ---------- hộp thoại ---------- */
+  A.modal = function (o) {
+    const m = document.createElement('div');
+    m.className = 'modal ' + (o.cls || '') + ((o.titleKey ? t(o.titleKey) : o.title || '').length > 9 ? ' longttl' : '');
+    m.innerHTML = `<div class="m-card"><div class="m-head"><h2 class="ttl"${o.titleKey ? ` data-i18n="${o.titleKey}"` : ''}>${o.titleKey ? t(o.titleKey) : o.title || ''}</h2>${o.closable === false ? '' : `<button class="m-x" data-close aria-label="Close">${ic('close')}</button>`}</div><div class="m-body">${o.html}</div></div>`;
+    $('#modals').appendChild(m);
+    void m.offsetWidth; // ép trình duyệt tính bố cục trước để hiệu ứng mở chạy
+    m.classList.add('on');
+    let closed = false;
+    m.close = function (silent) {
+      if (closed) return; closed = true;
+      m.classList.remove('on');
+      setTimeout(() => m.remove(), 230);
+      if (!silent && o.onClose) o.onClose();
+    };
+    m.addEventListener('click', (e) => {
+      if (e.target.closest('[data-close]') || (o.closable !== false && e.target === m)) { audio.sfx('click'); m.close(); return; }
+      const b = e.target.closest('[data-do]');
+      if (b && o.on && o.on[b.dataset.do]) { audio.sfx('click'); o.on[b.dataset.do](m, b); }
+    });
+    return m;
+  };
+  A.confirm = function (text, yes) {
+    A.modal({ title: '?', html: `<p>${text}</p><div class="m-btns"><button class="btn sec" data-close>${t('cancel')}</button><button class="btn pri" data-do="yes">${t('yes')}</button></div>`, on: { yes: (m) => { m.close(true); yes(); } } });
+  };
+
+  /* ---------- trang chủ ---------- */
+  function renderHome() {
+    const d = store.d;
+    A.updateCoins();
+    $('#home-level').textContent = t('levelN', { n: Math.min(d.unlocked, TOTAL) });
+    $('#home-stars').textContent = store.stars() + ' / ' + TOTAL * 3;
+    $('#album-new').classList.toggle('on', d.newPhotos > 0);
+    tickHearts();
+  }
+  function tickHearts() {
+    const ms = store.nextHeartMs(), d = store.d;
+    $$('.h-count').forEach((e) => { e.textContent = d.hearts; });
+    $$('.h-time').forEach((e) => { e.textContent = d.hearts >= store.MAX_HEARTS ? t('full') : A.fmtTime(Math.ceil(ms / 1000)); });
+  }
+  function heartsModal() {
+    const body = () => {
+      const d = store.d, full = d.hearts >= store.MAX_HEARTS;
+      return `<div class="hearts-big">${Array.from({ length: store.MAX_HEARTS }, (_, i) => `<i class="${i < d.hearts ? '' : 'off'}">${ic('heart')}</i>`).join('')}</div>` +
+        `<p>${full ? t('full') : t('noHeartsDesc') + ' <b class="h-time"></b>'}</p>` +
+        `<div class="m-col"><button class="btn pri" data-do="refill" ${full ? 'disabled' : ''}>${t('refill')} ${ic('coin')} ${REFILL_COST}</button></div>`;
+    };
+    A.modal({
+      title: store.d.hearts > 0 ? ic('heart') : t('noHearts'), html: body(),
+      on: { refill: (m) => {
+        if (!store.spend(REFILL_COST)) return A.toast(t('noCoins'));
+        store.d.hearts = store.MAX_HEARTS; store.d.heartTs = 0; store.save();
+        audio.sfx('coin'); renderHome(); m.close();
+      } },
+    });
+    tickHearts();
+  }
+  A.startLevel = function (n) {
+    store.tickHearts();
+    if (store.d.hearts <= 0) return heartsModal();
+    A.go('game', () => SN.game.start(n));
+  };
+  function leaveGame(cost) {
+    if (cost) store.useHeart();
+    SN.game.stop();
+    A.go('home', renderHome);
+  }
+  function retryGame() {
+    store.useHeart();
+    if (store.d.hearts <= 0) { SN.game.stop(); A.go('home', () => { renderHome(); heartsModal(); }); return; }
+    const n = SN.game.level();
+    A.go('game', () => SN.game.start(n));
+  }
+
+  /* ---------- lật trang ---------- */
+  function flip(page, render, dir) {
+    if (page._busy) return false;
+    if (store.d.calm || !dir) { page.innerHTML = ''; render(page); return true; }
+    page._busy = true;
+    audio.sfx('flip');
+    const leaf = document.createElement('div'), front = document.createElement('div'), back = document.createElement('div');
+    leaf.className = 'leaf ' + dir; front.className = 'face front'; back.className = 'face back';
+    leaf.append(front, back);
+    if (dir === 'next') { while (page.firstChild) front.appendChild(page.firstChild); render(page); }
+    else render(front);
+    page.appendChild(leaf);
+    setTimeout(() => {
+      if (dir === 'prev') { [...page.children].forEach((c) => { if (c !== leaf) c.remove(); }); while (front.firstChild) page.appendChild(front.firstChild); }
+      leaf.remove(); page._busy = false;
+    }, 770);
+    return true;
+  }
+
+  /* ---------- danh sách cấp độ ---------- */
+  function lvHTML(p) {
+    let h = '<div class="pg lv-grid">';
+    for (let i = 0; i < PER_LV; i++) {
+      const n = p * PER_LV + i + 1;
+      if (n > TOTAL) { h += '<div class="lv none"></div>'; continue; }
+      const rec = store.d.levels[n], tag = `<span class="lv-tag">${t('levelN', { n })}</span>`;
+      if (n <= store.d.unlocked) h += `<button class="lv ${rec ? 'done' : 'cur'}" data-n="${n}">${tag}<b class="lv-name">${t('r_' + kindOf(n))}</b><span class="lv-stars">${stars(rec ? rec.stars : 0)}</span><span class="lv-time">${ic('clock')}${rec ? A.fmtTime(rec.best) : '--:--'}</span></button>`;
+      else h += `<div class="lv lock">${tag}${ic('lock')}<b>${t('locked')}</b></div>`;
+    }
+    return h + '</div>';
+  }
+  function renderLevels(dir) {
+    const pages = LV_PAGES;
+    if (!flip($('#lv-page'), (el) => { el.insertAdjacentHTML('beforeend', lvHTML(lvPage)); }, dir)) return false;
+    $('#lv-pg').textContent = lvPage + 1 + ' / ' + pages;
+    document.querySelectorAll('[data-act="lv-prev"],[data-act="lv-back"]').forEach((b) => { b.disabled = lvPage <= 0; });
+    document.querySelectorAll('[data-act="lv-next"],[data-act="lv-fwd"]').forEach((b) => { b.disabled = lvPage >= pages - 1; });
+    return true;
+  }
+  function starModal() {
+    const lv = core.genLevel(Math.min(store.d.unlocked, TOTAL));
+    A.modal({
+      titleKey: 'starRating',
+      html: `<div class="sr"><b>${t('cleared')}</b><span>${stars(1)}</span></div><div class="sr"><b>${t('within', { t: A.fmtTime(lv.t2) })}</b><span>${stars(2)}</span></div><div class="sr"><b>${t('within', { t: A.fmtTime(lv.t3) })}</b><span>${stars(3)}</span></div>` +
+        `<p class="note" style="margin-top:3cqw"><b>${t('levelN', { n: lv.n })}</b> · ${t('starNote')}</p><div class="m-col"><button class="btn pri" data-close>${t('ok')}</button></div>`,
+    });
+  }
+
+  /* ---------- album ---------- */
+  const palCache = {};
+  const palOf = (n) => (palCache[n] !== undefined ? palCache[n] : (palCache[n] = core.genLevel(n).pal));
+  function alHTML(p) {
+    let h = `<div class="pg"><div class="al-title"><span>${t('ch' + ((p % 8) + 1))}${p >= 8 ? ' · ' + (Math.floor(p / 8) + 1) : ''}</span></div><div class="ph-grid">`;
+    for (let i = 0; i < PER_AL; i++) {
+      const n = p * PER_AL + i + 1, rec = store.d.levels[n], rot = ((n * 53) % 7) - 3;
+      if (rec) h += `<button class="ph" data-photo="${n}" style="rotate:${rot * 0.7}deg"><span class="ph-img">${art.room(kindOf(n), palOf(n))}</span><em>${n} · ${stars(rec.stars)}</em></button>`;
+      else h += `<button class="ph lock" data-photo="${n}" style="rotate:${rot * 0.7}deg"><span class="ph-img"><span>${ic('lock')}${t('locked')}</span></span><em>${n}</em></button>`;
+    }
+    return h + '</div></div>';
+  }
+  function renderAlbum(dir) {
+    const pages = AL_PAGES;
+    if (!flip($('#al-page'), (el) => { el.insertAdjacentHTML('beforeend', alHTML(alPage)); }, dir)) return false;
+    $('#al-pg').textContent = alPage + 1 + ' / ' + pages;
+    document.querySelectorAll('[data-act="al-prev"],[data-act="al-back"]').forEach((b) => { b.disabled = alPage <= 0; });
+    document.querySelectorAll('[data-act="al-next"],[data-act="al-fwd"]').forEach((b) => { b.disabled = alPage >= pages - 1; });
+    return true;
+  }
+  function photoModal(n) {
+    const rec = store.d.levels[n];
+    if (!rec) return A.toast(t('photoLocked', { n }));
+    A.modal({ title: t('r_' + kindOf(n)), html: `<div class="photo-big">${art.room(kindOf(n), palOf(n))}</div><p class="win-lv">${t('levelN', { n })} · ${t('best')} ${A.fmtTime(rec.best)}</p><div class="lv-stars" style="justify-content:center;font-size:9cqw">${stars(rec.stars)}</div>` });
+  }
+
+  /* ---------- cài đặt ---------- */
+  A.settings = function (inGame) {
+    const d = store.d;
+    let leaving = false;
+    const row = (icon, key, ctl) => `<div class="set-row"><i>${ic(icon)}</i><label data-i18n="${key}">${t(key)}</label>${ctl}</div>`;
+    const tg = (k, on) => `<button class="tg${(on === undefined ? d[k] : on) ? ' on' : ''}" data-tg="${k}"><i>${ic('check')}</i></button>`;
+    const rng = (k) => `<input type="range" min="0" max="100" step="5" value="${d[k]}" data-rng="${k}" style="--v:${d[k]}%">`;
+    const html =
+      row('music', 'music', rng('music')) + row('sound', 'sound', rng('sound')) + row('vibrate', 'vibrate', tg('vibrate')) +
+      row('globe', 'language', `<select data-sel="lang">${SN.i18n.LANGS.map((l) => `<option value="${l.id}"${l.id === d.lang ? ' selected' : ''}>${l.name}</option>`).join('')}</select>`) +
+      row('palette', 'theme', `<div class="swatches">${Object.keys(THEMES).map((k) => `<button class="sw${k === d.theme ? ' on' : ''}" data-theme-pick="${k}" style="--a:${THEMES[k][0]};--b:${THEMES[k][1]}" aria-label="${k}"></button>`).join('')}</div>`) +
+      row('eye', 'assist', tg('assist')) + row('clock', 'showTimer', tg('timer')) + row('spark', 'calm', tg('calm')) +
+      row('search', 'bigItems', tg('bigTray')) + row('expand', 'fullscreen', tg('fs', !!document.fullscreenElement)) +
+      `<div class="set-links"><button class="link" data-do="how" data-i18n="howTo">${t('howTo')}</button>${inGame ? '' : `<button class="link danger" data-do="reset" data-i18n="reset">${t('reset')}</button>`}</div>` +
+      (inGame ? `<div class="set-game"><button class="btn sec sqb" data-do="home" aria-label="Home">${ic('home')}</button><button class="btn sec" data-do="retry"><span data-i18n="retry">${t('retry')}</span>${ic('heart')}</button><button class="btn pri wide" data-do="cont"><span data-i18n="cont">${t('cont')}</span>${ic('play')}</button></div>` : '') +
+      `<p class="ver">Snug Nook · v1.0</p>`;
+    const m = A.modal({
+      titleKey: 'settings', html, cls: 'settings',
+      onClose: () => { store.save(); if (inGame && !leaving) SN.game.resume(); },
+      on: {
+        how: () => howModal(),
+        reset: (mm) => A.confirm(t('resetAsk'), () => { store.reset(); mm.close(true); renderHome(); }),
+        cont: (mm) => mm.close(),
+        home: (mm) => A.confirm(t('quitAsk'), () => { leaving = true; mm.close(true); store.save(); leaveGame(true); }),
+        retry: (mm) => { leaving = true; mm.close(true); store.save(); retryGame(); },
+      },
+    });
+    m.addEventListener('input', (e) => {
+      const k = e.target.dataset.rng;
+      if (!k) return;
+      d[k] = +e.target.value;
+      e.target.style.setProperty('--v', d[k] + '%');
+      audio.setVolume(d.music, d.sound);
+      if (k === 'sound') audio.sfx('click');
+    });
+    m.addEventListener('change', (e) => {
+      if (e.target.dataset.sel !== 'lang') return;
+      d.lang = e.target.value; store.save();
+      SN.i18n.setLang(d.lang); SN.i18n.apply(document); A.refresh();
+    });
+    m.addEventListener('click', (e) => {
+      const g = e.target.closest('[data-tg]'), sw = e.target.closest('[data-theme-pick]');
+      if (g) {
+        const k = g.dataset.tg;
+        audio.sfx('click');
+        if (k === 'fs') {
+          const on = !document.fullscreenElement;
+          try { on ? document.documentElement.requestFullscreen() : document.exitFullscreen(); } catch (err) { /* không hỗ trợ */ }
+          g.classList.toggle('on', on);
+          return;
+        }
+        d[k] = !d[k]; g.classList.toggle('on', d[k]); store.save();
+        if (k === 'vibrate' && d[k]) audio.vibrate(40);
+        applyTheme(); SN.game.applySettings();
+      }
+      if (sw) {
+        audio.sfx('click');
+        d.theme = sw.dataset.themePick; store.save(); applyTheme();
+        $$('.sw', m).forEach((x) => x.classList.toggle('on', x === sw));
+      }
+    });
+    return m;
+  };
+  function howModal() {
+    A.modal({ titleKey: 'howTo', html: `<ol class="how">${[1, 2, 3, 4, 5, 6].map((i) => `<li>${t('how' + i)}</li>`).join('')}</ol><div class="m-col"><button class="btn pri" data-close>${t('ok')}</button></div>` });
+  }
+  // đổi ngôn ngữ: vẽ lại những chỗ chữ được ghép bằng mã
+  A.refresh = function () {
+    renderHome();
+    if (cur === 'levels') renderLevels();
+    if (cur === 'album') renderAlbum();
+    SN.game.relabel();
+  };
+
+  /* ---------- thắng / thua ---------- */
+  A.winModal = function (r) {
+    const last = r.n >= TOTAL;
+    const m = A.modal({
+      titleKey: 'win', cls: 'win', closable: false,
+      html: `<div class="win-pic">${art.room(r.lv.kind, r.lv.pal)}<i class="shine"></i></div>` +
+        `<p class="win-lv">${t('levelN', { n: r.n })} · ${t('r_' + r.lv.kind)}</p>` +
+        `<div><span class="win-time">${ic('clock')}${A.fmtTime(r.time)}</span>${r.newBest ? `<span class="badge">${t('newBest')}</span>` : ''}</div>` +
+        `<div class="win-stars">${[0, 1, 2].map((i) => `<i class="ws" style="--i:${i}">${ic(i < r.stars ? 'star' : 'star0')}</i>`).join('')}</div>` +
+        `<div class="win-reward">${t('reward')} ${ic('coin')} +${r.reward}</div>` +
+        `<div class="m-btns"><button class="btn sec sqb" data-do="home" aria-label="Home">${ic('home')}</button>${last ? '' : `<button class="btn pri" data-do="next">${t('nextLevel')}${ic('play')}</button>`}</div>`,
+      on: {
+        home: (mm) => { mm.close(true); leaveGame(false); },
+        next: (mm) => { mm.close(true); A.startLevel(r.n + 1); },
+      },
+    });
+    for (let i = 0; i < r.stars; i++) setTimeout(() => {
+      if (!m.isConnected) return;
+      audio.sfx('star');
+      const c = fx.center($$('.ws', m)[i]);
+      fx.burst(c.x, c.y, { type: 'star', n: 8, speed: 0.7, life: 0.7, gravity: 20, colors: ['#ffd56b', '#fff6c4'] });
+    }, 620 + i * 320);
+    A.updateCoins();
+    return m;
+  };
+  A.failModal = function () {
+    const cost = SN.game.COST.revive;
+    A.modal({
+      titleKey: 'fail', cls: 'fail', closable: false,
+      html: `<div class="fail-art"><i></i><i></i><i></i></div><p>${t('failDesc')}</p>` +
+        `<div class="m-col"><button class="btn pri" data-do="revive">${t('revive')} ${ic('coin')} ${cost}</button>` +
+        `<div class="m-btns" style="margin:0"><button class="btn sec sqb" data-do="home" aria-label="Home">${ic('home')}</button><button class="btn sec" data-do="retry">${t('retry')}${ic('heart')}</button></div></div>`,
+      on: {
+        revive: (mm) => {
+          if (!store.spend(cost)) return A.toast(t('noCoins'));
+          A.updateCoins(); audio.sfx('coin'); mm.close(true); SN.game.revive();
+        },
+        home: (mm) => { mm.close(true); leaveGame(true); },
+        retry: (mm) => { mm.close(true); retryGame(); },
+      },
+    });
+  };
+
+  /* ---------- thao tác chung ---------- */
+  const ACT = {
+    settings: () => A.settings(false),
+    pause: () => { if (!SN.game.active()) return; SN.game.pause(); A.settings(true); },
+    hearts: heartsModal,
+    play: () => A.startLevel(Math.min(store.d.unlocked, TOTAL)),
+    levels: () => { lvPage = Math.floor((Math.min(store.d.unlocked, TOTAL) - 1) / PER_LV); A.go('levels', () => renderLevels()); },
+    album: () => { store.d.newPhotos = 0; store.save(); alPage = Math.floor((core.clamp(store.d.unlocked - 1, 1, TOTAL) - 1) / PER_AL); A.go('album', () => renderAlbum()); },
+    home: () => A.go('home', renderHome),
+    starinfo: starModal,
+    'lv-prev': () => turnLv(-1), 'lv-next': () => turnLv(1), 'lv-back': () => turnLv(-JUMP), 'lv-fwd': () => turnLv(JUMP),
+    'al-prev': () => turnAl(-1), 'al-next': () => turnAl(1), 'al-back': () => turnAl(-JUMP), 'al-fwd': () => turnAl(JUMP),
+  };
+  function bind() {
+    document.addEventListener('pointerdown', () => audio.unlock(), { passive: true });
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-act]');
+      if (a && ACT[a.dataset.act]) { audio.sfx('click'); ACT[a.dataset.act](); return; }
+      const lv = e.target.closest('button.lv[data-n]');
+      if (lv) { audio.sfx('click'); A.startLevel(+lv.dataset.n); return; }
+      const ph = e.target.closest('[data-photo]');
+      if (ph) { audio.sfx('click'); photoModal(+ph.dataset.photo); }
+    });
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) store.save(); });
+    setInterval(() => { if (cur === 'home' || $('.h-time')) tickHearts(); }, 1000);
+  }
+
+  /* ---------- khởi động ---------- */
+  function boot() {
+    store.load();
+    const q = new URLSearchParams(location.search);
+    if (q.get('lang')) store.d.lang = q.get('lang');   // thử nhanh: ?lang=vi&theme=night
+    if (THEMES[q.get('theme')]) store.d.theme = q.get('theme');
+    SN.i18n.setLang(store.d.lang);
+    applyTheme();
+    audio.setVolume(store.d.music, store.d.sound);
+    $$('[data-ic]').forEach((e) => { e.innerHTML = ic(e.dataset.ic); });
+    $$('[data-logo]').forEach((e) => { e.innerHTML = art.logo(); });
+    $('#load-cat').innerHTML = art.cat();
+    $('#wipe i').innerHTML = art.cat();
+    SN.i18n.apply(document);
+    fx.init();
+    bind();
+    renderHome();
+
+    const first = store.d.first;
+    const tips = ['tip1', 'tip2', 'tip3', 'tip4'];
+    let pct = 0, tip = Math.floor(Math.random() * tips.length);
+    $('#load-tip').textContent = t(tips[tip]);
+    const done = () => {
+      const scr = q.get('scr');
+      if (q.get('lv')) A.go('game', () => { SN.game.start(core.clamp(+q.get('lv') || 1, 1, TOTAL)); if (q.get('auto')) SN.game.autoPlay(+q.get('auto')); });
+      else if (scr === 'levels') ACT.levels();
+      else if (scr === 'album') ACT.album();
+      else if (first && !scr) A.go('game', () => SN.game.start(1)); // lần đầu mở game: vào thẳng màn 1 có hướng dẫn
+      else A.go('home', renderHome);
+      const m = q.get('m');
+      if (m) setTimeout(() => ({ settings: () => A.settings(false), stars: starModal, how: howModal, hearts: heartsModal, pause: () => ACT.pause(), fail: () => A.failModal(), win: () => A.winModal({ n: 3, time: 46, stars: 3, reward: 52, lv: core.genLevel(3), newBest: true }) }[m] || (() => {}))(), 900);
+    };
+    const speed = q.get('fast') ? 100 : first ? 9 : 14;
+    const timer = setInterval(() => {
+      pct = Math.min(100, pct + speed * (0.5 + Math.random()));
+      $('#load-fill').style.width = pct + '%';
+      $('#load-cat').style.left = pct + '%';
+      $('#load-pct').textContent = Math.round(pct) + '%';
+      if (pct >= 100) { clearInterval(timer); setTimeout(done, 350); }
+    }, 180);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

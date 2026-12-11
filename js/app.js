@@ -132,9 +132,11 @@
 
   /* ---------- lật trang ---------- */
   function flip(page, render, dir) {
-    if (page._busy) return false;
+    if (page._finishFlip) {
+      if (dir) return false;
+      page._finishFlip();
+    }
     if (store.d.calm || !dir) { page.innerHTML = ''; render(page); return true; }
-    page._busy = true;
     audio.sfx('flip');
     const leaf = document.createElement('div'), front = document.createElement('div'), back = document.createElement('div');
     leaf.className = 'leaf ' + dir; front.className = 'face front'; back.className = 'face back';
@@ -142,11 +144,40 @@
     if (dir === 'next') { while (page.firstChild) front.appendChild(page.firstChild); render(page); }
     else render(front);
     page.appendChild(leaf);
-    setTimeout(() => {
+    page._finishFlip = () => {
+      clearTimeout(timer);
       if (dir === 'prev') { [...page.children].forEach((c) => { if (c !== leaf) c.remove(); }); while (front.firstChild) page.appendChild(front.firstChild); }
-      leaf.remove(); page._busy = false;
-    }, 770);
+      leaf.remove(); page._finishFlip = null;
+    };
+    const timer = setTimeout(page._finishFlip, 770);
     return true;
+  }
+  function bindSwipe(book, turn) {
+    let start = null, swiped = false;
+    book.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) { start = null; return; }
+      if (e.button !== 0) return;
+      swiped = false;
+      start = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    book.addEventListener('touchmove', (e) => {
+      if (!start || !e.cancelable || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const dx = Math.abs(touch.clientX - start.x), dy = Math.abs(touch.clientY - start.y);
+      if (dx > 12 && dx > dy) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('pointerup', (e) => {
+      if (!start || e.pointerId !== start.id) return;
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      start = null;
+      if (Math.abs(dx) < Math.max(32, book.clientWidth * .12) || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      swiped = true;
+      requestAnimationFrame(() => turn(dx < 0 ? 1 : -1));
+    });
+    document.addEventListener('pointercancel', (e) => { if (start?.id === e.pointerId) start = null; });
+    book.addEventListener('click', (e) => {
+      if (swiped && e.detail) { e.preventDefault(); e.stopPropagation(); swiped = false; }
+    }, true);
   }
 
   /* ---------- danh sách cấp độ ---------- */
@@ -182,9 +213,11 @@
   const palCache = {};
   const palOf = (n) => (palCache[n] !== undefined ? palCache[n] : (palCache[n] = core.genLevel(n).pal));
   function alHTML(p) {
-    let h = `<div class="pg"><div class="al-title"><span>${t('ch' + ((p % 8) + 1))}${p >= 8 ? ' · ' + (Math.floor(p / 8) + 1) : ''}</span></div><div class="ph-grid">`;
+    const { title, accent } = SN.i18n.albumChapter(p);
+    let h = `<div class="pg"><div class="al-title" style="--chapter:${accent}"><span>${title}</span></div><div class="ph-grid">`;
     for (let i = 0; i < PER_AL; i++) {
       const n = p * PER_AL + i + 1, rec = store.d.levels[n], rot = ((n * 53) % 7) - 3;
+      if (n > TOTAL) break;
       if (rec) h += `<button class="ph" data-photo="${n}" style="rotate:${rot * 0.7}deg"><span class="ph-img">${art.room(kindOf(n), palOf(n))}</span><em>${n} · ${stars(rec.stars)}</em></button>`;
       else h += `<button class="ph lock" data-photo="${n}" style="rotate:${rot * 0.7}deg"><span class="ph-img"><span>${ic('lock')}${t('locked')}</span></span><em>${n}</em></button>`;
     }
@@ -205,18 +238,52 @@
   }
 
   /* ---------- cài đặt ---------- */
+  const languageName = (id) => (SN.i18n.LANGS.find((lang) => lang.id === id) || SN.i18n.LANGS[0]).name;
+  function chooseLanguage(settings, opener) {
+    const name = $('span', opener);
+    const options = SN.i18n.LANGS.map(({ id, name }) => {
+      const active = id === document.documentElement.lang;
+      return `<button class="lang-option" data-do="language" data-lang="${id}" aria-pressed="${active}"><span lang="${id}">${name}</span>${ic('check')}</button>`;
+    }).join('');
+    const picker = A.modal({
+      titleKey: 'language', cls: 'language-picker', html: `<div class="lang-list">${options}</div>`,
+      onClose: () => { settings.inert = false; opener.focus(); },
+      on: { language: (mm, option) => {
+        store.d.lang = option.dataset.lang; store.save();
+        name.textContent = languageName(store.d.lang);
+        name.lang = store.d.lang;
+        SN.i18n.setLang(store.d.lang); SN.i18n.apply(document); A.refresh();
+        mm.close();
+      } },
+    });
+    settings.inert = true;
+    $('.m-card', picker).setAttribute('role', 'dialog');
+    $('.m-card', picker).setAttribute('aria-modal', 'true');
+    $('.m-card', picker).setAttribute('aria-labelledby', 'language-picker-title');
+    $('.ttl', picker).id = 'language-picker-title';
+    $('[aria-pressed="true"]', picker).focus();
+    picker.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); picker.close(); }
+      if (e.key !== 'Tab') return;
+      const buttons = $$('button', picker);
+      const index = buttons.indexOf(document.activeElement);
+      if ((!e.shiftKey && index === buttons.length - 1) || (e.shiftKey && index === 0)) {
+        e.preventDefault(); buttons[e.shiftKey ? buttons.length - 1 : 0].focus();
+      }
+    });
+  }
   A.settings = function (inGame) {
     const d = store.d;
     let leaving = false;
     const row = (icon, key, ctl) => `<div class="set-row"><i>${ic(icon)}</i><label data-i18n="${key}">${t(key)}</label>${ctl}</div>`;
-    const tg = (k, on) => `<button class="tg${(on === undefined ? d[k] : on) ? ' on' : ''}" data-tg="${k}"><i>${ic('check')}</i></button>`;
+    const tg = (k) => `<button class="tg${d[k] ? ' on' : ''}" data-tg="${k}"><i>${ic('check')}</i></button>`;
     const rng = (k) => `<input type="range" min="0" max="100" step="5" value="${d[k]}" data-rng="${k}" style="--v:${d[k]}%">`;
     const html =
       row('music', 'music', rng('music')) + row('sound', 'sound', rng('sound')) + row('vibrate', 'vibrate', tg('vibrate')) +
-      row('globe', 'language', `<select data-sel="lang">${SN.i18n.LANGS.map((l) => `<option value="${l.id}"${l.id === d.lang ? ' selected' : ''}>${l.name}</option>`).join('')}</select>`) +
+      row('globe', 'language', `<button class="lang-trigger" data-do="language" aria-haspopup="dialog" aria-describedby="language-label"><span lang="${document.documentElement.lang}">${languageName(d.lang)}</span>${ic('chevron')}</button>`) +
       row('palette', 'theme', `<div class="swatches">${Object.keys(THEMES).map((k) => `<button class="sw${k === d.theme ? ' on' : ''}" data-theme-pick="${k}" style="--a:${THEMES[k][0]};--b:${THEMES[k][1]}" aria-label="${k}"></button>`).join('')}</div>`) +
       row('eye', 'assist', tg('assist')) + row('clock', 'showTimer', tg('timer')) + row('spark', 'calm', tg('calm')) +
-      row('search', 'bigItems', tg('bigTray')) + row('expand', 'fullscreen', tg('fs', !!document.fullscreenElement)) +
+      row('search', 'bigItems', tg('bigTray')) +
       `<div class="set-links"><button class="link" data-do="how" data-i18n="howTo">${t('howTo')}</button>${inGame ? '' : `<button class="link danger" data-do="reset" data-i18n="reset">${t('reset')}</button>`}</div>` +
       (inGame ? `<div class="set-game"><button class="btn sec sqb" data-do="home" aria-label="Home">${ic('home')}</button><button class="btn sec" data-do="retry"><span data-i18n="retry">${t('retry')}</span>${ic('heart')}</button><button class="btn pri wide" data-do="cont"><span data-i18n="cont">${t('cont')}</span>${ic('play')}</button></div>` : '') +
       `<p class="ver">Snug Nook · v1.0</p>`;
@@ -224,6 +291,7 @@
       titleKey: 'settings', html, cls: 'settings',
       onClose: () => { store.save(); if (inGame && !leaving) SN.game.resume(); },
       on: {
+        language: chooseLanguage,
         how: () => howModal(),
         reset: (mm) => A.confirm(t('resetAsk'), () => { store.reset(); mm.close(true); renderHome(); }),
         cont: (mm) => mm.close(),
@@ -231,6 +299,7 @@
         retry: (mm) => { leaving = true; mm.close(true); store.save(); retryGame(); },
       },
     });
+    $('[data-i18n="language"]', m).id = 'language-label';
     m.addEventListener('input', (e) => {
       const k = e.target.dataset.rng;
       if (!k) return;
@@ -239,22 +308,11 @@
       audio.setVolume(d.music, d.sound);
       if (k === 'sound') audio.sfx('click');
     });
-    m.addEventListener('change', (e) => {
-      if (e.target.dataset.sel !== 'lang') return;
-      d.lang = e.target.value; store.save();
-      SN.i18n.setLang(d.lang); SN.i18n.apply(document); A.refresh();
-    });
     m.addEventListener('click', (e) => {
       const g = e.target.closest('[data-tg]'), sw = e.target.closest('[data-theme-pick]');
       if (g) {
         const k = g.dataset.tg;
         audio.sfx('click');
-        if (k === 'fs') {
-          const on = !document.fullscreenElement;
-          try { on ? document.documentElement.requestFullscreen() : document.exitFullscreen(); } catch (err) { /* không hỗ trợ */ }
-          g.classList.toggle('on', on);
-          return;
-        }
         d[k] = !d[k]; g.classList.toggle('on', d[k]); store.save();
         if (k === 'vibrate' && d[k]) audio.vibrate(40);
         applyTheme(); SN.game.applySettings();
@@ -335,6 +393,8 @@
     'al-prev': () => turnAl(-1), 'al-next': () => turnAl(1), 'al-back': () => turnAl(-JUMP), 'al-fwd': () => turnAl(JUMP),
   };
   function bind() {
+    bindSwipe($('.lv-book'), turnLv);
+    bindSwipe($('.al-book'), turnAl);
     document.addEventListener('pointerdown', () => audio.unlock(), { passive: true });
     document.addEventListener('click', (e) => {
       const a = e.target.closest('[data-act]');
@@ -358,7 +418,7 @@
     SN.i18n.setLang(store.d.lang);
     applyTheme();
     audio.setVolume(store.d.music, store.d.sound);
-    $$('[data-ic]').forEach((e) => { e.innerHTML = ic(e.dataset.ic); });
+    $$('[data-ic]').forEach((e) => { e.innerHTML = ic(e.dataset.ic, !!e.closest('#scr-game')); });
     $$('[data-logo]').forEach((e) => { e.innerHTML = art.logo(); });
     $('#load-cat').innerHTML = art.cat();
     $('#wipe i').innerHTML = art.cat();

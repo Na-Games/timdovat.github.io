@@ -7,6 +7,7 @@
   const SN = window.SN;
   const { core, art, fx, audio, store } = SN;
   const $ = (s, r) => (r || document).querySelector(s);
+  const icon = (name) => art.icon(name, true);
   const G = (SN.game = {});
   const COST = (G.COST = { hint: 30, magnet: 60, undo: 20, box: 80, slot: 50, revive: 60 });
 
@@ -37,7 +38,10 @@
     els.boost.addEventListener('click', (e) => { const b = e.target.closest('[data-boost]'); if (b) useBoost(b.dataset.boost); });
     els.boxes.addEventListener('click', (e) => { if (e.target.closest('.box.locked')) unlockBox(); });
     els.tray.addEventListener('click', (e) => { if (e.target.closest('.slot.lock')) unlockSlot(); });
-    els.tut.addEventListener('click', () => { if (els.tut.classList.contains('block')) tutNext(); });
+    els.tut.addEventListener('click', (e) => {
+      if (e.target.closest('.tut-skip')) { audio.sfx('click'); finishIntro(); return; }
+      if (els.tut.classList.contains('block')) tutNext();
+    });
     window.addEventListener('resize', applyView);
   }
 
@@ -48,11 +52,11 @@
     n = num; lv = core.genLevel(n); E = new core.Engine(lv);
     over = false; paused = false; busy = 0; flights = 0; combo = 0; maxCombo = 0; lastHit = 0;
     inFlight.clear(); started = false; running = false; tAcc = 0; clearInterval(timerId);
-    showTime(0); tutHide();
+    showTime(0); tutStep = 0; tutHide();
     view.s = 1; view.x = 0; view.y = 0; applyView();
-    const pal = art.PALS[lv.pal];
-    els.scr.style.setProperty('--wall', lv.kind === 'garden' ? pal.sky : pal.wall);
-    els.room.innerHTML = art.room(lv.kind, lv.pal);
+    const room = art.playRoom(lv.kind, lv.pal);
+    els.scr.style.setProperty('--wall', room.wall);
+    els.room.innerHTML = room.svg;
     els.items.innerHTML = '';
     $('#fly').innerHTML = ''; els.praise.innerHTML = '';
     [...E.items.values()].sort((a, b) => a.z - b.z).forEach((it, i) => els.items.appendChild(mkItem(it, 250 + i * 18)));
@@ -60,7 +64,10 @@
     for (let s = 0; s < 3; s++) setSlot(s, E.boxes[s], true);
     renderTray(); renderBoost(); G.relabel(); G.applySettings();
     SN.app.updateCoins();
-    if (n === 1 && !store.d.tut.intro) after(1300, () => { tutStep = 1; tutShow(SN.t('tut1'), fx.center(els.boxes), { block: true, r: 0.36 }); });
+    if (n === 1 && !store.d.tut.intro) {
+      tutStep = 1;
+      tutShow(SN.t('tut1'), fx.center(els.boxes), { block: true, r: 0.36 });
+    }
   };
   G.level = () => n;
   G.info = () => lv;
@@ -68,6 +75,7 @@
     if (!lv) return;
     els.name.textContent = SN.t('r_' + lv.kind);
     boxUI.forEach((ui) => { if (ui) boxText(ui); });
+    if (tutStep) $('.tut-bub p', els.tut).textContent = SN.t('tut' + tutStep);
   };
   G.applySettings = function () {
     if (!els) return;
@@ -114,12 +122,12 @@
       d.className = 'box' + (enter ? ' enter' : '');
       d.style.setProperty('--c', core.CATS[box.cat].color);
       d.style.setProperty('--d', slot * 90 + 'ms');
-      d.innerHTML = `<div class="b-in"></div><div class="b-peek"></div><div class="b-body"><div class="b-row"><i class="b-ico">${art.item(core.CATS[box.cat].icon, 0)}</i><b class="b-name"></b></div><span class="b-cnt"></span></div><div class="b-lid"></div><div class="b-ok">${art.icon('check')}</div>`;
+      d.innerHTML = `<div class="b-in"></div><div class="b-peek"></div><div class="b-body"><div class="b-row"><i class="b-ico">${art.item(core.CATS[box.cat].icon, 0)}</i><b class="b-name"></b></div><span class="b-cnt"></span></div><div class="b-lid"></div><div class="b-ok">${icon('check')}</div>`;
       host.appendChild(d);
       boxUI[slot] = { el: d, box, shown: 0, slot };
       boxText(boxUI[slot]);
     } else if (slot === 2 && E.slots < 3) {
-      host.innerHTML = `<button class="box locked">${art.icon('plus')}<span>${art.icon('coin')}${COST.box}</span></button>`;
+      host.innerHTML = `<button class="box locked">${icon('plus')}<span>${icon('coin')}${COST.box}</span></button>`;
     }
   }
   function boxText(ui) {
@@ -194,7 +202,7 @@
       if (i < E.traySlots) {
         const it = E.tray[i];
         h += `<div class="slot">${it && !inFlight.has(it.id) ? svgOf(it) : ''}</div>`;
-      } else h += `<button class="slot lock">${art.icon('coin')}<b>${COST.slot}</b></button>`;
+      } else h += `<button class="slot lock">${icon('coin')}<b>${COST.slot}</b></button>`;
     }
     els.tray.innerHTML = h;
     els.tray.classList.toggle('warn', E.tray.length >= E.traySlots - 1 && E.tray.length > 0);
@@ -217,7 +225,7 @@
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
       res.by.filter((b) => !E.blk.has(b)).slice(0, 3).forEach((b) => { const o = itemEl(b); if (o) { o.classList.remove('nudge'); void o.offsetWidth; o.classList.add('nudge'); } });
       audio.sfx('blocked'); audio.vibrate(20);
-      if (!store.d.tut.blocked) { store.d.tut.blocked = 1; store.save(); tutShow(SN.t('tut3'), fx.center(el), { auto: 3400, r: 0.16 }); }
+      if (!tutStep && !store.d.tut.blocked) { store.d.tut.blocked = 1; store.save(); tutShow(SN.t('tut3'), fx.center(el), { auto: 3400, r: 0.16 }); }
       return;
     }
     if (res.type === 'full') {
@@ -226,7 +234,7 @@
       return;
     }
     startTimer();
-    if (tutStep === 2) { tutStep = 0; tutHide(); }
+    if (tutStep === 2) finishIntro();
     const from = itemRect(el, it);
     el.remove();
     refreshBlocked();
@@ -292,7 +300,7 @@
   function renderBoost() {
     els.boost.querySelectorAll('[data-boost]').forEach((b) => {
       const k = b.dataset.boost, c = store.d.boost[k];
-      $('em', b).innerHTML = c > 0 ? c : art.icon('coin') + COST[k];
+      $('em', b).innerHTML = c > 0 ? c : icon('coin') + COST[k];
       $('em', b).classList.toggle('price', !(c > 0));
     });
   }
@@ -320,6 +328,7 @@
       const id = E.undo();
       renderTray();
       returnToScene(E.items.get(id), from, 0);
+      fx.burst(from.x, from.y, { dir: -Math.PI / 2, spread: 1.6, n: 8, speed: 0.6, life: 0.55, gravity: 28, colors: ['#ffdf91', '#fff6db', '#ce904c'] });
       audio.sfx('whoosh');
     } else if (kind === 'magnet') {
       const can = E.boxes.some((b) => b && b.state === 'open' && b.count < b.cap);
@@ -327,13 +336,16 @@
       if (!pay(kind)) return;
       const r = E.magnet();
       if (!r) return;
+      if (tutStep === 2) finishIntro();
       startTimer();
       const ui = boxUI[r.slot];
+      const target = boxTarget(ui);
+      fx.burst(target.x, target.y, { type: 'star', n: 11, speed: 0.85, life: 0.7, gravity: 6, colors: ['#f5ab9e', '#fff1ce', '#d86870'] });
       audio.sfx('hint');
       r.ids.forEach((id, k) => {
         const el = itemEl(id), it = E.items.get(id), from = itemRect(el, it);
         el.remove(); flights++;
-        fx.fly(svgOf(it), from, boxTarget(ui), { delay: k * 130 }).then(() => { flights--; landInBox(ui, it); settle(); });
+        fx.fly(svgOf(it), from, target, { delay: k * 130 }).then(() => { flights--; landInBox(ui, it); settle(); });
       });
       refreshBlocked();
     }
@@ -351,7 +363,7 @@
   function resumeTimer() { if (started && !running && !over) { running = true; tStart = performance.now(); } }
   G.pause = function () { paused = true; pauseTimer(); };
   G.resume = function () { paused = false; resumeTimer(); };
-  G.stop = function () { over = true; pauseTimer(); clearInterval(timerId); timers.forEach(clearTimeout); timers.clear(); tutHide(); };
+  G.stop = function () { over = true; pauseTimer(); clearInterval(timerId); timers.forEach(clearTimeout); timers.clear(); tutStep = 0; tutHide(); };
   G.active = () => !!E && !over;
 
   /* ---------- lời khen ---------- */
@@ -369,7 +381,7 @@
   function tutShow(text, c, o) {
     clearTimeout(tutTimer);
     const t = els.tut;
-    t.className = 'on' + (o.block ? ' block' : '');
+    t.className = 'on' + (tutStep ? ' intro' : '') + (o.block ? ' block' : '');
     t.style.setProperty('--x', c.x + 'px');
     t.style.setProperty('--y', c.y + 'px');
     t.style.setProperty('--r', fx.W * (o.r || 0.2) + 'px');
@@ -384,15 +396,21 @@
     if (o.auto) tutTimer = setTimeout(tutHide, o.auto);
   }
   function tutHide() { clearTimeout(tutTimer); if (els) els.tut.className = ''; }
+  function finishIntro() {
+    tutStep = 0;
+    store.d.first = false;
+    store.d.tut.intro = 1;
+    store.save();
+    tutHide();
+  }
   function tutNext() {
+    if (tutStep !== 1) return;
     audio.sfx('click');
-    if (tutStep === 1) {
-      const id = E.hint(), el = id !== null && itemEl(id);
-      store.d.tut.intro = 1; store.save();
-      if (!el) { tutStep = 0; return tutHide(); }
-      tutStep = 2;
-      tutShow(SN.t('tut2'), fx.center(el), { r: 0.15, arrow: true });
-    } else tutHide();
+    const id = E.hint(), el = id !== null && itemEl(id);
+    if (!el) return finishIntro();
+    tutStep = 2;
+    el.classList.remove('in');
+    tutShow(SN.t('tut2'), fx.center(el), { r: 0.15, arrow: true });
   }
 
   /* ---------- kéo, phóng to, chạm ---------- */

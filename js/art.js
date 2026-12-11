@@ -105,10 +105,25 @@
       `<path ${S} fill="${a}" d="M50 90C28 78 16 58 20 40c2-10 14-14 30-12 16-2 28 2 30 12 4 18-8 38-30 50z"/><g fill="#ffe9a8"><ellipse cx="38" cy="48" rx="2" ry="3"/><ellipse cx="52" cy="44" rx="2" ry="3"/><ellipse cx="64" cy="52" rx="2" ry="3"/><ellipse cx="44" cy="62" rx="2" ry="3"/><ellipse cx="58" cy="66" rx="2" ry="3"/><ellipse cx="50" cy="78" rx="2" ry="3"/></g><path ${S} fill="#6fb574" d="M50 30L32 20h8l-4-10 14 8 14-8-4 10h8z"/>` },
   };
 
+  let itemSeq = 0;
+  function material(id, color, depth = '#614053') {
+    return `<linearGradient id="${id}" x1="0%" y1="0%" x2="74%" y2="100%">
+      <stop stop-color="${color}" style="stop-color:color-mix(in srgb,${color} 72%,#fff8df)"/>
+      <stop offset=".45" stop-color="${color}"/>
+      <stop offset="1" stop-color="${color}" style="stop-color:color-mix(in srgb,${color} 74%,${depth})"/>
+    </linearGradient>`;
+  }
   function item(type, col) {
     const it = ITEMS[type];
     const p = it.p[(col || 0) % it.p.length];
-    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${it.d(p[0], p[1])}</svg>`;
+    const id = `object-${++itemSeq}`;
+    const colors = [...new Set([...p.filter(Boolean), C.white, '#fffdf6', '#d8eef7'])];
+    const fills = new Map(colors.map((color, i) => [color, `${id}-${i}`]));
+    const shapes = it.d(p[0], p[1]).replace(/fill="(#[a-f\d]{6})"/gi, (attr, color) => (
+      fills.has(color) ? `fill="url(#${fills.get(color)})"` : attr
+    ));
+    const defs = [...fills].map(([color, name]) => material(name, color)).join('');
+    return `<svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${shapes}</svg>`;
   }
 
   /* ---------- phòng ---------- */
@@ -192,6 +207,43 @@
     return `<svg viewBox="0 0 1000 1500" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">${ROOMS[kind](PALS[pal % PALS.length])}</svg>`;
   }
 
+  const SCENE_COLORS = [
+    ['#efe7d3', '#d9c7a3', '#c9986b', '#76a888', '#b9634b', '#a5cdd2'],
+    ['#e5eaf2', '#c3cddf', '#c39372', '#859fc0', '#c67f86', '#b5d7ec'],
+    ['#edf0db', '#c9d2a6', '#ce9a69', '#78a48f', '#d6a352', '#afcfdc'],
+    ['#f1e1da', '#dec0ba', '#d4a078', '#a2a6bf', '#d78675', '#b8d1dc'],
+    ['#e9e3ed', '#d1c0d8', '#c59172', '#a18ebb', '#be795c', '#b0c3e1'],
+    ['#f1e7cf', '#ddcaa0', '#d1a478', '#7eaba5', '#d19b5b', '#b4dae1'],
+  ];
+  const grain = (y, count, width) => Array.from({ length: count }, (_, i) => {
+    const x = 25 + (i * 139) % 935;
+    return `M${x} ${y + (i * 37) % 270}q${width / 3} -4 ${width} 0`;
+  }).join('');
+  const SCENE_DETAILS = {
+    study: (p) => `<g stroke="#75503a" fill="none" opacity=".26"><path d="${grain(758, 19, 112)}" stroke-width="3"/><path d="M76 1182H924M95 742H905" stroke-width="4"/></g>
+      <path d="M706 594V510l86-129" fill="none" stroke="${p.wood2}" stroke-width="12" stroke-linecap="round"/><path d="M745 414h119l-24-64h-71z" fill="${p.acc}" ${R}/><path d="M761 416h86" stroke="#f6dda1" stroke-width="8" stroke-linecap="round"/><ellipse cx="749" cy="600" rx="86" ry="12" fill="${p.wood2}" opacity=".65"/>`,
+    bedroom: (p) => `<g fill="none" stroke="#fff8eb" stroke-width="4" opacity=".43"><path d="M130 1048H870M112 1114H888M95 1180H905M80 1246H920" stroke-dasharray="10 12"/><path d="M152 1019l-18 247M326 1019l-8 247M500 1019v247M674 1019l8 247M848 1019l18 247" opacity=".5"/></g>
+      <path d="M592 134v260q-25 32-61 29l25-289zm334 0v260q25 32 61 29l-25-289z" fill="${p.acc2}" opacity=".77"/><path d="M539 130h440" stroke="${p.wood2}" stroke-width="10" stroke-linecap="round"/>`,
+    kitchen: (p) => `<g fill="none" stroke="#a19385" opacity=".24"><path d="M-30 860c160-90 133 62 289 60s168-143 330-93 165 80 447 25M-30 866c160-90 133 62 289 60s168-143 330-93 165 80 447 25M-40 1130c161 14 218-33 339-20s213 57 364 21 165-2 360 26" stroke-width="3"/></g>
+      <rect x="403" y="431" width="184" height="139" rx="24" fill="${p.wood}" ${R}/><path d="M440 478l18 21m105-23-20 25m-101 39 19-18m101 23-17-20" stroke="#fff3d8" stroke-width="7" stroke-linecap="round"/><path d="M495 480q-33 14-13 45t47-3q19-31-16-42" fill="${p.acc2}"/><path d="M499 486q-7-20 16-24" fill="none" stroke="${p.acc}" stroke-width="7"/>`,
+    playroom: (p) => `<g fill="none" stroke="#fff9ee" opacity=".52"><ellipse cx="500" cy="1010" rx="447" ry="319" stroke-width="4"/><ellipse cx="500" cy="1010" rx="458" ry="330" stroke-width="10" stroke-dasharray="3 11"/></g>
+      <path d="M64 493q435 174 872 0" fill="none" stroke="${p.wood2}" stroke-width="5"/>${[146, 254, 362, 470, 578, 686, 794].map((x, i) => { const y = 565 - Math.round((x - 500) ** 2 / 2300); return `<path d="M${x} ${y}h42l-21 45z" fill="${i % 2 ? p.acc2 : p.acc}" stroke="#fff4e3" stroke-width="3"/>`; }).join('')}`,
+    garden: (p) => `<g stroke="#fff9ec" stroke-width="5" stroke-dasharray="12 10" opacity=".8" fill="none"><path d="M110 751H891l55 497H54z"/></g>
+      <g fill="#fff5d6"><path d="M120 422q13-40 27 0 42-16 17 17 19 39-18 22-34 21-20-18-39-12-6-21zm618-45q17-34 30 4 35-16 19 15 25 29-15 24-24 30-26-8-38-5-8-24z"/></g>
+      <g fill="${p.acc2}"><circle cx="141" cy="440" r="9"/><circle cx="759" cy="397" r="9"/></g><path d="M177 294q17-12 29 5 15-19 34-8m390-90q16-12 28 4 13-18 31-9" stroke="#557f79" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>`,
+  };
+  function playRoom(kind, pal) {
+    const [wall, wall2, wood, acc, acc2, sky] = SCENE_COLORS[pal % SCENE_COLORS.length];
+    const palette = { wall, wall2, wood, acc, acc2, sky, wood2: '#99684d', floor: '#bf9876', floor2: '#a78162' };
+    const colors = [...Object.values(palette), '#fbf5ea', '#fffaf0', '#fff'];
+    const fills = new Map(colors.map((color, i) => [color, `room-material-${i}`]));
+    const shapes = (ROOMS[kind](palette) + SCENE_DETAILS[kind](palette)).replace(/fill="(#[a-f\d]{3,6})"/gi, (attr, color) => (
+      fills.has(color) ? `fill="url(#${fills.get(color)})"` : attr
+    ));
+    const defs = [...fills].map(([color, name]) => material(name, color, '#815d4c')).join('');
+    return { wall: kind === 'garden' ? sky : wall, svg: `<svg viewBox="0 0 1000 1500" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${shapes}</svg>` };
+  }
+
   /* ---------- biểu tượng ---------- */
   const st = (w) => `fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
   const ICONS = {
@@ -219,14 +271,24 @@
     palette: `<path fill="currentColor" d="M12 2.800a9.200 9.200 0 1 0 0 18.400c1.600 0 2.200-1 2-2.200-.3-1.500.6-2.600 2.200-2.600h1.600a3.400 3.400 0 0 0 3.400-3.400C21.200 7 17.200 2.800 12 2.800z"/><g fill="var(--hole,#fff)"><circle cx="7.600" cy="11" r="1.500"/><circle cx="10.600" cy="7.200" r="1.500"/><circle cx="15.200" cy="7.600" r="1.500"/></g>`,
     eye: `<path d="M2.400 12c2.400-4.400 5.600-6.600 9.600-6.600s7.200 2.200 9.600 6.600c-2.400 4.400-5.600 6.600-9.600 6.600S4.800 16.400 2.400 12z" ${st(2.200)}/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>`,
     spark: `<path fill="currentColor" d="M12 2l2.200 6.800L21 11l-6.800 2.200L12 20l-2.200-6.800L3 11l6.800-2.200z"/><circle cx="19" cy="4.600" r="1.600" fill="currentColor"/><circle cx="5" cy="19" r="1.400" fill="currentColor"/>`,
-    expand: `<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" ${st(2.800)}/>`,
+    chevron: `<path d="m6 9 6 6 6-6" ${st(2.800)}/>`,
     trash: `<path d="M4 6.400h16M9.400 6.400V4h5.200v2.400" ${st(2.200)}/><path fill="currentColor" d="M6 8.400h12l-1 11.200a1.600 1.600 0 0 1-1.600 1.400H8.600A1.600 1.600 0 0 1 7 19.600z"/>`,
     book: `<path fill="currentColor" d="M3 5.200c3-1.400 6-1.400 8.200.4v14c-2.200-1.600-5.200-1.800-8.200-.6zM21 5.200c-3-1.400-6-1.400-8.200.4v14c2.200-1.600 5.200-1.800 8.200-.6z"/>`,
     plus: `<path d="M12 5v14M5 12h14" ${st(4)}/>`,
     list: `<rect x="3" y="3.600" width="18" height="16.800" rx="3" fill="#fffaf0" stroke="#4b3527" stroke-width="1.600"/><path d="M3 8.400h18" stroke="#f6a95b" stroke-width="4.200"/><g fill="#f6a95b"><circle cx="7.400" cy="12.600" r="1.400"/><circle cx="7.400" cy="16.400" r="1.400"/></g><path d="M10.600 12.600h7M10.600 16.400h7" stroke="#f6a95b" stroke-width="2.200" stroke-linecap="round"/>`,
     photo: `<g stroke="#4b3527" stroke-width="1.500" stroke-linejoin="round"><rect x="8" y="5" width="13" height="14" rx="1.600" fill="#ffe08a" transform="rotate(12 14 12)"/><rect x="3" y="4" width="14" height="15" rx="1.600" fill="#fffaf0" transform="rotate(-8 10 12)"/><path fill="#84c98b" d="M5.200 15.800l3.400-4.200 2.600 2.600 1.800-1.600 2.400 2.600z" transform="rotate(-8 10 12)"/></g><circle cx="12.400" cy="8" r="1.500" fill="#f6a95b"/>`,
   };
-  const icon = (name) => `<svg class="ic" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${ICONS[name] || ''}</svg>`;
+  const PLAY_ICONS = {
+    search: `<path d="m14 15 6 6" stroke="#235c54" stroke-width="4.2" stroke-linecap="round"/><circle cx="10" cy="10" r="6.2" fill="#c3ede5" stroke="#235c54" stroke-width="2.4"/><path d="M6.7 10a3.2 3.2 0 0 1 3.2-3.2M18 3v6m-3-3h6" stroke="#378a7a" stroke-width="1.7" stroke-linecap="round" fill="none"/>`,
+    undo: `<path d="M10 4 3 10l7 6v-4h4a4 4 0 0 1 0 8h-3v-3h3a1 1 0 0 0 0-2h-1" fill="#ffdb8b" stroke="#84551d" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10h4V7.3" fill="none" stroke="#fff4cd" stroke-width="1.3" stroke-linecap="round"/>`,
+    magnet: `<path d="M4 5h5v8a3 3 0 0 0 6 0V5h5v8a8 8 0 0 1-16 0z" fill="#cc6766" stroke="#7d3939" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 5h5v4H4zm11 0h5v4h-5z" fill="#f6e8d3" stroke="#7d3939" stroke-width="1.5"/><path d="m12 2-2 3h2l-1 3 3-4h-2l1-2z" fill="#a46a29"/>`,
+    gear: `<path d="m10 3-.8 2.3-2 .9L5 5.2l-2 3.4 1.7 1.8v2.2L3 14.4l2 3.4 2.2-.9 2 .9.8 2.2h4l.8-2.2 2-.9 2.2.9 2-3.4-1.7-1.8v-2.2L21 8.6l-2-3.4-2.2 1-2-.9L14 3z" fill="#ddb472" stroke="#504032" stroke-width="1.45" stroke-linejoin="round"/><circle cx="12" cy="11.5" r="3.2" fill="#fff9e9" stroke="#504032" stroke-width="1.45"/>`,
+    clock: `<circle cx="12" cy="12" r="9" ${st(1.8)}/><path d="M12 6.5V12l3.8 2.4M12 3v1.5M21 12h-1.5M12 21v-1.5M3 12h1.5" ${st(1.6)}/>`,
+    coin: `<circle cx="12" cy="12" r="9.5" fill="#f2c36c" stroke="#855d2a" stroke-width="1.5"/><circle cx="12" cy="12" r="6.9" fill="none" stroke="#fff0bf" stroke-width="1.3"/><path d="m12 6.6 1.5 3.8 3.9 1.6-3.9 1.6-1.5 3.8-1.5-3.8L6.6 12l3.9-1.6z" fill="#fff5d3"/>`,
+    plus: `<rect x="4" y="4" width="16" height="16" rx="5" ${st(1.7)}/><path d="M12 8.1v7.8m-3.9-3.9h7.8" ${st(2.2)}/>`,
+    check: `<path d="m5 12 4.4 4.4 9.6-9.6" ${st(2.8)}/>`,
+  };
+  const icon = (name, inGame = false) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${(inGame && PLAY_ICONS[name]) || ICONS[name] || ''}</svg>`;
 
   /* ---------- linh vật và tên game ---------- */
   const catHead = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-44 8c-8-44 0-66 6-72l22 22c10-4 22-4 32 0l22-22c6 6 14 28 6 72z" fill="#f7b267" stroke="${O}" stroke-width="7" stroke-linejoin="round"/><path d="M-36-50l14 14M36-50L22-36" stroke="#f9d3a4" stroke-width="7" stroke-linecap="round"/><path d="M-9-40v12M0-43v14M9-40v12" stroke="#e08c3c" stroke-width="5" stroke-linecap="round"/><path d="M-26-12q7-9 14 0M12-12q7-9 14 0" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M-5-2h10l-5 6z" fill="#e8698a" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><g fill="#ff9d8a" opacity=".6"><circle cx="-30" cy="0" r="7"/><circle cx="30" cy="0" r="7"/></g></g>`;
@@ -246,5 +308,5 @@
       `<path d="M130 312q150-34 300-8" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round"/><path d="M130 312q150-34 300-8" fill="none" style="stroke:var(--logo3,#6cc6a4)" stroke-width="12" stroke-linecap="round"/></svg>`;
   }
 
-  SN.art = { item, room, icon, logo, cat, PALS, ITEMS };
+  SN.art = { item, room, playRoom, icon, logo, cat, PALS, ITEMS };
 })();

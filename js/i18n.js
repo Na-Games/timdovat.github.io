@@ -31,7 +31,6 @@
     showTimer: ['Show timer', 'Hiện đồng hồ', '타이머 표시', 'タイマーを表示', '显示计时'],
     calm: ['Fewer effects', 'Giảm hiệu ứng', '효과 줄이기', '演出を減らす', '减少特效'],
     bigItems: ['Larger tray icons', 'Biểu tượng khay to hơn', '트레이 아이콘 크게', 'トレーのアイコンを大きく', '托盘图标更大'],
-    fullscreen: ['Fullscreen', 'Toàn màn hình', '전체 화면', '全画面', '全屏'],
     howTo: ['How to play', 'Cách chơi', '게임 방법', '遊び方', '玩法说明'],
     reset: ['Reset progress', 'Xóa tiến trình', '진행 초기화', 'データ初期化', '重置进度'],
     resetAsk: ['Erase all progress and start over?', 'Xóa toàn bộ tiến trình và chơi lại từ đầu?', '모든 진행 상황을 지우고 처음부터 시작할까요?', 'すべての進行状況を消して最初から始めますか?', '清除全部进度并重新开始?'],
@@ -75,6 +74,7 @@
     tut3: ['This one is covered. Take the items on top first!', 'Món này đang bị đè. Hãy lấy đồ phía trên trước!', '다른 물건에 깔려 있어요. 위의 것부터!', '上に物がのっています。上から取ろう!', '它被压住了,先拿上面的!'],
     tut4: ['Wrong items wait in the tray. Do not let it fill up!', 'Đồ lấy nhầm nằm ở khay chờ. Đừng để khay đầy!', '잘못 고른 물건은 트레이에서 대기해요. 가득 차면 안 돼요!', 'ちがう物はトレーで待機。いっぱいにしないで!', '拿错的会进托盘,别让它满了!'],
     tut5: ['Box packed! One stray item went back from the tray.', 'Đã đầy hộp! Khay chờ vừa được dọn bớt một món.', '상자 완성! 트레이에서 하나가 정리됐어요.', '箱が完成! トレーから1つ片づきました。', '箱子装满!托盘清掉了一件。'],
+    skipTut: ['Skip tutorial', 'Bỏ qua hướng dẫn', '튜토리얼 건너뛰기', 'チュートリアルをスキップ', '跳过教程'],
     tapGo: ['Tap to continue', 'Chạm để tiếp tục', '탭해서 계속', 'タップで続ける', '点击继续'],
     p1: ['Nice!', 'Hay lắm!', '좋아요!', 'ナイス!', '不错!'],
     p2: ['Great!', 'Tuyệt!', '멋져요!', 'すごい!', '很棒!'],
@@ -117,7 +117,41 @@
     ch6: ['Late Night Snack', 'Ăn khuya', '야식 시간', '夜食タイム', '深夜小食'],
     ch7: ['Spring Cleaning', 'Dọn nhà đón xuân', '봄맞이 대청소', '春の大そうじ', '春季大扫除'],
     ch8: ['Home Sweet Home', 'Tổ ấm', '즐거운 우리 집', 'いとしのわが家', '温馨的家'],
+    ch9: ['Reading Nook', 'Góc đọc sách', '독서 공간', '読書のひととき', '阅读角'],
+    ch10: ['Lemonade Stand', 'Quầy nước chanh', '레모네이드 가판대', 'レモネード屋さん', '柠檬水小摊'],
+    ch11: ['Paper Workshop', 'Xưởng giấy màu', '종이 공방', '色紙の工房', '彩纸工坊'],
+    ch12: ['Tea for Two', 'Tiệc trà hai người', '둘만의 티타임', 'ふたりのお茶会', '两人的茶会'],
+    ch13: ['Sewing Basket', 'Giỏ đồ thêu', '바느질 바구니', '裁縫かご', '针线篮'],
+    ch14: ['Toy Parade', 'Diễu hành đồ chơi', '장난감 퍼레이드', 'おもちゃの行進', '玩具游行'],
+    ch15: ['Herb Garden', 'Vườn thảo mộc', '허브 정원', 'ハーブの庭', '香草花园'],
+    ch16: ['Window Seat', 'Ghế bên cửa sổ', '창가 자리', '窓辺の席', '窗边座位'],
+    ch17: ['Fruit Market', 'Chợ trái cây', '과일 시장', '果物市場', '水果集市'],
+    ch18: ['Pillow Fort', 'Pháo đài gối', '베개 요새', 'まくらの砦', '枕头城堡'],
+    ch19: ['Postcard Club', 'Hội những tấm bưu thiếp', '엽서 모임', '絵はがきクラブ', '明信片俱乐部'],
+    ch20: ['Baking Day', 'Ngày làm bánh', '빵 굽는 날', 'お菓子を焼く日', '烘焙日'],
   };
+
+  const CHAPTER_COUNT = 20;
+  const ALBUM_SETTINGS = [
+    null,
+    ['Morning dew', 'Sương sớm', '아침 이슬', '朝露', '晨露'],
+    ['Maple courtyard', 'Sân lá phong', '단풍 안뜰', 'カエデの中庭', '枫叶庭院'],
+    ['Sea breeze', 'Gió biển', '바닷바람', '潮風', '海风'],
+    ['Under lanterns', 'Dưới ánh đèn lồng', '등불 아래', 'ランタンの下', '灯笼下'],
+    ['Peach skies', 'Trời màu đào', '복숭앗빛 하늘', '桃色の空', '蜜桃色天空'],
+    ['Lavender lane', 'Lối oải hương', '라벤더 길', 'ラベンダーの小道', '薰衣草小径'],
+    ['Snow at the door', 'Tuyết bên thềm', '문 앞의 눈', '戸口の雪', '门前雪'],
+    ['Firefly evening', 'Đêm đom đóm', '반딧불이 저녁', '蛍の夕べ', '萤火之夜'],
+    ['Cherry blossoms', 'Mùa hoa anh đào', '벚꽃 철', '桜の季節', '樱花季'],
+    ['Rain on the roof', 'Mưa rơi trên mái', '지붕 위 빗소리', '屋根に降る雨', '屋顶雨声'],
+    ['By the river', 'Bên dòng sông', '강가에서', '川のほとり', '河畔'],
+    ['Moonlit rooftops', 'Mái nhà dưới trăng', '달빛 아래 지붕', '月明かりの屋根', '月下屋顶'],
+    ['Long summer days', 'Những ngày hè dài', '긴 여름날', '長い夏の日', '悠长夏日'],
+    ['Candlelight', 'Ánh nến', '촛불', 'ろうそくの灯り', '烛光'],
+    ['Cloud garden', 'Vườn mây', '구름 정원', '雲の庭', '云间花园'],
+    ['After the storm', 'Sau cơn giông', '폭풍이 지난 뒤', '嵐のあと', '风暴之后'],
+  ];
+  const ALBUM_ACCENTS = ['#b9dfcc', '#f2cf97', '#ccd8ef', '#efc6d6', '#e1d0ee', '#d4dfac'];
 
   let idx = 0;
   function setLang(id) {
@@ -134,6 +168,13 @@
   function apply(root) {
     (root || document).querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   }
-  SN.i18n = { LANGS, setLang, t, apply, keys: D };
+  function albumChapter(page) {
+    const chapter = page % CHAPTER_COUNT;
+    const setting = Math.floor(page / CHAPTER_COUNT);
+    const subtitle = ALBUM_SETTINGS[setting];
+    const title = t('ch' + (chapter + 1)) + (subtitle ? ' · ' + subtitle[idx] : '');
+    return { title, accent: ALBUM_ACCENTS[(chapter + setting) % ALBUM_ACCENTS.length] };
+  }
+  SN.i18n = { LANGS, setLang, t, apply, albumChapter, keys: D };
   SN.t = t;
 })();

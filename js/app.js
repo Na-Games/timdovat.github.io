@@ -187,7 +187,7 @@
       const n = p * PER_LV + i + 1;
       if (n > TOTAL) { h += '<div class="lv none"></div>'; continue; }
       const rec = store.d.levels[n], tag = `<span class="lv-tag">${t('levelN', { n })}</span>`;
-      if (n <= store.d.unlocked) h += `<button class="lv ${rec ? 'done' : 'cur'}" data-n="${n}">${tag}<b class="lv-name">${t('r_' + kindOf(n))}</b><span class="lv-stars">${stars(rec ? rec.stars : 0)}</span><span class="lv-time">${ic('clock')}${rec ? A.fmtTime(rec.best) : '--:--'}</span></button>`;
+      if (n <= store.d.unlocked) h += `<button class="lv ${rec ? 'done' : 'cur'}" data-n="${n}">${tag}<b class="lv-name">${t('r_' + core.sceneKindOf(n))}</b><span class="lv-stars">${stars(rec ? rec.stars : 0)}</span><span class="lv-time">${ic('clock')}${rec ? A.fmtTime(rec.best) : '--:--'}</span></button>`;
       else h += `<div class="lv lock">${tag}${ic('lock')}<b>${t('locked')}</b></div>`;
     }
     return h + '</div>';
@@ -339,10 +339,11 @@
   /* ---------- thắng / thua ---------- */
   A.winModal = function (r) {
     const last = r.n >= TOTAL;
+    const scene = art.playRoom(r.lv.sceneKind, r.lv.scenePal);
     const m = A.modal({
       titleKey: 'win', cls: 'win', closable: false,
-      html: `<div class="win-pic">${art.room(r.lv.kind, r.lv.pal)}<i class="shine"></i></div>` +
-        `<p class="win-lv">${t('levelN', { n: r.n })} · ${t('r_' + r.lv.kind)}</p>` +
+      html: `<div class="win-pic">${scene.svg}<i class="shine"></i></div>` +
+        `<p class="win-lv">${t('levelN', { n: r.n })} · ${t('r_' + r.lv.sceneKind)}</p>` +
         `<div><span class="win-time">${ic('clock')}${A.fmtTime(r.time)}</span>${r.newBest ? `<span class="badge">${t('newBest')}</span>` : ''}</div>` +
         `<div class="win-stars">${[0, 1, 2].map((i) => `<i class="ws" style="--i:${i}">${ic(i < r.stars ? 'star' : 'star0')}</i>`).join('')}</div>` +
         `<div class="win-reward">${t('reward')} ${ic('coin')} +${r.reward}</div>` +
@@ -395,6 +396,11 @@
   function bind() {
     bindSwipe($('.lv-book'), turnLv);
     bindSwipe($('.al-book'), turnAl);
+    if (document.fullscreenEnabled && matchMedia('(display-mode: browser)').matches && !navigator.standalone) {
+      document.addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+      }, { capture: true, once: true });
+    }
     document.addEventListener('pointerdown', () => audio.unlock(), { passive: true });
     document.addEventListener('click', (e) => {
       const a = e.target.closest('[data-act]');

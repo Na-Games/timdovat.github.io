@@ -8,6 +8,8 @@ Game tìm và xếp đồ vật viết bằng HTML, CSS, JavaScript thuần (kh�
 
 Mở tệp `index.html` bằng Chrome, Edge, Firefox hoặc Safari. Trên điện thoại: chép cả thư mục lên một nơi lưu trữ web bất kỳ rồi mở đường dẫn.
 
+Để mở game từ màn hình chính mà không thấy thanh địa chỉ, hãy cài trang web bằng menu trình duyệt rồi mở biểu tượng Snug Nook. Nếu chơi trong tab, game xin vào toàn màn hình ở lần chạm đầu tiên trên trình duyệt có hỗ trợ.
+
 Tham số thử nhanh (thêm vào sau `index.html`):
 
 | Tham số | Tác dụng |
@@ -24,7 +26,7 @@ Tham số thử nhanh (thêm vào sau `index.html`):
 | --- | --- |
 | Tải | Logo, thanh tiến trình có mèo chạy, mẹo chơi. **Lần đầu mở game** thì vào thẳng màn 1 kèm hướng dẫn; các lần sau về trang chủ. |
 | Trang chủ | Cài đặt, tim và giờ hồi tim, xu, tổng số sao, nút Cấp độ / Chơi / Album. |
-| Cài đặt | Nhạc nền, âm thanh, rung, ngôn ngữ (Anh, Việt, Hàn, Nhật, Trung; mặc định tiếng Anh), 4 giao diện màu, làm mờ đồ bị đè, hiện đồng hồ, giảm hiệu ứng, biểu tượng khay to, toàn màn hình, cách chơi, xóa tiến trình. Mở trong lúc chơi thì có thêm Trang chủ / Chơi lại / Tiếp tục. |
+| Cài đặt | Nhạc nền, âm thanh, rung, ngôn ngữ (Anh, Việt, Hàn, Nhật, Trung; mặc định tiếng Anh), 4 giao diện màu, làm mờ đồ bị đè, hiện đồng hồ, giảm hiệu ứng, biểu tượng khay to, cách chơi, xóa tiến trình. Mở trong lúc chơi thì có thêm Trang chủ / Chơi lại / Tiếp tục. |
 | Cấp độ | 2000 màn, 12 màn một trang (167 trang), có sao và kỷ lục thời gian; bấm Tiếp / Trước thì lật trang, nút « » nhảy 10 trang. Mở ra là tới ngay trang của màn đang chơi. Nút `?` giải thích cách tính sao. |
 | Album | Sổ còng 8 trang, mỗi trang 6 ảnh; qua màn nào mở ảnh phòng đã dọn của màn đó. Lật trang kiểu gấp mở sách. |
 | Chơi | Phòng, đống đồ, 2 hộp yêu cầu (hộp thứ ba mở bằng xu), khay chờ 5 ô (thêm 2 ô mở bằng xu), ba trợ giúp. |
@@ -33,10 +35,10 @@ Tham số thử nhanh (thêm vào sau `index.html`):
 ## 3. Luật chơi và các logic liên quan
 
 1. **Hộp yêu cầu.** Mỗi hộp nhận đúng một nhóm đồ với số lượng ghi trên hộp. Chạm một món đúng nhóm thì nó bay vào hộp.
-2. **Đồ đè nhau.** Món nào bị món khác đè thì không lấy được; chạm vào nó sẽ lắc và các món đang đè nháy sáng. Cách tính: mỗi món được xấp xỉ bằng một hình elip xoay, lấy 13 điểm mẫu bên trong; nếu từ 4 điểm trở lên nằm dưới các món xếp trên thì món đó bị coi là bị đè.
+2. **Đồ đè nhau.** Game xét phần hình thực của từng món theo thứ tự xếp, kể cả góc xoay và các khoảng trong suốt. Món bị đè vẫn nằm yên nếu chạm vào phần đang lộ, đồng thời game nháy sáng món nằm trên. Chạm vào một vùng trống không nhặt món ở gần đó.
 3. **Khay chờ.** Món lấy được nhưng không hộp nào nhận sẽ vào khay. Khay đầy là thua.
 4. **Đầy hộp.** Hộp đầy thì đóng nắp bay đi, hộp mới tới và làm hai việc: tự hút các món cùng nhóm đang nằm ở khay, rồi **dọn bớt một món** cũ nhất khỏi khay (trả về trên cùng đống đồ). Đây là cách hiểu câu "khi hộp đầy thì hàng chứa đồ sai sẽ xóa bỏ đi một phần" trong tài liệu: món không bị xóa hẳn vì màn chỉ kết thúc khi mọi món đã vào hộp.
-5. **Chọn hộp mới.** Hộp không theo danh sách cố định mà được chọn theo tình hình: ưu tiên nhóm đang nằm ở khay, rồi nhóm có nhiều món lấy được ngay. Sức chứa hộp không vượt quá số món lấy được ngay cộng "độ đào" của màn (màn 1–10: 0, sau đó: 1). Nhờ vậy 10 màn đầu luôn có đường thắng mà không cần dùng khay.
+5. **Chọn hộp mới.** Game ưu tiên nhóm đang nằm ở khay, rồi nhóm có nhiều món lấy được ngay. Khi chọn được một nhóm, game đặt sức chứa theo số món cùng nhóm đang lấy được hoặc đã ở khay, với tối thiểu một ô.
 6. **Thắng.** Phòng hết đồ và khay trống. Sao tính theo thời gian, mốc riêng từng màn (càng nhiều đồ càng rộng).
 7. **Tim.** Tối đa 5, hồi 1 tim mỗi 20 phút (tính cả lúc tắt game). Thua rồi chơi lại, hoặc bỏ màn giữa chừng, mất 1 tim. Hết tim thì chờ hoặc nạp đầy bằng 100 xu.
 8. **Xu.** Thắng màn được 15 + 10 × số sao + điểm chuỗi (tối đa 15). Xu dùng để mở hộp thứ ba (80), mở thêm ô khay (50), dọn khay khi thua (60), mua trợ giúp khi hết lượt.
@@ -55,14 +57,14 @@ Tham số thử nhanh (thêm vào sau `index.html`):
 | 49–2000, màn thường | 38–63 | 6–12 | 5–6 | Mỗi 10 màn là một đợt: mở đầu dễ thở, căng dần |
 | 49–2000, màn tròn chục | 59–74 | 11–12 | 6 | Màn lớn kết thúc mỗi đợt |
 
-Từ màn 49, cứ mỗi 200 màn cả đợt sóng nhích khó lên một bậc (10 bậc), và kiểu phòng lệch đi một phòng sau mỗi chục màn. 48 màn đầu giữ nguyên bố cục cũ nên kỷ lục đã lưu không đổi. Công thức nằm ở hàm `plan` trong `js/core.js`.
+Từ màn 49, cứ mỗi 200 màn cả đợt sóng nhích khó lên một bậc (10 bậc). Công thức nằm ở hàm `plan` trong `js/core.js`.
 
-Mỗi màn sinh từ một hạt giống cố định nên lần nào chơi lại cũng ra cùng bố cục. Năm kiểu phòng luân phiên (bàn học, phòng ngủ, bếp, phòng chơi, dã ngoại) với 6 bảng màu; 12 nhóm đồ, 36 kiểu đồ, mỗi kiểu 3 màu.
+Mỗi màn sinh từ một hạt giống cố định nên lần nào chơi lại cũng ra cùng bố cục trong bản hiện tại. Các màn luân phiên 16 bối cảnh với 6 bảng màu, cùng 119 kiểu đồ thuộc 20 nhóm. Màn hướng dẫn dùng bộ đồ ban đầu, còn đồ mới xuất hiện từ màn 2.
 
-**Kết quả kiểm thử bằng máy tự chơi** (chạy luật chơi trong Node, không qua giao diện):
+**Kết quả kiểm thử bằng máy tự chơi** (chạy luật chơi trực tiếp):
 
-- Máy luôn đi theo gợi ý: thắng 46/48 màn đầu (thua màn 16 và 39) và 1973/2000 trên toàn bộ; ở màn tròn chục máy thắng khoảng 95%, các màn mở đầu đợt 100%. Máy này không biết tính trước nên người chơi cẩn thận, có trợ giúp, làm được tốt hơn.
-- Máy cứ 8 lần chạm thì chạm bừa 1 lần (thử ở các màn 6, 12, 18, 24, 30, 36, 42, 48, mỗi màn 30 ván): tỉ lệ thắng 77–100% tùy màn.
+- Với luật chồng đồ và sức chứa hiện tại, máy đi theo gợi ý thắng 2.000/2.000 màn.
+- Trước khi đổi luật chồng đồ, thử máy chạm bừa 1 trong 8 lần ở các màn 6, 12, 18, 24, 30, 36, 42 và 48 (mỗi màn 30 ván) cho tỉ lệ thắng 77–100% tùy màn.
 - Trên trình duyệt Chrome chạy ngầm: máy tự chơi qua giao diện thật ở màn 1 và màn 14 đều tới hộp thoại thắng, không có lỗi JavaScript.
 
 Chưa kiểm được bằng máy: cảm giác chạm, chụm hai ngón để phóng to và hiệu ứng lật trang trên điện thoại thật, cùng âm thanh. Các phần này cần bạn mở lên thử tay.

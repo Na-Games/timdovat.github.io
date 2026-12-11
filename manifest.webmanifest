@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Snug Nook",
+  "short_name": "Snug Nook",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#231c2d",
+  "theme_color": "#23473f",
+  "icons": [
+    { "src": "app-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "app-icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

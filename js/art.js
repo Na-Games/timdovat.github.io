@@ -104,6 +104,7 @@
     berry: { p: [[C.red, 0], ['#f06a84', 0], ['#e8564f', 0]], d: (a) =>
       `<path ${S} fill="${a}" d="M50 90C28 78 16 58 20 40c2-10 14-14 30-12 16-2 28 2 30 12 4 18-8 38-30 50z"/><g fill="#ffe9a8"><ellipse cx="38" cy="48" rx="2" ry="3"/><ellipse cx="52" cy="44" rx="2" ry="3"/><ellipse cx="64" cy="52" rx="2" ry="3"/><ellipse cx="44" cy="62" rx="2" ry="3"/><ellipse cx="58" cy="66" rx="2" ry="3"/><ellipse cx="50" cy="78" rx="2" ry="3"/></g><path ${S} fill="#6fb574" d="M50 30L32 20h8l-4-10 14 8 14-8-4 10h8z"/>` },
   };
+  Object.assign(ITEMS, SN.extraItemArt);
 
   let itemSeq = 0;
   function material(id, color, depth = '#614053') {
@@ -232,16 +233,21 @@
       <g fill="#fff5d6"><path d="M120 422q13-40 27 0 42-16 17 17 19 39-18 22-34 21-20-18-39-12-6-21zm618-45q17-34 30 4 35-16 19 15 25 29-15 24-24 30-26-8-38-5-8-24z"/></g>
       <g fill="${p.acc2}"><circle cx="141" cy="440" r="9"/><circle cx="759" cy="397" r="9"/></g><path d="M177 294q17-12 29 5 15-19 34-8m390-90q16-12 28 4 13-18 31-9" stroke="#557f79" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>`,
   };
+  let roomSeq = 0;
   function playRoom(kind, pal) {
     const [wall, wall2, wood, acc, acc2, sky] = SCENE_COLORS[pal % SCENE_COLORS.length];
     const palette = { wall, wall2, wood, acc, acc2, sky, wood2: '#99684d', floor: '#bf9876', floor2: '#a78162' };
     const colors = [...Object.values(palette), '#fbf5ea', '#fffaf0', '#fff'];
-    const fills = new Map(colors.map((color, i) => [color, `room-material-${i}`]));
-    const shapes = (ROOMS[kind](palette) + SCENE_DETAILS[kind](palette)).replace(/fill="(#[a-f\d]{3,6})"/gi, (attr, color) => (
+    const id = `room-${++roomSeq}`;
+    const fills = new Map(colors.map((color, i) => [color, `${id}-${i}`]));
+    const extended = SN.extraRooms[kind];
+    const illustration = extended ? extended(palette) : ROOMS[kind](palette) + SCENE_DETAILS[kind](palette);
+    const shapes = illustration.replace(/fill="(#[a-f\d]{3,6})"/gi, (attr, color) => (
       fills.has(color) ? `fill="url(#${fills.get(color)})"` : attr
     ));
     const defs = [...fills].map(([color, name]) => material(name, color, '#815d4c')).join('');
-    return { wall: kind === 'garden' ? sky : wall, svg: `<svg viewBox="0 0 1000 1500" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${shapes}</svg>` };
+    const outdoor = ['garden', 'campsite', 'market', 'greenhouse'].includes(kind);
+    return { wall: outdoor ? sky : wall, accent: acc, svg: `<svg viewBox="0 0 1000 1500" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${shapes}</svg>` };
   }
 
   /* ---------- biểu tượng ---------- */
@@ -279,6 +285,8 @@
     photo: `<g stroke="#4b3527" stroke-width="1.500" stroke-linejoin="round"><rect x="8" y="5" width="13" height="14" rx="1.600" fill="#ffe08a" transform="rotate(12 14 12)"/><rect x="3" y="4" width="14" height="15" rx="1.600" fill="#fffaf0" transform="rotate(-8 10 12)"/><path fill="#84c98b" d="M5.200 15.800l3.400-4.200 2.600 2.600 1.800-1.600 2.400 2.600z" transform="rotate(-8 10 12)"/></g><circle cx="12.400" cy="8" r="1.500" fill="#f6a95b"/>`,
   };
   const PLAY_ICONS = {
+    crate: `<path d="m3 7 9-4 9 4v10l-9 4-9-4z" fill="#cfad7d" ${st(1.6)}/><path d="m3 7 9 4 9-4m-9 4v10M7 5.3l10 4.4" ${st(1.5)}/><path d="M17.4 12.6v4.5m-2.2-2.2h4.4" ${st(1.65)}/>`,
+    slotOpen: `<rect x="4" y="4" width="16" height="16" rx="4" fill="#708d7c" ${st(1.7)}/><path d="M12 8v8m-4-4h8" stroke="#fff0bc" stroke-width="2" stroke-linecap="round"/>`,
     search: `<path d="m14 15 6 6" stroke="#235c54" stroke-width="4.2" stroke-linecap="round"/><circle cx="10" cy="10" r="6.2" fill="#c3ede5" stroke="#235c54" stroke-width="2.4"/><path d="M6.7 10a3.2 3.2 0 0 1 3.2-3.2M18 3v6m-3-3h6" stroke="#378a7a" stroke-width="1.7" stroke-linecap="round" fill="none"/>`,
     undo: `<path d="M10 4 3 10l7 6v-4h4a4 4 0 0 1 0 8h-3v-3h3a1 1 0 0 0 0-2h-1" fill="#ffdb8b" stroke="#84551d" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10h4V7.3" fill="none" stroke="#fff4cd" stroke-width="1.3" stroke-linecap="round"/>`,
     magnet: `<path d="M4 5h5v8a3 3 0 0 0 6 0V5h5v8a8 8 0 0 1-16 0z" fill="#cc6766" stroke="#7d3939" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 5h5v4H4zm11 0h5v4h-5z" fill="#f6e8d3" stroke="#7d3939" stroke-width="1.5"/><path d="m12 2-2 3h2l-1 3 3-4h-2l1-2z" fill="#a46a29"/>`,

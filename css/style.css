@@ -157,10 +157,11 @@ button.ph:active{scale:.96}
 @keyframes rays{to{opacity:.35;transform:translateX(4cqw)}}
 .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 47% 59%,transparent 52%,#62413335 100%)}
 
-.item{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--r));pointer-events:none;filter:drop-shadow(0 .6cqw .44cqw #4d2c2859);transition:filter .25s}
+.item{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--r));pointer-events:none;filter:drop-shadow(.32cqw .85cqw .45cqw #3f272277);transition:filter .18s}
 .item svg{width:100%;height:100%;display:block;overflow:visible}
 .item svg *{pointer-events:visiblePainted;cursor:pointer}
-.assist .item.blk{filter:brightness(.9) saturate(.5) contrast(.88) drop-shadow(0 .3cqw 0 #3d2f4a30)}
+.item.blk svg *{cursor:not-allowed}
+.assist .item.blk{filter:brightness(.64) saturate(.53) drop-shadow(.2cqw .35cqw .28cqw #3828205c)}
 .item.in{animation:dropin .55s cubic-bezier(.3,1.35,.5,1) backwards;animation-delay:var(--d)}
 @keyframes dropin{from{translate:0 -70cqw;scale:1.25;opacity:0}}
 .item.pop{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
@@ -173,7 +174,7 @@ button.ph:active{scale:.96}
 @keyframes hintfx{50%{scale:1.18;filter:brightness(1.15) drop-shadow(0 0 2cqw #fff) drop-shadow(0 0 1cqw #ffe08a)}}
 
 #hud{position:absolute;left:0;right:0;top:0;pointer-events:none;z-index:10}
-.g-top{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:2cqw;padding:calc(2cqw + env(safe-area-inset-top)) 3cqw 2cqw;background:linear-gradient(165deg,#427970,#23473f);color:#fff2ce;border-bottom:.7cqw solid #d2aa71;box-shadow:0 .9cqw 1.9cqw #30251f44}
+.g-top{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:2cqw;padding:calc(2cqw + env(safe-area-inset-top)) 3cqw 2cqw;background:linear-gradient(165deg,color-mix(in srgb,var(--scene-accent,#78a894) 40%,#253b3a),#203833);color:#fff2ce;border-bottom:.7cqw solid #d2aa71;box-shadow:0 .9cqw 1.9cqw #30251f44}
 .g-top .ibtn{width:10cqw;height:10cqw;font-size:6.2cqw;background:linear-gradient(#fffae9,#e4d2af);border-color:#6a4b35;box-shadow:0 .8cqw 0 #142f29}
 .g-top .coins{background:#183a34;border-color:#a68f63;color:#fff2ce}
 .g-title{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;line-height:1}

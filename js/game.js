@@ -54,8 +54,9 @@
     inFlight.clear(); started = false; running = false; tAcc = 0; clearInterval(timerId);
     showTime(0); tutStep = 0; tutHide();
     view.s = 1; view.x = 0; view.y = 0; applyView();
-    const room = art.playRoom(lv.kind, lv.pal);
+    const room = art.playRoom(lv.sceneKind, lv.scenePal);
     els.scr.style.setProperty('--wall', room.wall);
+    els.scr.style.setProperty('--scene-accent', room.accent);
     els.room.innerHTML = room.svg;
     els.items.innerHTML = '';
     $('#fly').innerHTML = ''; els.praise.innerHTML = '';
@@ -73,7 +74,7 @@
   G.info = () => lv;
   G.relabel = function () {
     if (!lv) return;
-    els.name.textContent = SN.t('r_' + lv.kind);
+    els.name.textContent = SN.t('r_' + lv.sceneKind);
     boxUI.forEach((ui) => { if (ui) boxText(ui); });
     if (tutStep) $('.tut-bub p', els.tut).textContent = SN.t('tut' + tutStep);
   };
@@ -102,12 +103,13 @@
   // đưa một món từ khay trở lại phòng
   function returnToScene(it, from, delay) {
     const el = mkItem(it);
+    el.classList.add('returning');
     el.style.opacity = '0';
     els.items.appendChild(el);
     const to = itemRect(el, it);
     flights++;
     fx.fly(svgOf(it), { x: from.x, y: from.y, w: from.w * 0.85 }, to, { delay: delay || 0, dur: 480, arc: 0.1 }).then(() => {
-      flights--; el.style.opacity = ''; el.classList.add('pop');
+      flights--; el.style.opacity = ''; el.classList.remove('returning'); el.classList.add('pop');
       audio.sfx('land'); refreshBlocked(); settle();
     });
   }
@@ -127,7 +129,7 @@
       boxUI[slot] = { el: d, box, shown: 0, slot };
       boxText(boxUI[slot]);
     } else if (slot === 2 && E.slots < 3) {
-      host.innerHTML = `<button class="box locked">${icon('plus')}<span>${icon('coin')}${COST.box}</span></button>`;
+      host.innerHTML = `<button class="box locked">${icon('crate')}<span>${icon('coin')}${COST.box}</span></button>`;
     }
   }
   function boxText(ui) {
@@ -202,7 +204,7 @@
       if (i < E.traySlots) {
         const it = E.tray[i];
         h += `<div class="slot">${it && !inFlight.has(it.id) ? svgOf(it) : ''}</div>`;
-      } else h += `<button class="slot lock">${icon('coin')}<b>${COST.slot}</b></button>`;
+      } else h += `<button class="slot lock">${icon('slotOpen')}<b>${COST.slot}</b></button>`;
     }
     els.tray.innerHTML = h;
     els.tray.classList.toggle('warn', E.tray.length >= E.traySlots - 1 && E.tray.length > 0);
@@ -216,16 +218,17 @@
 
   /* ---------- chạm vào đồ ---------- */
   function tapItem(el, px, py) {
-    if (over || paused) return;
+    if (over || paused || el.classList.contains('returning')) return;
     const id = +el.dataset.id, it = E.items.get(id);
     const res = E.tap(id);
     if (!res) return;
     if (res.type === 'blocked') {
       combo = 0;
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-      res.by.filter((b) => !E.blk.has(b)).slice(0, 3).forEach((b) => { const o = itemEl(b); if (o) { o.classList.remove('nudge'); void o.offsetWidth; o.classList.add('nudge'); } });
+      res.by.slice(0, 3).forEach((b) => { const o = itemEl(b); if (o) { o.classList.remove('nudge'); void o.offsetWidth; o.classList.add('nudge'); } });
       audio.sfx('blocked'); audio.vibrate(20);
       if (!tutStep && !store.d.tut.blocked) { store.d.tut.blocked = 1; store.save(); tutShow(SN.t('tut3'), fx.center(el), { auto: 3400, r: 0.16 }); }
+      else SN.app.toast(SN.t('coveredItem'));
       return;
     }
     if (res.type === 'full') {
@@ -462,12 +465,9 @@
     if (ptrs.size < 2) pinch = null;
     if (e.type === 'pointerup' && !moved && ptrs.size === 0 && performance.now() - downT < 600) hitTest(e.clientX, e.clientY);
   }
-  // tìm món đồ dưới điểm chạm; đồ mảnh (bút, thước) khó trúng nên dò thêm một vòng quanh điểm chạm
+  // Chỉ nhận hình được vẽ ngay dưới điểm chạm. SVG tự ưu tiên món ở lớp trên.
   function hitTest(x, y) {
-    const probe = (px, py) => { const el = document.elementFromPoint(px, py); return el && el.closest ? el.closest('.item') : null; };
-    let el = probe(x, y);
-    const rad = Math.max(8, fx.W * 0.022);
-    for (let i = 0; i < 8 && !el; i++) el = probe(x + Math.cos((i * Math.PI) / 4) * rad, y + Math.sin((i * Math.PI) / 4) * rad);
+    const el = document.elementFromPoint(x, y)?.closest('.item');
     if (!el) return;
     const r = els.scr.getBoundingClientRect(); // đổi sang toạ độ sân khấu
     tapItem(el, x - r.left, y - r.top);

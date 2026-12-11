@@ -56,7 +56,6 @@
     view.s = 1; view.x = 0; view.y = 0; applyView();
     const room = art.playRoom(lv.sceneKind, lv.scenePal);
     els.scr.style.setProperty('--wall', room.wall);
-    els.scr.style.setProperty('--scene-accent', room.accent);
     els.room.innerHTML = room.svg;
     els.items.innerHTML = '';
     $('#fly').innerHTML = ''; els.praise.innerHTML = '';

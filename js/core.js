@@ -76,27 +76,27 @@
     CAT_TYPES[cat] = (CAT_TYPES[cat] || []).concat(Object.keys(types));
   }
 
-  // phòng: nhóm đồ hợp chủ đề + vùng rải đồ [tâm x, tâm y, bán trục x, bán trục y] trên khung 1000 x 1500
+  // phòng: nhóm đồ hợp chủ đề
   const ROOMS = {
-    study: { cats: ['books', 'stationery', 'gadgets', 'photos', 'snacks', 'cups'], zone: [500, 955, 375, 185] },
-    bedroom: { cats: ['clothes', 'hats', 'accs', 'toys', 'books', 'gadgets'], zone: [500, 1010, 375, 200] },
-    kitchen: { cats: ['cups', 'fruit', 'snacks', 'plants', 'books', 'accs'], zone: [500, 945, 395, 185] },
-    playroom: { cats: ['toys', 'stationery', 'snacks', 'hats', 'clothes', 'photos'], zone: [500, 1005, 380, 235] },
-    garden: { cats: ['plants', 'fruit', 'hats', 'cups', 'toys', 'accs'], zone: [500, 1000, 375, 210] },
+    study: { cats: ['books', 'stationery', 'gadgets', 'photos', 'snacks', 'cups'] },
+    bedroom: { cats: ['clothes', 'hats', 'accs', 'toys', 'books', 'gadgets'] },
+    kitchen: { cats: ['cups', 'fruit', 'snacks', 'plants', 'books', 'accs'] },
+    playroom: { cats: ['toys', 'stationery', 'snacks', 'hats', 'clothes', 'photos'] },
+    garden: { cats: ['plants', 'fruit', 'hats', 'cups', 'toys', 'accs'] },
   };
   const ROOM_ORDER = ['study', 'bedroom', 'kitchen', 'playroom', 'garden'];
   const PLAY_ROOMS = {
-    wardrobe: { cats: ['shoes', 'clothes', 'accs', 'linens', 'care', 'hats'], zone: [500, 970, 385, 195] },
-    bakery: { cats: ['snacks', 'fruit', 'homeware', 'cups', 'linens', 'books'], zone: [500, 965, 385, 190] },
-    greenhouse: { cats: ['plants', 'tools', 'fruit', 'cups', 'hats', 'accs'], zone: [500, 985, 375, 190] },
-    garage: { cats: ['vehicles', 'tools', 'gadgets', 'shoes', 'homeware', 'accs'], zone: [500, 985, 385, 205] },
-    library: { cats: ['books', 'stationery', 'linens', 'furniture', 'photos', 'gadgets'], zone: [500, 970, 380, 193] },
-    petroom: { cats: ['animals', 'toys', 'linens', 'care', 'cups', 'plants'], zone: [500, 995, 385, 210] },
-    workshop: { cats: ['tools', 'stationery', 'furniture', 'gadgets', 'vehicles', 'homeware'], zone: [500, 975, 385, 185] },
-    studio: { cats: ['gadgets', 'photos', 'books', 'stationery', 'furniture', 'cups'], zone: [500, 955, 385, 190] },
-    laundry: { cats: ['linens', 'care', 'homeware', 'clothes', 'shoes', 'furniture'], zone: [500, 980, 380, 190] },
-    market: { cats: ['fruit', 'snacks', 'plants', 'accs', 'homeware', 'cups'], zone: [500, 970, 386, 188] },
-    campsite: { cats: ['animals', 'linens', 'tools', 'hats', 'accs', 'vehicles'], zone: [500, 995, 385, 210] },
+    wardrobe: { cats: ['shoes', 'clothes', 'accs', 'linens', 'care', 'hats'] },
+    bakery: { cats: ['snacks', 'fruit', 'homeware', 'cups', 'linens', 'books'] },
+    greenhouse: { cats: ['plants', 'tools', 'fruit', 'cups', 'hats', 'accs'] },
+    garage: { cats: ['vehicles', 'tools', 'gadgets', 'shoes', 'homeware', 'accs'] },
+    library: { cats: ['books', 'stationery', 'linens', 'furniture', 'photos', 'gadgets'] },
+    petroom: { cats: ['animals', 'toys', 'linens', 'care', 'cups', 'plants'] },
+    workshop: { cats: ['tools', 'stationery', 'furniture', 'gadgets', 'vehicles', 'homeware'] },
+    studio: { cats: ['gadgets', 'photos', 'books', 'stationery', 'furniture', 'cups'] },
+    laundry: { cats: ['linens', 'care', 'homeware', 'clothes', 'shoes', 'furniture'] },
+    market: { cats: ['fruit', 'snacks', 'plants', 'accs', 'homeware', 'cups'] },
+    campsite: { cats: ['animals', 'linens', 'tools', 'hats', 'accs', 'vehicles'] },
   };
   const PLAY_ROOM_ORDER = ['study', 'wardrobe', 'bakery', 'greenhouse', 'garage', 'petroom', 'library', 'workshop', 'studio', 'laundry', 'market', 'campsite', 'bedroom', 'kitchen', 'playroom', 'garden'];
   const TOTAL_LEVELS = 2000;
@@ -187,16 +187,17 @@
       }
     });
     shuffle(items, r);
-    // rải đồ: màn đầu thử nhiều vị trí và chọn chỗ thoáng nhất, màn sau thử ít dần nên đồ chồng đống hơn
-    const tries = P.tries;
-    // màn nhiều đồ thì nới vùng rải ra một chút cho đỡ chật
-    const grow = 1 + clamp((total - 20) / 250, 0, total <= 64 ? 0.12 : 0.14);
-    const zx = room.zone[0], zy = room.zone[1], zrx = room.zone[2] * grow, zry = room.zone[3] * grow;
+    // Chia phần nền giữa khay và hàng trợ giúp thành 9 vùng để đồ rải đều từ trên xuống dưới.
+    const regions = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8], r);
     items.forEach((it, i) => {
+      const region = regions[i % regions.length];
+      const col = region % 3, row = Math.floor(region / 3);
+      // Chừa chỗ cho cả hình vuông của món đồ khi xoay, kể cả ở mép vùng chơi.
+      const margin = it.size * Math.SQRT1_2;
       let best = null, bestD = -1;
-      for (let t = 0; t < tries; t++) {
-        const a = r() * Math.PI * 2, d = Math.sqrt(r());
-        const x = zx + Math.cos(a) * d * zrx, y = zy + Math.sin(a) * d * zry;
+      for (let t = 0; t < P.tries; t++) {
+        const x = 35 + margin + (col + r()) / 3 * (930 - 2 * margin);
+        const y = 580 + margin + (row + r()) / 3 * (680 - 2 * margin);
         let md = 1e9;
         for (let j = 0; j < i; j++) md = Math.min(md, Math.hypot(items[j].x - x, items[j].y - y));
         if (md > bestD) { bestD = md; best = [x, y]; }

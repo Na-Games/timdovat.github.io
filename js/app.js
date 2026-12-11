@@ -275,15 +275,15 @@
   A.settings = function (inGame) {
     const d = store.d;
     let leaving = false;
-    const row = (icon, key, ctl) => `<div class="set-row"><i>${ic(icon)}</i><label data-i18n="${key}">${t(key)}</label>${ctl}</div>`;
-    const tg = (k) => `<button class="tg${d[k] ? ' on' : ''}" data-tg="${k}"><i>${ic('check')}</i></button>`;
+    const row = (icon, key, ctl, detail) => `<div class="set-row"><i>${ic(icon)}</i><div class="set-label"><label id="${key}-setting" data-i18n="${key}">${t(key)}</label>${detail ? `<small id="${detail}" data-i18n="${detail}">${t(detail)}</small>` : ''}</div>${ctl}</div>`;
+    const tg = (k, label, detail) => `<button class="tg${d[k] ? ' on' : ''}" data-tg="${k}" aria-pressed="${!!d[k]}" aria-labelledby="${label}-setting"${detail ? ` aria-describedby="${detail}"` : ''}><i>${ic('check')}</i></button>`;
     const rng = (k) => `<input type="range" min="0" max="100" step="5" value="${d[k]}" data-rng="${k}" style="--v:${d[k]}%">`;
     const html =
-      row('music', 'music', rng('music')) + row('sound', 'sound', rng('sound')) + row('vibrate', 'vibrate', tg('vibrate')) +
+      row('music', 'music', rng('music')) + row('sound', 'sound', rng('sound')) + row('vibrate', 'vibrate', tg('vibrate', 'vibrate')) +
       row('globe', 'language', `<button class="lang-trigger" data-do="language" aria-haspopup="dialog" aria-describedby="language-label"><span lang="${document.documentElement.lang}">${languageName(d.lang)}</span>${ic('chevron')}</button>`) +
       row('palette', 'theme', `<div class="swatches">${Object.keys(THEMES).map((k) => `<button class="sw${k === d.theme ? ' on' : ''}" data-theme-pick="${k}" style="--a:${THEMES[k][0]};--b:${THEMES[k][1]}" aria-label="${k}"></button>`).join('')}</div>`) +
-      row('eye', 'assist', tg('assist')) + row('clock', 'showTimer', tg('timer')) + row('spark', 'calm', tg('calm')) +
-      row('search', 'bigItems', tg('bigTray')) +
+      row('eye', 'assist', tg('assist', 'assist')) + row('clock', 'showTimer', tg('timer', 'showTimer')) + row('spark', 'calm', tg('calm', 'calm')) +
+      row('search', 'bigItems', tg('bigTray', 'bigItems', 'bigItemsDetail'), 'bigItemsDetail') +
       `<div class="set-links"><button class="link" data-do="how" data-i18n="howTo">${t('howTo')}</button>${inGame ? '' : `<button class="link danger" data-do="reset" data-i18n="reset">${t('reset')}</button>`}</div>` +
       (inGame ? `<div class="set-game"><button class="btn sec sqb" data-do="home" aria-label="Home">${ic('home')}</button><button class="btn sec" data-do="retry"><span data-i18n="retry">${t('retry')}</span>${ic('heart')}</button><button class="btn pri wide" data-do="cont"><span data-i18n="cont">${t('cont')}</span>${ic('play')}</button></div>` : '') +
       `<p class="ver">Snug Nook · v1.0</p>`;
@@ -314,6 +314,7 @@
         const k = g.dataset.tg;
         audio.sfx('click');
         d[k] = !d[k]; g.classList.toggle('on', d[k]); store.save();
+        g.setAttribute('aria-pressed', String(d[k]));
         if (k === 'vibrate' && d[k]) audio.vibrate(40);
         applyTheme(); SN.game.applySettings();
       }

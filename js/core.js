@@ -25,7 +25,7 @@
     book: ['books', 0.34, 0.4, 1], openbook: ['books', 0.45, 0.3, 1.12], magazine: ['books', 0.31, 0.42, 1.02],
     chips: ['snacks', 0.31, 0.38, 1], lollipop: ['snacks', 0.24, 0.42, 0.95], cookie: ['snacks', 0.36, 0.36, 0.8],
     sweater: ['clothes', 0.45, 0.33, 1.25], shorts: ['clothes', 0.38, 0.29, 1.1], sock: ['clothes', 0.25, 0.38, 0.9],
-    car: ['toys', 0.44, 0.26, 1], duck: ['toys', 0.38, 0.36, 0.95], ball: ['toys', 0.36, 0.36, 0.85],
+    car: ['vehicles', 0.44, 0.26, 1], duck: ['toys', 0.38, 0.36, 0.95], ball: ['toys', 0.36, 0.36, 0.85],
     phone: ['gadgets', 0.22, 0.42, 0.95], headphones: ['gadgets', 0.38, 0.38, 1.05], gamepad: ['gadgets', 0.45, 0.26, 1],
     pencil: ['stationery', 0.45, 0.11, 1], ruler: ['stationery', 0.45, 0.14, 1.1], scissors: ['stationery', 0.3, 0.42, 0.95],
     pot: ['plants', 0.3, 0.42, 1.05], cactus: ['plants', 0.26, 0.42, 1], flower: ['plants', 0.24, 0.44, 1.05],
@@ -38,7 +38,7 @@
   const CATS = {
     books: { color: '#7fb4e8', icon: 'book' }, snacks: { color: '#f6a95b', icon: 'chips' },
     clothes: { color: '#f4a3bd', icon: 'sweater' }, toys: { color: '#f7cf5e', icon: 'duck' },
-    gadgets: { color: '#9aa7d8', icon: 'gamepad' }, stationery: { color: '#7fd6c2', icon: 'pencil' },
+    gadgets: { color: '#9aa7d8', icon: 'phone' }, stationery: { color: '#7fd6c2', icon: 'pencil' },
     plants: { color: '#84c98b', icon: 'pot' }, cups: { color: '#d9a98a', icon: 'mug' },
     photos: { color: '#c3a6ef', icon: 'polaroid' }, hats: { color: '#f29c8c', icon: 'cap' },
     accs: { color: '#a8c7d8', icon: 'bag' }, fruit: { color: '#ef8f8f', icon: 'apple' },
@@ -163,13 +163,8 @@
     const room = PLAY_ROOMS[sceneKind] || ROOMS[sceneKind];
     const total = P.total;
     const nc = P.nc;
-    const fav = shuffle(room.cats.slice(), r);
+    const fav = room.cats.slice(0, 2).concat(shuffle(room.cats.slice(2), r));
     const rest = shuffle((n === 1 ? INTRO_CATS : Object.keys(CATS)).filter((c) => !fav.includes(c)), r);
-    if (PLAY_ROOMS[sceneKind]) {
-      const signature = room.cats[0];
-      fav.splice(fav.indexOf(signature), 1);
-      fav.unshift(signature);
-    }
     const cats = fav.concat(rest).slice(0, nc);
     const counts = cats.map(() => Math.floor(total / nc));
     for (let i = 0; i < total - Math.floor(total / nc) * nc; i++) counts[i % nc]++;
@@ -204,7 +199,7 @@
       }
       it.id = i; it.z = i + 1;
       it.x = Math.round(best[0]); it.y = Math.round(best[1]);
-      it.rot = Math.round(r() * 64 - 32);
+      it.rot = Math.round(r() * 44 - 22);
       it.ox = it.x; it.oy = it.y; it.oz = it.z;
     });
     return {

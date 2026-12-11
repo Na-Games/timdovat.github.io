@@ -75,6 +75,7 @@
     if (!lv) return;
     els.name.textContent = SN.t('r_' + lv.sceneKind);
     boxUI.forEach((ui) => { if (ui) boxText(ui); });
+    els.items.querySelectorAll('.item').forEach((el) => { el.title = SN.t('c_' + el.dataset.cat); });
     if (tutStep) $('.tut-bub p', els.tut).textContent = SN.t('tut' + tutStep);
   };
   G.applySettings = function () {
@@ -85,12 +86,16 @@
   };
 
   /* ---------- đồ vật ---------- */
+  const catBadge = (cat) => `<i class="cat-badge" aria-hidden="true">${art.item(core.CATS[cat].icon, 0)}</i>`;
   function mkItem(it, delay) {
     const d = document.createElement('div');
     d.className = 'item' + (delay !== undefined ? ' in' : '');
     d.dataset.id = it.id;
+    d.dataset.cat = it.cat;
+    d.title = SN.t('c_' + it.cat);
     d.style.cssText = `left:${it.x / 10}%;top:${it.y / 15}%;width:${it.size / 10}%;--r:${it.rot}deg;z-index:${it.z};--d:${delay || 0}ms`;
-    d.innerHTML = art.item(it.type, it.col);
+    d.style.setProperty('--c', core.CATS[it.cat].color);
+    d.innerHTML = art.item(it.type, it.col) + catBadge(it.cat);
     return d;
   }
   const itemEl = (id) => els.items.querySelector(`.item[data-id="${id}"]`);
@@ -123,7 +128,7 @@
       d.className = 'box' + (enter ? ' enter' : '');
       d.style.setProperty('--c', core.CATS[box.cat].color);
       d.style.setProperty('--d', slot * 90 + 'ms');
-      d.innerHTML = `<div class="b-in"></div><div class="b-peek"></div><div class="b-body"><div class="b-row"><i class="b-ico">${art.item(core.CATS[box.cat].icon, 0)}</i><b class="b-name"></b></div><span class="b-cnt"></span></div><div class="b-lid"></div><div class="b-ok">${icon('check')}</div>`;
+      d.innerHTML = `<div class="b-in"></div><div class="b-peek"></div><div class="b-body"><div class="b-row">${catBadge(box.cat)}<b class="b-name"></b></div><span class="b-cnt"></span></div><div class="b-lid"></div><div class="b-ok">${icon('check')}</div>`;
       host.appendChild(d);
       boxUI[slot] = { el: d, box, shown: 0, slot };
       boxText(boxUI[slot]);
@@ -202,7 +207,9 @@
     for (let i = 0; i < 7; i++) {
       if (i < E.traySlots) {
         const it = E.tray[i];
-        h += `<div class="slot">${it && !inFlight.has(it.id) ? svgOf(it) : ''}</div>`;
+        const content = it && !inFlight.has(it.id)
+          ? `<span class="tray-item" style="--c:${core.CATS[it.cat].color}">${svgOf(it)}${catBadge(it.cat)}</span>` : '';
+        h += `<div class="slot">${content}</div>`;
       } else h += `<button class="slot lock">${icon('slotOpen')}<b>${COST.slot}</b></button>`;
     }
     els.tray.innerHTML = h;

@@ -25,7 +25,7 @@
     },
     reward: {
       dayCap: 40,         // tổng lượt rewarded mỗi ngày
-      winMul: 3,          // thắng: xem quảng cáo để nhân xu thưởng
+      winMul: 2,         // thắng: xem quảng cáo để nhân xu thưởng
       revivePerLevel: 2,  // dọn khay miễn phí mỗi ván
       boxPerLevel: 1,     // mở hộp thứ ba miễn phí mỗi ván
       slotPerLevel: 1,    // mở ô khay miễn phí mỗi ván

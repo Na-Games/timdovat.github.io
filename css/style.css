@@ -41,6 +41,24 @@ p,h1,h2{margin:0}
 .btn:active{transform:translateY(1cqw);box-shadow:inset 0 .8cqw 0 #fff6,0 .3cqw 0 var(--c2),0 .3cqw 0 .6cqw var(--ink)}
 .btn.pri{--c1:var(--pri);--c2:var(--pri-d);color:#fff;text-shadow:0 .4cqw 0 var(--pri-d)}
 .btn.sec{--c1:var(--sec);--c2:var(--sec-d)}
+/* nút xem quảng cáo nhận thưởng */
+.btn.ad{--c1:#6fca7f;--c2:#3f9552;color:#fff;text-shadow:0 .4cqw 0 #3f9552}
+.adtag{font-style:normal;font-size:3cqw;line-height:1;padding:1cqw 1.6cqw;border-radius:1.6cqw;background:#fff;color:#3f9552;text-shadow:none;letter-spacing:.1cqw}
+.offer-ic{display:grid;place-items:center;font-size:20cqw;color:var(--ink2);margin:1cqw 0}
+.win-ad{margin-top:2cqw}
+.m-body:has(.win-ad) .win-pic{width:50cqw;height:50cqw}
+/* hộp quà ở trang chủ: mỗi 5 màn thắng được 1 hộp, xem quảng cáo để mở */
+.gift{display:none;position:absolute;left:50%;bottom:calc(100% + 4cqw);translate:-50% 0;height:12cqw;align-items:center;gap:2cqw;padding:0 3cqw 0 2.5cqw;border-radius:6cqw;background:#ffe08a;border:.6cqw solid var(--ink);box-shadow:0 1cqw 0 var(--ink);font-size:4.8cqw;font-weight:800;color:var(--ink);white-space:nowrap;animation:bob .6s ease-in-out infinite alternate}
+.gift.on{display:flex}
+.gift>i{font-size:8.5cqw}
+.gift .adtag{background:#6fca7f;color:#fff}
+/* khung thấp (máy tính bảng, trình duyệt): nhường chỗ cho hộp quà */
+@container (min-aspect-ratio: 54/100){#scr-home:has(.gift.on) .tagline{display:none}#scr-home:has(.gift.on) .home-stars{top:calc(50% + 15cqw)}}
+.coin-plus{display:none;font-style:normal;margin-left:.6cqw;width:5cqw;height:5cqw;border-radius:50%;background:#6fca7f;color:#fff;font-size:4.6cqw;line-height:5cqw;text-align:center}
+.native-ads .coin-plus{display:block}
+button.pill{color:#fff}
+/* trong app Android banner nằm ngoài khung game nên không cần chừa chỗ ở đáy màn chơi */
+.native-ads #scr-game{--footer-gap:calc(3cqw + env(safe-area-inset-bottom))}
 .btn:disabled{filter:grayscale(.6) opacity(.55);pointer-events:none}
 .btn .ic{font-size:6cqw}
 .btn.wide{width:100%}

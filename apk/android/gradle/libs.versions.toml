@@ -3,11 +3,19 @@ agp = "9.4.1"
 coreKtx = "1.12.0"
 appcompat = "1.6.1"
 webkit = "1.12.1"
+levelplay = "9.8.0"
+unityadsAdapter = "5.17.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
+
+levelplay-sdk = { group = "com.unity3d.ads-mediation", name = "mediation-sdk", version.ref = "levelplay" }
+levelplay-unityads-adapter = { group = "com.unity3d.ads-mediation", name = "unityads-adapter", version.ref = "unityadsAdapter" }
+play-services-appset = { group = "com.google.android.gms", name = "play-services-appset", version = "16.0.0" }
+play-services-ads-identifier = { group = "com.google.android.gms", name = "play-services-ads-identifier", version = "18.1.0" }
+play-services-basement = { group = "com.google.android.gms", name = "play-services-basement", version = "18.1.0" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

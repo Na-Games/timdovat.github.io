@@ -64,6 +64,7 @@
     for (let s = 0; s < 3; s++) setSlot(s, E.boxes[s], true);
     renderTray(); renderBoost(); G.relabel(); G.applySettings();
     SN.app.updateCoins();
+    SN.ads.newLevel();
     if (n === 1 && !store.d.tut.intro) {
       tutStep = 1;
       tutShow(SN.t('tut1'), fx.center(els.boxes), { block: true, r: 0.36 });
@@ -190,10 +191,14 @@
       fx.fly(svgOf(it), { x: from.x, y: from.y, w: from.w * 0.85 }, boxTarget(ui), { delay: 240 + k * 110, arc: 0.06 }).then(() => { flights--; landInBox(ui, it); settle(); });
     });
   }
-  function unlockBox() {
+  // paid = đã trả (bằng xu hoặc quảng cáo) qua hộp thoại "Nhận miễn phí"
+  function unlockBox(paid) {
     if (over || E.slots >= 3) return;
-    if (!store.spend(COST.box)) return SN.app.toast(SN.t('noCoins'));
-    SN.app.updateCoins(); audio.sfx('coin');
+    if (paid !== true) {
+      if (SN.ads.canReward('box')) return SN.app.adOffer({ place: 'box', cost: COST.box, icon: icon('crate'), done: () => unlockBox(true) });
+      if (!store.spend(COST.box)) return SN.app.noCoins();
+      SN.app.updateCoins(); audio.sfx('coin');
+    }
     const before = E.tray.map((it) => it.id), rects = before.map((id, i) => fx.center(els.tray.children[i]));
     const r = E.unlockBox();
     setSlot(2, r.box, true);
@@ -215,10 +220,13 @@
     els.tray.innerHTML = h;
     els.tray.classList.toggle('warn', E.tray.length >= E.traySlots - 1 && E.tray.length > 0);
   }
-  function unlockSlot() {
+  function unlockSlot(paid) {
     if (over || E.traySlots >= 7) return;
-    if (!store.spend(COST.slot)) return SN.app.toast(SN.t('noCoins'));
-    SN.app.updateCoins(); audio.sfx('coin');
+    if (paid !== true) {
+      if (SN.ads.canReward('slot')) return SN.app.adOffer({ place: 'slot', cost: COST.slot, icon: icon('slotOpen'), done: () => unlockSlot(true) });
+      if (!store.spend(COST.slot)) return SN.app.noCoins();
+      SN.app.updateCoins(); audio.sfx('coin');
+    }
     E.unlockTray(); renderTray();
   }
 
@@ -287,6 +295,7 @@
     d.unlocked = Math.max(d.unlocked, Math.min(n + 1, core.TOTAL_LEVELS));
     if (!prev) d.newPhotos = (d.newPhotos || 0) + 1;
     d.first = false; d.tut.intro = 1;
+    if (n % SN.ads.CFG.reward.giftEvery === 0) d.gift = 1; // hộp quà chờ ở trang chủ
     store.earn(reward);
     after(450, () => { audio.sfx('win'); fx.confetti(); SN.app.winModal({ n, time, stars, reward, best: d.levels[n].best, newBest: newBest && !!prev, lv }); });
   }
@@ -315,8 +324,14 @@
   }
   function pay(kind) {
     if (store.d.boost[kind] > 0) { store.d.boost[kind]--; store.save(); renderBoost(); return true; }
+    // hết lượt: mời xem quảng cáo (hoặc trả xu) để nhận 1 lượt rồi dùng luôn
+    if (SN.ads.canReward(kind)) {
+      SN.app.adOffer({ place: kind, cost: COST[kind], icon: icon({ hint: 'search', undo: 'undo', magnet: 'magnet' }[kind]),
+        done: () => { store.d.boost[kind]++; store.save(); renderBoost(); useBoost(kind); } });
+      return false;
+    }
     if (store.spend(COST[kind])) { SN.app.updateCoins(); audio.sfx('coin'); return true; }
-    SN.app.toast(SN.t('noCoins'));
+    SN.app.noCoins();
     return false;
   }
   function useBoost(kind) {
@@ -374,6 +389,7 @@
   G.resume = function () { paused = false; resumeTimer(); };
   G.stop = function () { over = true; pauseTimer(); clearInterval(timerId); timers.forEach(clearTimeout); timers.clear(); tutStep = 0; tutHide(); };
   G.active = () => !!E && !over;
+  G.paused = () => paused;
 
   /* ---------- lời khen ---------- */
   function praise(text, x, y, cls) {

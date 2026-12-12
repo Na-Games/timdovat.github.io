@@ -3,6 +3,9 @@
 
     <!-- INTERNET: tai phong chu Google Fonts (khong co mang game van chay, dung phong chu may) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Quang cao LevelPlay: kiem tra mang va ma quang cao -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
     <!-- VIBRATE: navigator.vibrate() trong game -->
     <uses-permission android:name="android.permission.VIBRATE" />
 

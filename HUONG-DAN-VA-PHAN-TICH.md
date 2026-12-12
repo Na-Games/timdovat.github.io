@@ -71,7 +71,7 @@ Chưa kiểm được bằng máy: cảm giác chạm, chụm hai ngón để ph
 
 ## 5. Điểm nâng cấp so với bản mẫu
 
-- Thay quảng cáo bằng xu trong game (mở hộp thứ ba, mở ô khay, dọn khay).
+- Mọi thứ đều mua được bằng xu trong game (mở hộp thứ ba, mở ô khay, dọn khay); trong app Android có thêm lựa chọn xem quảng cáo, xem mục 8.
 - Thêm trợ giúp Hoàn tác và Nam châm, chuỗi và lời khen.
 - Làm mờ nhẹ món đang bị đè để dễ nhìn (tắt được trong Cài đặt).
 - 4 giao diện màu, chế độ giảm hiệu ứng, phóng to bằng chụm ngón hoặc lăn chuột.
@@ -89,6 +89,7 @@ Chưa kiểm được bằng máy: cảm giác chạm, chụm hai ngón để ph
 | `js/art.js` | Hình vẽ SVG: đồ vật, phòng, biểu tượng, logo, linh vật |
 | `js/i18n.js` | Chữ của 5 ngôn ngữ |
 | `js/store.js` | Lưu cài đặt, tiến trình, tim, xu vào trình duyệt |
+| `js/ads.js` | Kịch bản quảng cáo: khi nào hiện interstitial, giới hạn rewarded (bảng `CFG`) |
 | `js/audio.js` | Nhạc nền và hiệu ứng tiếng tự tổng hợp, rung |
 | `js/fx.js` | Pháo giấy, lấp lánh, đồ vật bay |
 
@@ -99,3 +100,17 @@ Thêm kiểu đồ mới: khai báo kích thước ở `TYPES` trong `core.js` v
 - Phông chữ Baloo 2 tải từ Google Fonts; không có mạng thì game dùng phông sẵn của máy, vẫn chơi bình thường.
 - Tiến trình lưu trong trình duyệt của từng máy, chưa đồng bộ giữa các thiết bị.
 - Các tham số thử ở mục 1 (kể cả tự chơi) nên gỡ trước khi phát hành thật.
+
+## 8. Quảng cáo (chỉ trong app Android)
+
+App dùng Unity LevelPlay với hai mạng ironSource và Unity Ads. Mã ứng dụng và ba mã đơn vị quảng cáo nằm cuối tệp `apk/android/app/src/main/java/com/lanh/snugnook/AdsBridge.kt`. Bản web không có quảng cáo: các nút quảng cáo tự ẩn.
+
+| Loại | Kịch bản |
+| --- | --- |
+| Banner | Ở đáy màn hình, ngoài khung game, hiện ở mọi màn. |
+| Interstitial | Từ khi qua màn 2, cách nhau tối thiểu 45 giây (tính cả rewarded). Hiện khi: bấm Màn kế / Trang chủ sau khi thắng, bấm Chơi lại / Trang chủ sau khi thua, bỏ màn giữa chừng từ Cài đặt, chọn màn từ danh sách Cấp độ, đóng Album. |
+| Rewarded | Nút xanh có nhãn AD, luôn đi kèm nút trả xu. Nhân 3 xu khi thắng; dọn khay khi thua (2 lần mỗi ván); +1 tim; trợ giúp hết lượt; mở hộp thứ ba và ô khay (mỗi loại 1 lần mỗi ván); +50 xu ở nút "+" cạnh số xu và khi thiếu xu (8 lần mỗi ngày, cách nhau 3 phút); hộp quà ở trang chủ sau mỗi màn chia hết cho 5 (100 xu hoặc 1 nam châm). Tổng cộng tối đa 40 lượt mỗi ngày. |
+
+Muốn quảng cáo dày hay thưa hơn: sửa bảng `CFG` ở đầu `js/ads.js`. Thưởng chỉ được trả khi người chơi xem hết quảng cáo.
+
+Chưa có: hộp thoại xin đồng ý quảng cáo cho người chơi châu Âu (GDPR), quảng cáo mở app và banner chữ nhật lớn (hai loại sau cần tạo thêm đơn vị quảng cáo trên LevelPlay).

@@ -3,12 +3,16 @@ package com.lanh.snugnook
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
+import android.view.View
+import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
@@ -23,13 +27,27 @@ import androidx.webkit.WebViewAssetLoader
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var web: WebView
+    private lateinit var ads: AdsBridge
+    private var resumed = false
+    private val pendingJs = ArrayList<String>()
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         web = WebView(this)
-        setContentView(web)
+        // Game o tren, banner quang cao o day (an cho toi khi banner tai xong)
+        val bannerHost = FrameLayout(this).apply {
+            setBackgroundColor(0xFF231C2D.toInt())
+            visibility = View.GONE
+        }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFF231C2D.toInt())
+            addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            addView(bannerHost, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        setContentView(root)
         hideSystemBars()
 
         val assetLoader = WebViewAssetLoader.Builder()
@@ -61,7 +79,11 @@ class MainActivity : AppCompatActivity() {
                 Log.d(TAG, "[web] ${m.message()} (${m.sourceId()}:${m.lineNumber()})"); return true
             }
         }
+        // Cau noi quang cao: phai gan truoc khi nap trang de js/ads.js thay window.SNAds
+        ads = AdsBridge(this, bannerHost, ::runJs)
+        web.addJavascriptInterface(ads, "SNAds")
         web.loadUrl("https://$ASSET_HOST/assets/index.html")
+        ads.start()
 
         // Nút Back: đưa app về nền thay vì thoát (không mất ván đang chơi)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -81,9 +103,22 @@ class MainActivity : AppCompatActivity() {
         if (hasFocus) hideSystemBars()
     }
 
-    override fun onPause() { super.onPause(); web.onPause() }
-    override fun onResume() { super.onResume(); web.onResume(); hideSystemBars() }
-    override fun onDestroy() { web.destroy(); super.onDestroy() }
+    /** Chay JS trong game; neu app dang bi quang cao che thi doi toi luc quay lai. */
+    private fun runJs(js: String) {
+        runOnUiThread {
+            if (resumed) web.evaluateJavascript(js, null) else pendingJs.add(js)
+        }
+    }
+
+    override fun onPause() { resumed = false; super.onPause(); web.onPause() }
+    override fun onResume() {
+        super.onResume(); web.onResume(); hideSystemBars()
+        resumed = true
+        pendingJs.forEach { web.evaluateJavascript(it, null) }
+        pendingJs.clear()
+        ads.onHostResume()
+    }
+    override fun onDestroy() { ads.destroy(); web.destroy(); super.onDestroy() }
 
     companion object {
         private const val TAG = "SnugNook"

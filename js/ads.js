@@ -1,0 +1,113 @@
+/*
+ * ads.js — kịch bản quảng cáo (interstitial + rewarded). Banner do vỏ Android tự đặt ở đáy màn hình.
+ * Chỉ chạy trong app Android (có cầu nối window.SNAds, xem apk/.../AdsBridge.kt). Mở bằng trình duyệt thì
+ * không có cầu nối: mọi nút quảng cáo tự ẩn và game chạy như cũ.
+ * Muốn quảng cáo dày hay thưa hơn: chỉ cần sửa bảng CFG bên dưới.
+ */
+(function () {
+  'use strict';
+  const SN = (window.SN = window.SN || {});
+  const store = SN.store;
+  const N = window.SNAds || null;
+
+  const CFG = {
+    inter: {
+      minUnlocked: 3,   // chỉ hiện khi đã qua màn 2 (đang mở tới màn 3)
+      gapSec: 45,       // khoảng cách tối thiểu giữa hai quảng cáo toàn màn hình (tính cả rewarded)
+      // điểm hiện: đổi thành false để tắt riêng từng điểm
+      places: {
+        win: true,      // bấm "Màn tiếp" / "Trang chủ" sau khi thắng
+        fail: true,     // bấm "Chơi lại" / "Trang chủ" sau khi thua
+        quit: true,     // bỏ màn giữa chừng từ Cài đặt
+        pick: true,     // chọn màn từ danh sách Cấp độ
+        album: true,    // đóng Album về trang chủ
+      },
+    },
+    reward: {
+      dayCap: 40,         // tổng lượt rewarded mỗi ngày
+      winMul: 3,          // thắng: xem quảng cáo để nhân xu thưởng
+      revivePerLevel: 2,  // dọn khay miễn phí mỗi ván
+      boxPerLevel: 1,     // mở hộp thứ ba miễn phí mỗi ván
+      slotPerLevel: 1,    // mở ô khay miễn phí mỗi ván
+      coins: 50,          // xu miễn phí mỗi lượt
+      giftEvery: 5,       // cứ thắng màn chia hết cho số này thì có 1 hộp quà ở trang chủ
+      giftCoins: 100,     // hộp quà: ngẫu nhiên số xu này hoặc 1 nam châm
+      coinsPerDay: 8,
+      coinsGapSec: 180,
+    },
+  };
+
+  let lastFull = Date.now();           // lần gần nhất có quảng cáo toàn màn hình (không hiện ngay lúc mở app)
+  let lv = { revive: 0, box: 0, slot: 0 };
+  let pendInter = null, pendReward = null;
+
+  function day() {
+    const k = new Date().toDateString();
+    let a = store.d.ads;
+    if (!a || a.day !== k) a = store.d.ads = { day: k, n: 0, coins: 0, coinTs: (a && a.coinTs) || 0 };
+    return a;
+  }
+  const ready = (type) => { try { return !!N && N.isReady(type); } catch (e) { return false; } };
+  const coinsWaitMs = () => Math.max(0, CFG.reward.coinsGapSec * 1000 - (Date.now() - day().coinTs));
+
+  const A = {
+    CFG,
+    on: !!N,
+    newLevel() { lv = { revive: 0, box: 0, slot: 0 }; },
+    coinsLeft: () => Math.max(0, CFG.reward.coinsPerDay - day().coins),
+    coinsWaitMs,
+
+    /* Còn lượt cho vị trí này không (chưa xét quảng cáo đã tải xong hay chưa). */
+    allowed(place) {
+      if (!N || day().n >= CFG.reward.dayCap) return false;
+      if (place === 'revive') return lv.revive < CFG.reward.revivePerLevel;
+      if (place === 'box') return lv.box < CFG.reward.boxPerLevel;
+      if (place === 'slot') return lv.slot < CFG.reward.slotPerLevel;
+      if (place === 'coins') return A.coinsLeft() > 0 && coinsWaitMs() === 0;
+      return true; // win, heart, hint, undo, magnet
+    },
+    /* Có nên hiện nút "xem quảng cáo" ở vị trí này không. */
+    canReward: (place) => A.allowed(place) && ready('reward'),
+
+    /* Hiện rewarded. cb(true) chỉ khi người chơi xem hết. */
+    reward(place, cb) {
+      if (pendReward || pendInter) return;          // đang mở quảng cáo khác: bỏ qua cú chạm thừa
+      if (!A.canReward(place)) return cb(false);
+      pendReward = { place, cb };
+      N.showRewarded(place);
+    },
+
+    /* Hiện interstitial nếu đủ điều kiện rồi chạy next(); không đủ thì chạy next() ngay. */
+    inter(place, next) {
+      const c = CFG.inter;
+      if (pendInter || pendReward) return;          // đang mở quảng cáo: bỏ qua cú chạm thừa
+      if (!N || !c.places[place] || store.d.unlocked < c.minUnlocked ||
+          Date.now() - lastFull < c.gapSec * 1000 || !ready('inter')) return next();
+      pendInter = next;
+      N.showInterstitial(place);
+    },
+
+    /* Vỏ Android gọi lại khi quảng cáo đóng. */
+    _native(event, place, ok) {
+      if (event === 'interClosed' && pendInter) {
+        const next = pendInter; pendInter = null;
+        if (ok) lastFull = Date.now();
+        next();
+      } else if (event === 'rewardClosed' && pendReward) {
+        const p = pendReward; pendReward = null;
+        if (ok) {
+          const a = day();
+          a.n++;
+          if (p.place in lv) lv[p.place]++;
+          if (p.place === 'coins') { a.coins++; a.coinTs = Date.now(); }
+          store.save();
+          lastFull = Date.now();
+        }
+        p.cb(!!ok);
+      }
+    },
+  };
+
+  if (N) document.documentElement.classList.add('native-ads');
+  SN.ads = A;
+})();

@@ -11,6 +11,7 @@
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const ic = art.icon;
   const A = (SN.app = {});
+  const ads = SN.ads;
   const PER_LV = 12, PER_AL = 6, TOTAL = core.TOTAL_LEVELS;
   const REFILL_COST = 100;
   const THEMES = { mint: ['#bfe6d2', '#ff8f7a'], honey: ['#ffdc8f', '#ef6f8f'], sakura: ['#ffd6e0', '#7fb4ee'], night: ['#3b3566', '#ffb86b'] };
@@ -82,6 +83,63 @@
     A.modal({ title: '?', html: `<p>${text}</p><div class="m-btns"><button class="btn sec" data-close>${t('cancel')}</button><button class="btn pri" data-do="yes">${t('yes')}</button></div>`, on: { yes: (m) => { m.close(true); yes(); } } });
   };
 
+  /* ---------- quảng cáo nhận thưởng (kịch bản ở ads.js) ---------- */
+  const adBtn = (act, label) => `<button class="btn ad" data-do="${act}"><em class="adtag">AD</em>${label}</button>`;
+  // xem hết quảng cáo thì chạy done()
+  function watch(place, done) {
+    ads.reward(place, (ok) => { if (ok) done(); else A.toast(t('adFail')); });
+  }
+  // tạm dừng ván đang chơi trong lúc mở hộp thoại; trả về hàm cho chơi tiếp
+  function holdGame() {
+    const held = SN.game.active() && !SN.game.paused();
+    if (held) SN.game.pause();
+    return () => { if (held) SN.game.resume(); };
+  }
+  function coinsModal() {
+    if (!ads.on) return;
+    const amount = ads.CFG.reward.coins, left = ads.coinsLeft(), wait = ads.coinsWaitMs();
+    const can = ads.canReward('coins');
+    const note = left <= 0 ? t('adLeft', { n: 0 }) : wait > 0 ? t('adWait', { t: A.fmtTime(Math.ceil(wait / 1000)) }) : can ? t('adLeft', { n: left }) : t('adNotReady');
+    A.modal({
+      titleKey: 'freeCoins', onClose: holdGame(),
+      html: `<div class="offer-ic">${ic('coin')}</div><p class="note">${note}</p><div class="m-col"><button class="btn ad" data-do="watch" ${can ? '' : 'disabled'}><em class="adtag">AD</em>${ic('coin')} +${amount}</button></div>`,
+      on: { watch: (m) => watch('coins', () => { store.earn(amount); A.updateCoins(); audio.sfx('coin'); m.close(); }) },
+    });
+  }
+  function giftModal() {
+    if (!ads.on || !store.d.gift) return;
+    const can = ads.canReward('gift'), coins = ads.CFG.reward.giftCoins;
+    A.modal({
+      titleKey: 'gift',
+      html: `<div class="offer-ic">${ic('gift')}</div><p class="note">${can ? t('giftDesc', { n: coins }) : t('adNotReady')}</p><div class="m-col"><button class="btn ad" data-do="watch" ${can ? '' : 'disabled'}><em class="adtag">AD</em>${t('giftOpen')}</button></div>`,
+      on: { watch: (m) => watch('gift', () => {
+        store.d.gift = 0;
+        if (Math.random() < 0.5) { store.earn(coins); A.toast(`+${coins}`); }
+        else { store.d.boost.magnet++; store.save(); A.toast(t('magnet') + ' +1'); }
+        audio.sfx('coin'); renderHome(); m.close();
+      }) },
+    });
+  }
+  // thiếu xu: mời xem quảng cáo lấy xu nếu còn lượt
+  A.noCoins = function () {
+    A.toast(t('noCoins'));
+    if (ads.canReward('coins')) coinsModal();
+  };
+  // một món có giá xu: cho chọn xem quảng cáo (miễn phí) hoặc trả xu; xong thì chạy o.done()
+  A.adOffer = function (o) {
+    A.modal({
+      titleKey: 'adOfferTtl', onClose: holdGame(),
+      html: `<div class="offer-ic">${o.icon}</div><div class="m-col">${adBtn('watch', t('free'))}<button class="btn sec" data-do="pay">${ic('coin')} ${o.cost}</button></div>`,
+      on: {
+        watch: (m) => watch(o.place, () => { m.close(); o.done(); }),
+        pay: (m) => {
+          if (!store.spend(o.cost)) return A.noCoins();
+          A.updateCoins(); audio.sfx('coin'); m.close(); o.done();
+        },
+      },
+    });
+  };
+
   /* ---------- trang chủ ---------- */
   function renderHome() {
     const d = store.d;
@@ -89,6 +147,7 @@
     $('#home-level').textContent = t('levelN', { n: Math.min(d.unlocked, TOTAL) });
     $('#home-stars').textContent = store.stars() + ' / ' + TOTAL * 3;
     $('#album-new').classList.toggle('on', d.newPhotos > 0);
+    $('#home-gift').classList.toggle('on', ads.on && !!d.gift);
     tickHearts();
   }
   function tickHearts() {
@@ -101,15 +160,24 @@
       const d = store.d, full = d.hearts >= store.MAX_HEARTS;
       return `<div class="hearts-big">${Array.from({ length: store.MAX_HEARTS }, (_, i) => `<i class="${i < d.hearts ? '' : 'off'}">${ic('heart')}</i>`).join('')}</div>` +
         `<p>${full ? t('full') : t('noHeartsDesc') + ' <b class="h-time"></b>'}</p>` +
-        `<div class="m-col"><button class="btn pri" data-do="refill" ${full ? 'disabled' : ''}>${t('refill')} ${ic('coin')} ${REFILL_COST}</button></div>`;
+        `<div class="m-col">${!full && ads.canReward('heart') ? adBtn('adheart', `+1 ${ic('heart')}`) : ''}<button class="btn pri" data-do="refill" ${full ? 'disabled' : ''}>${t('refill')} ${ic('coin')} ${REFILL_COST}</button></div>`;
     };
     A.modal({
       title: store.d.hearts > 0 ? ic('heart') : t('noHearts'), html: body(),
-      on: { refill: (m) => {
-        if (!store.spend(REFILL_COST)) return A.toast(t('noCoins'));
-        store.d.hearts = store.MAX_HEARTS; store.d.heartTs = 0; store.save();
-        audio.sfx('coin'); renderHome(); m.close();
-      } },
+      on: {
+        refill: (m) => {
+          if (!store.spend(REFILL_COST)) return A.noCoins();
+          store.d.hearts = store.MAX_HEARTS; store.d.heartTs = 0; store.save();
+          audio.sfx('coin'); renderHome(); m.close();
+        },
+        adheart: (m) => watch('heart', () => {
+          const d = store.d;
+          store.tickHearts();
+          d.hearts = Math.min(store.MAX_HEARTS, d.hearts + 1);
+          if (d.hearts >= store.MAX_HEARTS) d.heartTs = 0;
+          store.save(); audio.sfx('coin'); renderHome(); m.close();
+        }),
+      },
     });
     tickHearts();
   }
@@ -295,8 +363,8 @@
         how: () => howModal(),
         reset: (mm) => A.confirm(t('resetAsk'), () => { store.reset(); mm.close(true); renderHome(); }),
         cont: (mm) => mm.close(),
-        home: (mm) => A.confirm(t('quitAsk'), () => { leaving = true; mm.close(true); store.save(); leaveGame(true); }),
-        retry: (mm) => { leaving = true; mm.close(true); store.save(); retryGame(); },
+        home: (mm) => A.confirm(t('quitAsk'), () => { leaving = true; mm.close(true); store.save(); ads.inter('quit', () => leaveGame(true)); }),
+        retry: (mm) => { leaving = true; mm.close(true); store.save(); ads.inter('quit', retryGame); },
       },
     });
     $('[data-i18n="language"]', m).id = 'language-label';
@@ -347,11 +415,18 @@
         `<p class="win-lv">${t('levelN', { n: r.n })} · ${t('r_' + r.lv.sceneKind)}</p>` +
         `<div><span class="win-time">${ic('clock')}${A.fmtTime(r.time)}</span>${r.newBest ? `<span class="badge">${t('newBest')}</span>` : ''}</div>` +
         `<div class="win-stars">${[0, 1, 2].map((i) => `<i class="ws" style="--i:${i}">${ic(i < r.stars ? 'star' : 'star0')}</i>`).join('')}</div>` +
-        `<div class="win-reward">${t('reward')} ${ic('coin')} +${r.reward}</div>` +
+        `<div class="win-reward">${t('reward')} ${ic('coin')} <span class="win-amt">+${r.reward}</span></div>` +
+        (ads.canReward('win') ? `<div class="m-col win-ad">${adBtn('mul', `${ic('coin')} x${ads.CFG.reward.winMul}`)}</div>` : '') +
         `<div class="m-btns"><button class="btn sec sqb" data-do="home" aria-label="Home">${ic('home')}</button>${last ? '' : `<button class="btn pri" data-do="next">${t('nextLevel')}${ic('play')}</button>`}</div>`,
       on: {
-        home: (mm) => { mm.close(true); leaveGame(false); },
-        next: (mm) => { mm.close(true); A.startLevel(r.n + 1); },
+        mul: (mm, b) => watch('win', () => {
+          const mul = ads.CFG.reward.winMul;
+          store.earn(r.reward * (mul - 1)); A.updateCoins(); audio.sfx('coin');
+          $('.win-amt', mm).textContent = '+' + r.reward * mul;
+          b.closest('.win-ad').remove();
+        }),
+        home: (mm) => { mm.close(true); ads.inter('win', () => leaveGame(false)); },
+        next: (mm) => { mm.close(true); ads.inter('win', () => A.startLevel(r.n + 1)); },
       },
     });
     for (let i = 0; i < r.stars; i++) setTimeout(() => {
@@ -364,19 +439,20 @@
     return m;
   };
   A.failModal = function () {
-    const cost = SN.game.COST.revive;
+    const cost = SN.game.COST.revive, adRevive = ads.canReward('revive');
     A.modal({
       titleKey: 'fail', cls: 'fail', closable: false,
       html: `<div class="fail-art"><i></i><i></i><i></i></div><p>${t('failDesc')}</p>` +
-        `<div class="m-col"><button class="btn pri" data-do="revive">${t('revive')} ${ic('coin')} ${cost}</button>` +
+        `<div class="m-col">${adRevive ? adBtn('adrevive', t('revive')) : ''}<button class="btn ${adRevive ? 'sec' : 'pri'}" data-do="revive">${t('revive')} ${ic('coin')} ${cost}</button>` +
         `<div class="m-btns" style="margin:0"><button class="btn sec sqb" data-do="home" aria-label="Home">${ic('home')}</button><button class="btn sec" data-do="retry">${t('retry')}${ic('heart')}</button></div></div>`,
       on: {
         revive: (mm) => {
-          if (!store.spend(cost)) return A.toast(t('noCoins'));
+          if (!store.spend(cost)) return A.noCoins();
           A.updateCoins(); audio.sfx('coin'); mm.close(true); SN.game.revive();
         },
-        home: (mm) => { mm.close(true); leaveGame(true); },
-        retry: (mm) => { mm.close(true); retryGame(); },
+        adrevive: (mm) => watch('revive', () => { mm.close(true); SN.game.revive(); }),
+        home: (mm) => { mm.close(true); ads.inter('fail', () => leaveGame(true)); },
+        retry: (mm) => { mm.close(true); ads.inter('fail', retryGame); },
       },
     });
   };
@@ -386,10 +462,12 @@
     settings: () => A.settings(false),
     pause: () => { if (!SN.game.active()) return; SN.game.pause(); A.settings(true); },
     hearts: heartsModal,
+    coins: coinsModal,
+    gift: giftModal,
     play: () => A.startLevel(Math.min(store.d.unlocked, TOTAL)),
     levels: () => { lvPage = Math.floor((Math.min(store.d.unlocked, TOTAL) - 1) / PER_LV); A.go('levels', () => renderLevels()); },
     album: () => { store.d.newPhotos = 0; store.save(); alPage = Math.floor((core.clamp(store.d.unlocked - 1, 1, TOTAL) - 1) / PER_AL); A.go('album', () => renderAlbum()); },
-    home: () => A.go('home', renderHome),
+    home: () => (cur === 'album' ? ads.inter('album', () => A.go('home', renderHome)) : A.go('home', renderHome)),
     starinfo: starModal,
     'lv-prev': () => turnLv(-1), 'lv-next': () => turnLv(1), 'lv-back': () => turnLv(-JUMP), 'lv-fwd': () => turnLv(JUMP),
     'al-prev': () => turnAl(-1), 'al-next': () => turnAl(1), 'al-back': () => turnAl(-JUMP), 'al-fwd': () => turnAl(JUMP),
@@ -407,7 +485,13 @@
       const a = e.target.closest('[data-act]');
       if (a && ACT[a.dataset.act]) { audio.sfx('click'); ACT[a.dataset.act](); return; }
       const lv = e.target.closest('button.lv[data-n]');
-      if (lv) { audio.sfx('click'); A.startLevel(+lv.dataset.n); return; }
+      if (lv) {
+        audio.sfx('click');
+        const n = +lv.dataset.n;
+        store.tickHearts();
+        if (store.d.hearts <= 0) A.startLevel(n); else ads.inter('pick', () => A.startLevel(n));
+        return;
+      }
       const ph = e.target.closest('[data-photo]');
       if (ph) { audio.sfx('click'); photoModal(+ph.dataset.photo); }
     });

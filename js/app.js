@@ -106,17 +106,38 @@
       on: { watch: (m) => watch('coins', () => { store.earn(amount); A.updateCoins(); audio.sfx('coin'); m.close(); }) },
     });
   }
+  // hộp quà có sẵn: thắng mốc màn (d.gift) hoặc đã hết thời gian chờ kể từ lần mở trước
+  function giftReady() {
+    const d = store.d;
+    return !!d.gift || Date.now() - (d.giftTs || 0) >= ads.CFG.reward.giftCooldownMin * 60000;
+  }
+  // bốc 1 món theo trọng số; tim đầy thì bỏ món tim
+  function rollGift() {
+    const pool = ads.CFG.reward.giftPool.filter((p) => !p.heart || store.d.hearts < store.MAX_HEARTS);
+    let r = Math.random() * pool.reduce((s, p) => s + p.w, 0);
+    for (const p of pool) if ((r -= p.w) < 0) return p;
+    return pool[0];
+  }
+  const GIFT_IC = { coins: 'coin', hint: 'search', undo: 'undo', magnet: 'magnet', heart: 'heart' };
   function giftModal() {
-    if (!ads.on || !store.d.gift) return;
-    const can = ads.canReward('gift'), coins = ads.CFG.reward.giftCoins;
+    if (!ads.on || !giftReady()) return;
+    const can = ads.canReward('gift');
     A.modal({
       titleKey: 'gift',
-      html: `<div class="offer-ic">${ic('gift')}</div><p class="note">${can ? t('giftDesc', { n: coins }) : t('adNotReady')}</p><div class="m-col"><button class="btn ad" data-do="watch" ${can ? '' : 'disabled'}><em class="adtag">AD</em>${t('giftOpen')}</button></div>`,
+      html: `<div class="offer-ic">${ic('gift')}</div><p class="note">${can ? t('giftDesc') : t('adNotReady')}</p><div class="m-col"><button class="btn ad" data-do="watch" ${can ? '' : 'disabled'}><em class="adtag">AD</em>${t('giftOpen')}</button></div>`,
       on: { watch: (m) => watch('gift', () => {
-        store.d.gift = 0;
-        if (Math.random() < 0.5) { store.earn(coins); A.toast(`+${coins}`); }
-        else { store.d.boost.magnet++; store.save(); A.toast(t('magnet') + ' +1'); }
-        audio.sfx('coin'); renderHome(); m.close();
+        const d = store.d, g = rollGift();
+        d.gift = 0; d.giftTs = Date.now();
+        if (g.coins) store.earn(g.coins);
+        for (const k of ['hint', 'undo', 'magnet']) if (g[k]) d.boost[k] = (d.boost[k] || 0) + g[k];
+        if (g.heart) d.hearts = Math.min(store.MAX_HEARTS, d.hearts + g.heart);
+        store.save(); audio.sfx('coin'); renderHome();
+        const got = Object.keys(GIFT_IC).filter((k) => g[k]).map((k) => `<span class="gift-got">${ic(GIFT_IC[k])} +${g[k]}</span>`).join('');
+        m.close();
+        A.modal({
+          titleKey: 'giftGot',
+          html: `<div class="offer-ic gift-pop">${got}</div><div class="m-btns"><button class="btn pri" data-close>${t('ok')}</button></div>`,
+        });
       }) },
     });
   }
@@ -147,7 +168,7 @@
     $('#home-level').textContent = t('levelN', { n: Math.min(d.unlocked, TOTAL) });
     $('#home-stars').textContent = store.stars() + ' / ' + TOTAL * 3;
     $('#album-new').classList.toggle('on', d.newPhotos > 0);
-    $('#home-gift').classList.toggle('on', ads.on && !!d.gift);
+    $('#home-gift').classList.toggle('on', ads.on && giftReady());
     tickHearts();
   }
   function tickHearts() {
@@ -497,7 +518,10 @@
     });
     document.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('visibilitychange', () => { if (document.hidden) store.save(); });
-    setInterval(() => { if (cur === 'home' || $('.h-time')) tickHearts(); }, 1000);
+    setInterval(() => {
+      if (cur === 'home' || $('.h-time')) tickHearts();
+      if (cur === 'home') $('#home-gift').classList.toggle('on', ads.on && giftReady()); // hết giờ chờ thì hộp quà tự hiện lại
+    }, 1000);
   }
 
   /* ---------- khởi động ---------- */

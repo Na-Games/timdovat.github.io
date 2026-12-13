@@ -30,8 +30,21 @@
       boxPerLevel: 1,     // mở hộp thứ ba miễn phí mỗi ván
       slotPerLevel: 1,    // mở ô khay miễn phí mỗi ván
       coins: 50,          // xu miễn phí mỗi lượt
-      giftEvery: 5,       // cứ thắng màn chia hết cho số này thì có 1 hộp quà ở trang chủ
-      giftCoins: 100,     // hộp quà: ngẫu nhiên số xu này hoặc 1 nam châm
+      giftEvery: 5,       // cứ thắng màn chia hết cho số này thì có ngay 1 hộp quà ở trang chủ
+      giftCooldownMin: 10, // mở quà xong, sau chừng này phút hộp quà tự hiện lại
+      // hộp quà: bốc ngẫu nhiên 1 món theo trọng số w (w càng lớn càng dễ ra)
+      giftPool: [
+        { w: 22, coins: 20 },
+        { w: 18, coins: 50 },
+        { w: 8, coins: 100 },
+        { w: 3, coins: 200 },
+        { w: 12, hint: 1 },
+        { w: 12, undo: 1 },
+        { w: 10, magnet: 1 },
+        { w: 6, heart: 1 },
+        { w: 5, hint: 1, undo: 1 },
+        { w: 4, hint: 2, magnet: 1 },
+      ],
       coinsPerDay: 8,
       coinsGapSec: 180,
     },

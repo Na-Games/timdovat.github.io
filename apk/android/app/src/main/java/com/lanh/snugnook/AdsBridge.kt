@@ -8,6 +8,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.widget.FrameLayout
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.MobileAds
 import com.unity3d.mediation.LevelPlay
 import com.unity3d.mediation.LevelPlayAdError
 import com.unity3d.mediation.LevelPlayAdInfo
@@ -27,6 +33,7 @@ import com.unity3d.mediation.rewarded.LevelPlayRewardedAdListener
 /**
  * Quang cao LevelPlay (ironSource + Unity Ads) cho vo WebView.
  * - Banner: nam trong [bannerHost] o day man hinh, ngoai WebView (khong de len game).
+ *   LevelPlay truoc; khong co quang cao thi dung banner Google AdMob.
  * - Interstitial / Rewarded: game goi qua cau noi JS `SNAds`; ket qua tra ve bang
  *   `SN.ads._native(event, place, ok)` (xem js/ads.js). Kich ban hien (khi nao, bao lau mot lan)
  *   nam het o js/ads.js; file nay chi tai va hien quang cao.
@@ -54,6 +61,7 @@ class AdsBridge(
     private var showSeq = 0
 
     fun start() {
+        if (admob == null) setupAdmob()
         val request = LevelPlayInitRequest.Builder(APP_KEY).build()
         LevelPlay.init(activity, request, object : LevelPlayInitListener {
             override fun onInitFailed(error: LevelPlayInitError) {
@@ -77,6 +85,8 @@ class AdsBridge(
         ui.removeCallbacksAndMessages(null)
         banner?.destroy()
         banner = null
+        admob?.destroy()
+        admob = null
     }
 
     /** Bao ket qua ve game dung mot lan cho moi lan hien. */
@@ -97,6 +107,7 @@ class AdsBridge(
     /** MainActivity quay lai phia truoc = quang cao da dong. Neu SDK quen bao thi tu bao. */
     fun onHostResume() {
         banner?.resumeAutoRefresh()
+        if (!bannerLoaded && admobLoaded) admob?.resume()
         if (banner != null && !bannerLoaded && !bannerLoading && bannerRetry == 0) loadBanner()
         val kind = showing ?: return
         val seq = showSeq
@@ -111,13 +122,29 @@ class AdsBridge(
     }
 
     /* ---------------- banner ---------------- */
-    // Cho banner luon nam trong bo cuc (khong GONE): mot so mang chi tai / tinh luot hien khi view dang hien.
-    // Tai loi thi thu lai nhanh dan cham; loi 3 lan lien tiep thi tao lai view moi.
+    // Hai nguon banner: LevelPlay (uu tien) va Google AdMob (du phong khi LevelPlay khong co quang cao).
+    // Moi luc chi HIEN mot banner. Vung banner chi hien khi da co quang cao (chua co thi game chiem het man hinh).
+    // Tai loi thi thu lai nhanh dan cham; LevelPlay loi 3 lan lien tiep thi tao lai view moi.
     private var bannerLoaded = false
     private var bannerLoading = false
+    private var admob: AdView? = null
+    private var admobLoaded = false
+    private var admobLoading = false
+    private var admobRetry = 0
+
+    /** Chon banner dang hien: LevelPlay neu da tai, khong thi AdMob, khong co gi thi an ca vung. */
+    private fun showBanner() {
+        val useAdmob = !bannerLoaded && admobLoaded
+        banner?.visibility = if (useAdmob) View.GONE else View.VISIBLE
+        admob?.let {
+            it.visibility = if (useAdmob) View.VISIBLE else View.GONE
+            if (useAdmob) it.resume() else it.pause()
+        }
+        bannerHost.visibility = if (bannerLoaded || admobLoaded) View.VISIBLE else View.GONE
+    }
 
     private fun setupBanner() {
-        banner?.destroy()
+        banner?.let { bannerHost.removeView(it); it.destroy() }
         val cfg = LevelPlayBannerAdView.Config.Builder()
         val size = LevelPlayAdSize.createAdaptiveAdSize(activity) ?: LevelPlayAdSize.BANNER
         cfg.setAdSize(size)
@@ -126,12 +153,13 @@ class AdsBridge(
             override fun onAdLoaded(adInfo: LevelPlayAdInfo) {
                 Log.d(TAG, "banner loaded")
                 bannerRetry = 0; bannerLoaded = true; bannerLoading = false
-                bannerHost.visibility = View.VISIBLE
+                showBanner()
             }
 
             override fun onAdLoadFailed(error: LevelPlayAdError) {
                 Log.w(TAG, "banner load failed (#$bannerRetry): $error")
                 bannerLoading = false
+                loadAdmob() // LevelPlay khong co quang cao: thu AdMob
                 val n = bannerRetry++
                 ui.postDelayed({
                     if (destroyed) return@postDelayed
@@ -143,16 +171,13 @@ class AdsBridge(
             override fun onAdDisplayFailed(adInfo: LevelPlayAdInfo, error: LevelPlayAdError) { Log.w(TAG, "banner display failed: $error") }
             override fun onAdClicked(adInfo: LevelPlayAdInfo) {}
         })
-        val density = activity.resources.displayMetrics.density
-        bannerHost.removeAllViews()
-        bannerHost.minimumHeight = (size.getHeight() * density).toInt()
         bannerHost.addView(
             view,
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
         )
-        bannerHost.visibility = View.VISIBLE
         banner = view
         bannerLoaded = false; bannerLoading = false
+        showBanner()
         loadBanner()
     }
 
@@ -162,7 +187,46 @@ class AdsBridge(
         banner?.loadAd()
     }
 
-    fun onHostPause() { banner?.pauseAutoRefresh() }
+    /* ---------------- banner du phong: Google AdMob ---------------- */
+    private fun setupAdmob() {
+        MobileAds.initialize(activity) { Log.d(TAG, "admob init ok") }
+        val dm = activity.resources.displayMetrics
+        val view = AdView(activity)
+        view.adUnitId = ADMOB_BANNER_ID
+        view.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, (dm.widthPixels / dm.density).toInt()))
+        view.adListener = object : AdListener() {
+            override fun onAdLoaded() {
+                Log.d(TAG, "admob banner loaded")
+                admobRetry = 0; admobLoaded = true; admobLoading = false
+                showBanner()
+            }
+
+            override fun onAdFailedToLoad(error: LoadAdError) {
+                Log.w(TAG, "admob banner load failed (#$admobRetry): $error")
+                admobLoading = false
+                val n = admobRetry++
+                // chi thu lai khi LevelPlay van chua co banner
+                ui.postDelayed({ if (!bannerLoaded) loadAdmob() }, minOf(120_000L, 15_000L shl minOf(n, 3)))
+            }
+        }
+        view.visibility = View.GONE
+        bannerHost.addView(
+            view,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+        )
+        admob = view
+        // LevelPlay im lang qua lau (mat mang luc khoi tao, khong phan hoi): van thu AdMob
+        ui.postDelayed({ if (!bannerLoaded) loadAdmob() }, 10_000)
+    }
+
+    private fun loadAdmob() {
+        if (destroyed || admobLoading || admobLoaded) return
+        val view = admob ?: return
+        admobLoading = true
+        view.loadAd(AdRequest.Builder().build())
+    }
+
+    fun onHostPause() { banner?.pauseAutoRefresh(); admob?.pause() }
 
     /* ---------------- interstitial ---------------- */
     private fun setupInterstitial() {
@@ -265,5 +329,8 @@ class AdsBridge(
         private const val BANNER_ID = "hc2p57rdrx5vmrzn"
         private const val INTERSTITIAL_ID = "lknlh6kfh4d5h8qf"
         private const val REWARDED_ID = "cj3b7knj1ix0947i"
+
+        // Google AdMob: chi dung cho banner du phong (ma ung dung AdMob nam trong AndroidManifest.xml)
+        private const val ADMOB_BANNER_ID = "ca-app-pub-4167419378948267/5388988546"
     }
 }

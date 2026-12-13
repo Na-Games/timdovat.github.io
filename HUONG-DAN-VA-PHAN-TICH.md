@@ -107,7 +107,7 @@ App dùng Unity LevelPlay với hai mạng ironSource và Unity Ads. Mã ứng d
 
 | Loại | Kịch bản |
 | --- | --- |
-| Banner | Ở đáy màn hình, ngoài khung game, hiện ở mọi màn. |
+| Banner | Ở đáy màn hình, ngoài khung game, hiện ở mọi màn. Ưu tiên banner LevelPlay; khi LevelPlay không có quảng cáo thì hiện banner Google AdMob (mã ứng dụng AdMob nằm trong `AndroidManifest.xml`, mã banner ở cuối `AdsBridge.kt`). Chưa có quảng cáo nào thì vùng banner ẩn. |
 | Interstitial | Từ khi qua màn 2, cách nhau tối thiểu 45 giây (tính cả rewarded). Hiện khi: bấm Màn kế / Trang chủ sau khi thắng, bấm Chơi lại / Trang chủ sau khi thua, bỏ màn giữa chừng từ Cài đặt, chọn màn từ danh sách Cấp độ, đóng Album. |
 | Rewarded | Nút xanh có nhãn AD, luôn đi kèm nút trả xu. Nhân 3 xu khi thắng; dọn khay khi thua (2 lần mỗi ván); +1 tim; trợ giúp hết lượt; mở hộp thứ ba và ô khay (mỗi loại 1 lần mỗi ván); +50 xu ở nút "+" cạnh số xu và khi thiếu xu (8 lần mỗi ngày, cách nhau 3 phút); hộp quà ở trang chủ sau mỗi màn chia hết cho 5 (100 xu hoặc 1 nam châm). Tổng cộng tối đa 40 lượt mỗi ngày. |
 

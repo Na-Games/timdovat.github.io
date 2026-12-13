@@ -17,5 +17,7 @@ play-services-appset = { group = "com.google.android.gms", name = "play-services
 play-services-ads-identifier = { group = "com.google.android.gms", name = "play-services-ads-identifier", version = "18.1.0" }
 play-services-basement = { group = "com.google.android.gms", name = "play-services-basement", version = "18.1.0" }
 
+play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version = "25.5.0" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

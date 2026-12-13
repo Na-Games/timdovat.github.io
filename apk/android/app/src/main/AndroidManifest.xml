@@ -17,6 +17,10 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.SnugNook">
+        <!-- Ma ung dung Google AdMob (bat buoc khi dung Google Mobile Ads SDK; thieu la app tat ngay luc mo) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-4167419378948267~9107178602" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

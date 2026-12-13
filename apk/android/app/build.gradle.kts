@@ -74,4 +74,6 @@ dependencies {
     implementation(libs.play.services.appset)
     implementation(libs.play.services.ads.identifier)
     implementation(libs.play.services.basement)
+    // Google AdMob: banner du phong khi LevelPlay khong co quang cao
+    implementation(libs.play.services.ads)
 }

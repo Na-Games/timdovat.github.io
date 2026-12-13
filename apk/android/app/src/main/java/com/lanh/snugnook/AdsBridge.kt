@@ -96,6 +96,8 @@ class AdsBridge(
 
     /** MainActivity quay lai phia truoc = quang cao da dong. Neu SDK quen bao thi tu bao. */
     fun onHostResume() {
+        banner?.resumeAutoRefresh()
+        if (banner != null && !bannerLoaded && !bannerLoading && bannerRetry == 0) loadBanner()
         val kind = showing ?: return
         val seq = showSeq
         ui.postDelayed({ if (showSeq == seq && showing == kind) finish(kind, kind == "reward" && rewardEarned) }, 3_000)
@@ -109,32 +111,58 @@ class AdsBridge(
     }
 
     /* ---------------- banner ---------------- */
+    // Cho banner luon nam trong bo cuc (khong GONE): mot so mang chi tai / tinh luot hien khi view dang hien.
+    // Tai loi thi thu lai nhanh dan cham; loi 3 lan lien tiep thi tao lai view moi.
+    private var bannerLoaded = false
+    private var bannerLoading = false
+
     private fun setupBanner() {
+        banner?.destroy()
         val cfg = LevelPlayBannerAdView.Config.Builder()
-        LevelPlayAdSize.createAdaptiveAdSize(activity)?.let { cfg.setAdSize(it) }
+        val size = LevelPlayAdSize.createAdaptiveAdSize(activity) ?: LevelPlayAdSize.BANNER
+        cfg.setAdSize(size)
         val view = LevelPlayBannerAdView(activity, BANNER_ID, cfg.build())
         view.setBannerListener(object : LevelPlayBannerAdViewListener {
             override fun onAdLoaded(adInfo: LevelPlayAdInfo) {
-                bannerRetry = 0
+                Log.d(TAG, "banner loaded")
+                bannerRetry = 0; bannerLoaded = true; bannerLoading = false
                 bannerHost.visibility = View.VISIBLE
             }
 
             override fun onAdLoadFailed(error: LevelPlayAdError) {
-                Log.w(TAG, "banner load failed: $error")
-                ui.postDelayed({ if (!destroyed) banner?.loadAd() }, backoff(bannerRetry++))
+                Log.w(TAG, "banner load failed (#$bannerRetry): $error")
+                bannerLoading = false
+                val n = bannerRetry++
+                ui.postDelayed({
+                    if (destroyed) return@postDelayed
+                    if (n % 3 == 2) setupBanner() else loadBanner()
+                }, minOf(60_000L, 8_000L shl minOf(n, 3)))
             }
 
-            override fun onAdDisplayed(adInfo: LevelPlayAdInfo) {}
+            override fun onAdDisplayed(adInfo: LevelPlayAdInfo) { Log.d(TAG, "banner displayed") }
+            override fun onAdDisplayFailed(adInfo: LevelPlayAdInfo, error: LevelPlayAdError) { Log.w(TAG, "banner display failed: $error") }
             override fun onAdClicked(adInfo: LevelPlayAdInfo) {}
         })
+        val density = activity.resources.displayMetrics.density
         bannerHost.removeAllViews()
+        bannerHost.minimumHeight = (size.getHeight() * density).toInt()
         bannerHost.addView(
             view,
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
         )
+        bannerHost.visibility = View.VISIBLE
         banner = view
-        view.loadAd()
+        bannerLoaded = false; bannerLoading = false
+        loadBanner()
     }
+
+    private fun loadBanner() {
+        if (destroyed || bannerLoading) return
+        bannerLoading = true
+        banner?.loadAd()
+    }
+
+    fun onHostPause() { banner?.pauseAutoRefresh() }
 
     /* ---------------- interstitial ---------------- */
     private fun setupInterstitial() {

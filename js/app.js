@@ -95,14 +95,24 @@
     if (held) SN.game.pause();
     return () => { if (held) SN.game.resume(); };
   }
+  // dòng trạng thái của hộp "Xu miễn phí": hết lượt / còn chờ bao lâu / còn mấy lượt / quảng cáo chưa tải xong
+  function coinsNote() {
+    const left = ads.coinsLeft(), wait = ads.coinsWaitMs();
+    if (left <= 0) return t('adLeft', { n: 0 });
+    if (wait > 0) return t('adWait', { t: A.fmtTime(Math.ceil(wait / 1000)) });
+    return ads.canReward('coins') ? t('adLeft', { n: left }) : t('adNotReady');
+  }
+  // gọi mỗi giây: hộp thoại đang mở thì cập nhật đếm ngược và bật nút khi hết giờ chờ
+  function tickCoins() {
+    const m = $('.coins-m');
+    if (m) { $('.note', m).textContent = coinsNote(); $('[data-do=watch]', m).disabled = !ads.canReward('coins'); }
+  }
   function coinsModal() {
     if (!ads.on) return;
-    const amount = ads.CFG.reward.coins, left = ads.coinsLeft(), wait = ads.coinsWaitMs();
-    const can = ads.canReward('coins');
-    const note = left <= 0 ? t('adLeft', { n: 0 }) : wait > 0 ? t('adWait', { t: A.fmtTime(Math.ceil(wait / 1000)) }) : can ? t('adLeft', { n: left }) : t('adNotReady');
+    const amount = ads.CFG.reward.coins;
     A.modal({
-      titleKey: 'freeCoins', onClose: holdGame(),
-      html: `<div class="offer-ic">${ic('coin')}</div><p class="note">${note}</p><div class="m-col"><button class="btn ad" data-do="watch" ${can ? '' : 'disabled'}><em class="adtag">AD</em>${ic('coin')} +${amount}</button></div>`,
+      titleKey: 'freeCoins', cls: 'coins-m', onClose: holdGame(),
+      html: `<div class="offer-ic">${ic('coin')}</div><p class="note">${coinsNote()}</p><div class="m-col"><button class="btn ad" data-do="watch" ${ads.canReward('coins') ? '' : 'disabled'}><em class="adtag">AD</em>${ic('coin')} +${amount}</button></div>`,
       on: { watch: (m) => watch('coins', () => { store.earn(amount); A.updateCoins(); audio.sfx('coin'); m.close(); }) },
     });
   }
@@ -533,6 +543,7 @@
     setInterval(() => {
       if (cur === 'home' || $('.h-time')) tickHearts();
       if (cur === 'home') renderGift(); // đếm ngược thời gian chờ của hộp quà
+      tickCoins();                      // đếm ngược trong hộp "Xu miễn phí" (mở được cả trong màn chơi)
     }, 1000);
   }
 

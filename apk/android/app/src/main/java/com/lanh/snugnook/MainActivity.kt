@@ -110,7 +110,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onPause() { resumed = false; super.onPause(); web.onPause() }
+    override fun onPause() { resumed = false; ads.onHostPause(); super.onPause(); web.onPause() }
     override fun onResume() {
         super.onResume(); web.onResume(); hideSystemBars()
         resumed = true

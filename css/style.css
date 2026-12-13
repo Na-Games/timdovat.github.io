@@ -50,11 +50,14 @@ p,h1,h2{margin:0}
 .gift-got>.ic{font-size:13cqw}
 .win-ad{margin-top:2cqw}
 .m-body:has(.win-ad) .win-pic{width:50cqw;height:50cqw}
-/* hộp quà ở trang chủ: thắng mốc 5 màn hoặc sau thời gian chờ thì có 1 hộp, xem quảng cáo để mở */
+/* hộp quà ở trang chủ: luôn hiện; mỗi ngày mở vài lần bằng quảng cáo, đang chờ thì đứng yên và đếm ngược */
 .gift{display:none;position:absolute;left:50%;bottom:calc(100% + 4cqw);translate:-50% 0;height:12cqw;align-items:center;gap:2cqw;padding:0 3cqw 0 2.5cqw;border-radius:6cqw;background:#ffe08a;border:.6cqw solid var(--ink);box-shadow:0 1cqw 0 var(--ink);font-size:4.8cqw;font-weight:800;color:var(--ink);white-space:nowrap;animation:bob .6s ease-in-out infinite alternate}
 .gift.on{display:flex}
 .gift>i{font-size:8.5cqw}
 .gift .adtag{background:#6fca7f;color:#fff}
+.gift.wait{animation:none;background:#efe6cf}
+.gift.wait>i{filter:grayscale(.6) opacity(.7)}
+.gift.wait .adtag{background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
 /* khung thấp (máy tính bảng, trình duyệt): nhường chỗ cho hộp quà */
 @container (min-aspect-ratio: 54/100){#scr-home:has(.gift.on) .tagline{display:none}#scr-home:has(.gift.on) .home-stars{top:calc(50% + 15cqw)}}
 .coin-plus{display:none;font-style:normal;margin-left:.6cqw;width:5cqw;height:5cqw;border-radius:50%;background:#6fca7f;color:#fff;font-size:4.6cqw;line-height:5cqw;text-align:center}

@@ -106,10 +106,22 @@
       on: { watch: (m) => watch('coins', () => { store.earn(amount); A.updateCoins(); audio.sfx('coin'); m.close(); }) },
     });
   }
-  // hộp quà có sẵn: thắng mốc màn (d.gift) hoặc đã hết thời gian chờ kể từ lần mở trước
-  function giftReady() {
-    const d = store.d;
-    return !!d.gift || Date.now() - (d.giftTs || 0) >= ads.CFG.reward.giftCooldownMin * 60000;
+  // hộp quà luôn hiện ở trang chủ; mỗi ngày mở được vài lần (ads.CFG.reward.giftPerDay), giữa hai lần phải chờ
+  // dòng trạng thái: còn bao nhiêu lượt / còn chờ bao lâu / quảng cáo chưa tải xong
+  function giftNote() {
+    const left = ads.giftLeft(), wait = ads.giftWaitMs();
+    if (left <= 0) return t('adLeft', { n: 0 });
+    if (wait > 0) return t('adWait', { t: A.fmtTime(Math.ceil(wait / 1000)) });
+    return ads.canReward('gift') ? t('giftDesc') + ' · ' + t('adLeft', { n: left }) : t('adNotReady');
+  }
+  // nút hộp quà ở trang chủ: sẵn sàng thì nhún và ghi AD; đang chờ thì đứng yên và đếm ngược; hết lượt thì ghi 0/N
+  function renderGift() {
+    const g = $('#home-gift'), left = ads.giftLeft(), wait = ads.giftWaitMs();
+    g.classList.toggle('on', ads.on);
+    g.classList.toggle('wait', left <= 0 || wait > 0);
+    $('.adtag', g).textContent = left <= 0 ? '0/' + ads.CFG.reward.giftPerDay : wait > 0 ? A.fmtTime(Math.ceil(wait / 1000)) : 'AD';
+    const m = $('.gift-m');   // hộp thoại hộp quà đang mở: cập nhật đếm ngược và nút
+    if (m) { $('.note', m).textContent = giftNote(); $('[data-do=watch]', m).disabled = !ads.canReward('gift'); }
   }
   // bốc 1 món theo trọng số; tim đầy thì bỏ món tim
   function rollGift() {
@@ -120,11 +132,11 @@
   }
   const GIFT_IC = { coins: 'coin', hint: 'search', undo: 'undo', magnet: 'magnet', heart: 'heart' };
   function giftModal() {
-    if (!ads.on || !giftReady()) return;
+    if (!ads.on) return;
     const can = ads.canReward('gift');
     A.modal({
-      titleKey: 'gift',
-      html: `<div class="offer-ic">${ic('gift')}</div><p class="note">${can ? t('giftDesc') : t('adNotReady')}</p><div class="m-col"><button class="btn ad" data-do="watch" ${can ? '' : 'disabled'}><em class="adtag">AD</em>${t('giftOpen')}</button></div>`,
+      titleKey: 'gift', cls: 'gift-m',
+      html: `<div class="offer-ic">${ic('gift')}</div><p class="note">${giftNote()}</p><div class="m-col"><button class="btn ad" data-do="watch" ${can ? '' : 'disabled'}><em class="adtag">AD</em>${t('giftOpen')}</button></div>`,
       on: { watch: (m) => watch('gift', () => {
         const d = store.d, g = rollGift();
         d.gift = 0; d.giftTs = Date.now();
@@ -168,7 +180,7 @@
     $('#home-level').textContent = t('levelN', { n: Math.min(d.unlocked, TOTAL) });
     $('#home-stars').textContent = store.stars() + ' / ' + TOTAL * 3;
     $('#album-new').classList.toggle('on', d.newPhotos > 0);
-    $('#home-gift').classList.toggle('on', ads.on && giftReady());
+    renderGift();
     tickHearts();
   }
   function tickHearts() {
@@ -520,7 +532,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) store.save(); });
     setInterval(() => {
       if (cur === 'home' || $('.h-time')) tickHearts();
-      if (cur === 'home') $('#home-gift').classList.toggle('on', ads.on && giftReady()); // hết giờ chờ thì hộp quà tự hiện lại
+      if (cur === 'home') renderGift(); // đếm ngược thời gian chờ của hộp quà
     }, 1000);
   }
 

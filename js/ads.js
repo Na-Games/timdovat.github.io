@@ -30,8 +30,9 @@
       boxPerLevel: 1,     // mở hộp thứ ba miễn phí mỗi ván
       slotPerLevel: 1,    // mở ô khay miễn phí mỗi ván
       coins: 50,          // xu miễn phí mỗi lượt
-      giftEvery: 5,       // cứ thắng màn chia hết cho số này thì có ngay 1 hộp quà ở trang chủ
-      giftCooldownMin: 10, // mở quà xong, sau chừng này phút hộp quà tự hiện lại
+      giftEvery: 5,       // cứ thắng màn chia hết cho số này thì hộp quà mở được ngay, khỏi chờ
+      giftPerDay: 5,      // số lần mở hộp quà mỗi ngày (hộp quà luôn hiện ở trang chủ)
+      giftCooldownMin: 10, // mở quà xong, chờ chừng này phút mới mở được lần kế (hộp quà thắng mốc màn thì khỏi chờ)
       // hộp quà: bốc ngẫu nhiên 1 món theo trọng số w (w càng lớn càng dễ ra)
       giftPool: [
         { w: 22, coins: 20 },
@@ -62,6 +63,8 @@
   }
   const ready = (type) => { try { return !!N && N.isReady(type); } catch (e) { return false; } };
   const coinsWaitMs = () => Math.max(0, CFG.reward.coinsGapSec * 1000 - (Date.now() - day().coinTs));
+  const giftLeft = () => Math.max(0, CFG.reward.giftPerDay - (day().gifts || 0));
+  const giftWaitMs = () => (store.d.gift ? 0 : Math.max(0, CFG.reward.giftCooldownMin * 60000 - (Date.now() - (store.d.giftTs || 0))));
 
   const A = {
     CFG,
@@ -69,6 +72,8 @@
     newLevel() { lv = { revive: 0, box: 0, slot: 0 }; },
     coinsLeft: () => Math.max(0, CFG.reward.coinsPerDay - day().coins),
     coinsWaitMs,
+    giftLeft,
+    giftWaitMs,
 
     /* Còn lượt cho vị trí này không (chưa xét quảng cáo đã tải xong hay chưa). */
     allowed(place) {
@@ -77,6 +82,7 @@
       if (place === 'box') return lv.box < CFG.reward.boxPerLevel;
       if (place === 'slot') return lv.slot < CFG.reward.slotPerLevel;
       if (place === 'coins') return A.coinsLeft() > 0 && coinsWaitMs() === 0;
+      if (place === 'gift') return giftLeft() > 0 && giftWaitMs() === 0;
       return true; // win, heart, hint, undo, magnet
     },
     /* Có nên hiện nút "xem quảng cáo" ở vị trí này không. */
@@ -113,6 +119,7 @@
           a.n++;
           if (p.place in lv) lv[p.place]++;
           if (p.place === 'coins') { a.coins++; a.coinTs = Date.now(); }
+          if (p.place === 'gift') a.gifts = (a.gifts || 0) + 1;
           store.save();
           lastFull = Date.now();
         }

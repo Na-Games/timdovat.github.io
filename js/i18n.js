@@ -1,5 +1,6 @@
 /*
- * i18n.js — 5 ngôn ngữ. Mỗi khoá là một mảng theo thứ tự: [Anh, Việt, Hàn, Nhật, Trung].
+ * i18n.js — 5 ngôn ngữ gốc. Mỗi khoá là một mảng theo thứ tự: [Anh, Việt, Hàn, Nhật, Trung].
+ * Các ngôn ngữ thêm sau (Pháp, Đức, Tây Ban Nha...) nằm ở i18n-more.js, nạp qua SN.i18n.add().
  * Dùng: SN.t('levelN', {n: 3}); phần tử có data-i18n="khoá" được SN.i18n.apply() điền chữ.
  */
 (function () {
@@ -186,15 +187,22 @@
   ];
   const ALBUM_ACCENTS = ['#b9dfcc', '#f2cf97', '#ccd8ef', '#efc6d6', '#e1d0ee', '#d4dfac'];
 
-  let idx = 0;
+  // ngôn ngữ thêm sau: EXTRA[id] = { khoá: chữ }, EXTRA_ALBUM[id] = 16 tên bối cảnh album. Thiếu khoá nào thì dùng tiếng Anh.
+  const EXTRA = {}, EXTRA_ALBUM = {};
+  function add(id, name, dict, albumNames) {
+    if (!LANGS.some((l) => l.id === id)) LANGS.push({ id, name });
+    EXTRA[id] = dict; EXTRA_ALBUM[id] = albumNames || [];
+  }
+  let idx = 0, cur = 'en';
   function setLang(id) {
     const i = LANGS.findIndex((l) => l.id === id);
     idx = i < 0 ? 0 : i;
-    document.documentElement.lang = LANGS[idx].id;
+    cur = LANGS[idx].id;
+    document.documentElement.lang = cur;
   }
   function t(key, vars) {
-    const row = D[key];
-    let s = row ? row[idx] || row[0] : key;
+    const row = D[key], x = EXTRA[cur];
+    let s = x ? x[key] || (row ? row[0] : key) : row ? row[idx] || row[0] : key;
     if (vars) for (const k in vars) s = s.replace('{' + k + '}', vars[k]);
     return s;
   }
@@ -205,9 +213,10 @@
     const chapter = page % CHAPTER_COUNT;
     const setting = Math.floor(page / CHAPTER_COUNT);
     const subtitle = ALBUM_SETTINGS[setting];
-    const title = t('ch' + (chapter + 1)) + (subtitle ? ' · ' + subtitle[idx] : '');
+    const sub = subtitle && (EXTRA[cur] ? EXTRA_ALBUM[cur][setting - 1] || subtitle[0] : subtitle[idx] || subtitle[0]);
+    const title = t('ch' + (chapter + 1)) + (sub ? ' · ' + sub : '');
     return { title, accent: ALBUM_ACCENTS[(chapter + setting) % ALBUM_ACCENTS.length] };
   }
-  SN.i18n = { LANGS, setLang, t, apply, albumChapter, keys: D };
+  SN.i18n = { LANGS, setLang, t, apply, albumChapter, add, keys: D, extra: EXTRA, extraAlbum: EXTRA_ALBUM };
   SN.t = t;
 })();

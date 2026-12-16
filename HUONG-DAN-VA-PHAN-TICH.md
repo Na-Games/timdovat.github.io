@@ -26,7 +26,7 @@ Tham số thử nhanh (thêm vào sau `index.html`):
 | --- | --- |
 | Tải | Logo, thanh tiến trình có mèo chạy, mẹo chơi. **Lần đầu mở game** thì vào thẳng màn 1 kèm hướng dẫn; các lần sau về trang chủ. |
 | Trang chủ | Cài đặt, tim và giờ hồi tim, xu, tổng số sao, nút Cấp độ / Chơi / Album. |
-| Cài đặt | Nhạc nền, âm thanh, rung, ngôn ngữ (Anh, Việt, Hàn, Nhật, Trung; mặc định tiếng Anh), 4 giao diện màu, làm mờ đồ bị đè, hiện đồng hồ, giảm hiệu ứng, biểu tượng khay to, cách chơi, xóa tiến trình. Mở trong lúc chơi thì có thêm Trang chủ / Chơi lại / Tiếp tục. |
+| Cài đặt | Nhạc nền, âm thanh, rung, ngôn ngữ (14 thứ tiếng: Anh, Việt, Hàn, Nhật, Trung, Pháp, Đức, Tây Ban Nha, Bồ Đào Nha, Hà Lan, Indonesia, Nga, Ý, Thổ Nhĩ Kỳ; mặc định tiếng Anh), 4 giao diện màu, làm mờ đồ bị đè, hiện đồng hồ, giảm hiệu ứng, biểu tượng khay to, cách chơi, xóa tiến trình. Mở trong lúc chơi thì có thêm Trang chủ / Chơi lại / Tiếp tục. |
 | Cấp độ | 2000 màn, 12 màn một trang (167 trang), có sao và kỷ lục thời gian; bấm Tiếp / Trước thì lật trang, nút « » nhảy 10 trang. Mở ra là tới ngay trang của màn đang chơi. Nút `?` giải thích cách tính sao. |
 | Album | Sổ còng 8 trang, mỗi trang 6 ảnh; qua màn nào mở ảnh phòng đã dọn của màn đó. Lật trang kiểu gấp mở sách. |
 | Chơi | Phòng, đống đồ, 2 hộp yêu cầu (hộp thứ ba mở bằng xu), khay chờ 5 ô (thêm 2 ô mở bằng xu), ba trợ giúp. |
@@ -87,13 +87,14 @@ Chưa kiểm được bằng máy: cảm giác chạm, chụm hai ngón để ph
 | `js/game.js` | Màn chơi: dựng phòng, nhận chạm / kéo / phóng to, diễn hoạt |
 | `js/app.js` | Khởi động, chuyển màn, trang chủ, cấp độ, album, cài đặt, hộp thoại |
 | `js/art.js` | Hình vẽ SVG: đồ vật, phòng, biểu tượng, logo, linh vật |
-| `js/i18n.js` | Chữ của 5 ngôn ngữ |
+| `js/i18n.js` | Chữ của 5 ngôn ngữ gốc (Anh, Việt, Hàn, Nhật, Trung) |
+| `js/i18n-more.js` | Chữ của 9 ngôn ngữ thêm sau (Pháp, Đức, Tây Ban Nha, Bồ Đào Nha, Hà Lan, Indonesia, Nga, Ý, Thổ Nhĩ Kỳ) |
 | `js/store.js` | Lưu cài đặt, tiến trình, tim, xu vào trình duyệt |
 | `js/ads.js` | Kịch bản quảng cáo: khi nào hiện interstitial, giới hạn rewarded (bảng `CFG`) |
 | `js/audio.js` | Nhạc nền và hiệu ứng tiếng tự tổng hợp, rung |
 | `js/fx.js` | Pháo giấy, lấp lánh, đồ vật bay |
 
-Thêm kiểu đồ mới: khai báo kích thước ở `TYPES` trong `core.js` và hình vẽ ở `ITEMS` trong `art.js`. Thêm ngôn ngữ: thêm một cột vào mỗi dòng trong `i18n.js`. Chỉnh độ khó: hàm `genLevel` trong `core.js`.
+Thêm kiểu đồ mới: khai báo kích thước ở `TYPES` trong `core.js` và hình vẽ ở `ITEMS` trong `art.js`. Thêm ngôn ngữ: thêm một khối `add(...)` vào `i18n-more.js` (thiếu khoá nào thì game tự dùng tiếng Anh). Chỉnh độ khó: hàm `genLevel` trong `core.js`.
 
 ## 7. Lưu ý
 

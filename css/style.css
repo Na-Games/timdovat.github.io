@@ -325,8 +325,9 @@ button.ph:active{scale:.96}
 .lang-trigger,.lang-option{display:flex;align-items:center;justify-content:space-between;gap:1.5cqw;border:.5cqw solid var(--ink);border-radius:2.6cqw;background:var(--paper2);color:var(--ink);box-shadow:0 .5cqw 0 var(--ink)}
 .lang-trigger{width:36cqw;min-height:8cqw;padding:0 2.4cqw;font-size:4cqw}
 .lang-trigger:focus-visible,.lang-option:focus-visible{outline:.6cqw solid var(--ink);outline-offset:.7cqw}
-.lang-list{display:grid;gap:2.4cqw;padding:1cqw}
-.lang-option{min-height:11cqw;padding:0 3cqw;font-weight:800;text-align:left}
+.lang-list{display:grid;grid-template-columns:1fr 1fr;gap:2.2cqw;padding:1cqw}
+.lang-option{min-height:10cqw;padding:0 2.2cqw;font-weight:800;text-align:left;font-size:3.7cqw}
+.language-picker .m-card{max-height:94cqh}
 .lang-option .ic{visibility:hidden}
 .lang-option[aria-pressed=true]{background:var(--head)}
 .lang-option[aria-pressed=true] .ic{visibility:visible}

@@ -3,6 +3,7 @@ package com.lanh.snugnook
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -12,8 +13,14 @@ import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.AdError
+import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import com.google.android.gms.ads.rewarded.RewardedAd
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import com.unity3d.mediation.LevelPlay
 import com.unity3d.mediation.LevelPlayAdError
 import com.unity3d.mediation.LevelPlayAdInfo
@@ -34,6 +41,7 @@ import com.unity3d.mediation.rewarded.LevelPlayRewardedAdListener
  * Quang cao LevelPlay (ironSource + Unity Ads) cho vo WebView.
  * - Banner: nam trong [bannerHost] o day man hinh, ngoai WebView (khong de len game).
  *   LevelPlay truoc; khong co quang cao thi dung banner Google AdMob.
+ *   Interstitial va Rewarded cung vay: LevelPlay loi tai (vd No fill) thi tai san ban AdMob de du phong.
  * - Interstitial / Rewarded: game goi qua cau noi JS `SNAds`; ket qua tra ve bang
  *   `SN.ads._native(event, place, ok)` (xem js/ads.js). Kich ban hien (khi nao, bao lau mot lan)
  *   nam het o js/ads.js; file nay chi tai va hien quang cao.
@@ -64,6 +72,12 @@ class AdsBridge(
     private var sdkReady = false
 
     fun start() {
+        if (!admobStarted) {
+            admobStarted = true
+            MobileAds.initialize(activity) { Log.d(TAG, "admob init ok") }
+            // LevelPlay im lang (mat mang, khoi tao loi): van chuan bi quang cao du phong
+            ui.postDelayed({ if (!interReady) loadAdmobInter(); if (!rewardReady) loadAdmobReward() }, 12_000)
+        }
         if (admob == null && !adFree) setupAdmob()
         val request = LevelPlayInitRequest.Builder(APP_KEY).build()
         LevelPlay.init(activity, request, object : LevelPlayInitListener {
@@ -100,6 +114,8 @@ class AdsBridge(
             removeBanners()
             inter = null
             interReady = false
+            admobInter = null
+            admobInterAt = 0
         } else {
             setupAdmob()
             if (sdkReady) {
@@ -190,10 +206,13 @@ class AdsBridge(
             override fun onAdLoadFailed(error: LevelPlayAdError) {
                 Log.w(TAG, "banner load failed (#$bannerRetry): $error")
                 bannerLoading = false
+                // Dang co banner hien thi ma lan lam moi that bai: GIU banner cu, LevelPlay tu thu lai.
+                // (Tai lai hay tao lai view luc nay se lam banner bien mat.)
+                if (bannerLoaded) return
                 loadAdmob() // LevelPlay khong co quang cao: thu AdMob
                 val n = bannerRetry++
                 ui.postDelayed({
-                    if (destroyed || adFree || banner !== view) return@postDelayed
+                    if (destroyed || adFree || banner !== view || bannerLoaded) return@postDelayed
                     if (n % 3 == 2) setupBanner() else loadBanner()
                 }, minOf(60_000L, 8_000L shl minOf(n, 3)))
             }
@@ -220,7 +239,6 @@ class AdsBridge(
 
     /* ---------------- banner du phong: Google AdMob ---------------- */
     private fun setupAdmob() {
-        MobileAds.initialize(activity) { Log.d(TAG, "admob init ok") }
         val dm = activity.resources.displayMetrics
         val view = AdView(activity)
         view.adUnitId = ADMOB_BANNER_ID
@@ -263,11 +281,14 @@ class AdsBridge(
     private fun setupInterstitial() {
         val ad = LevelPlayInterstitialAd(INTERSTITIAL_ID)
         ad.setListener(object : LevelPlayInterstitialAdListener {
-            override fun onAdLoaded(adInfo: LevelPlayAdInfo) { interRetry = 0; interReady = inter === ad }
+            override fun onAdLoaded(adInfo: LevelPlayAdInfo) { Log.d(TAG, "interstitial loaded"); interRetry = 0; interReady = inter === ad }
 
             override fun onAdLoadFailed(error: LevelPlayAdError) {
+                Log.w(TAG, "interstitial load failed (#$interRetry): $error")
                 interReady = false
-                ui.postDelayed({ if (!destroyed && inter === ad) ad.loadAd() }, backoff(interRetry++))
+                loadAdmobInter()
+                // thu lai nhanh (toi da 30 giay) de luc chuyen man da co san quang cao
+                ui.postDelayed({ if (!destroyed && inter === ad) ad.loadAd() }, minOf(30_000L, backoff(interRetry++)))
             }
 
             override fun onAdDisplayed(adInfo: LevelPlayAdInfo) { displayed = true }
@@ -294,7 +315,9 @@ class AdsBridge(
             override fun onAdLoaded(adInfo: LevelPlayAdInfo) { rewardRetry = 0; rewardReady = true }
 
             override fun onAdLoadFailed(error: LevelPlayAdError) {
+                Log.w(TAG, "rewarded load failed (#$rewardRetry): $error")
                 rewardReady = false
+                loadAdmobReward()
                 ui.postDelayed({ if (!destroyed) ad.loadAd() }, backoff(rewardRetry++))
             }
 
@@ -319,36 +342,124 @@ class AdsBridge(
         ad.loadAd()
     }
 
+    /* ---------------- du phong toan man hinh: Google AdMob ---------------- */
+    // Chi tai khi LevelPlay khong co quang cao. Quang cao AdMob het han sau 1 gio.
+    private var admobStarted = false
+    private var admobInter: InterstitialAd? = null
+    private var admobReward: RewardedAd? = null
+    @Volatile private var admobInterAt = 0L     // luc tai xong (0 = chua co)
+    @Volatile private var admobRewardAt = 0L
+    private var admobInterLoading = false
+    private var admobRewardLoading = false
+
+    private fun fresh(loadedAt: Long) = loadedAt > 0 && SystemClock.elapsedRealtime() - loadedAt < 55 * 60_000L
+
+    private fun loadAdmobInter() {
+        if (destroyed || adFree || admobInterLoading || fresh(admobInterAt)) return
+        admobInterLoading = true
+        InterstitialAd.load(activity, ADMOB_INTERSTITIAL_ID, AdRequest.Builder().build(), object : InterstitialAdLoadCallback() {
+            override fun onAdLoaded(ad: InterstitialAd) {
+                Log.d(TAG, "admob interstitial loaded")
+                admobInterLoading = false
+                if (adFree) return
+                admobInter = ad
+                admobInterAt = SystemClock.elapsedRealtime()
+            }
+
+            override fun onAdFailedToLoad(error: LoadAdError) {
+                Log.w(TAG, "admob interstitial load failed: ${error.code} ${error.message}")
+                admobInterLoading = false // lan LevelPlay loi ke tiep se thu lai
+            }
+        })
+    }
+
+    private fun loadAdmobReward() {
+        if (destroyed || admobRewardLoading || fresh(admobRewardAt)) return
+        admobRewardLoading = true
+        RewardedAd.load(activity, ADMOB_REWARDED_ID, AdRequest.Builder().build(), object : RewardedAdLoadCallback() {
+            override fun onAdLoaded(ad: RewardedAd) {
+                Log.d(TAG, "admob rewarded loaded")
+                admobRewardLoading = false
+                admobReward = ad
+                admobRewardAt = SystemClock.elapsedRealtime()
+            }
+
+            override fun onAdFailedToLoad(error: LoadAdError) {
+                Log.w(TAG, "admob rewarded load failed: ${error.code} ${error.message}")
+                admobRewardLoading = false
+            }
+        })
+    }
+
+    private fun fullScreenCallback(kind: String) = object : FullScreenContentCallback() {
+        override fun onAdShowedFullScreenContent() { displayed = true }
+
+        override fun onAdFailedToShowFullScreenContent(error: AdError) {
+            Log.w(TAG, "admob $kind display failed: ${error.message}")
+            finish(kind, false)
+        }
+
+        override fun onAdDismissedFullScreenContent() {
+            val seq = showSeq
+            if (kind == "inter") {
+                finish("inter", true)
+                if (!interReady) loadAdmobInter()
+            } else {
+                ui.postDelayed({ if (showSeq == seq) finish("reward", rewardEarned) }, 700)
+                if (!rewardReady) loadAdmobReward()
+            }
+        }
+    }
+
     /* ---------------- cau noi JS (chay tren luong cua WebView, khong phai luong giao dien) ---------------- */
     @JavascriptInterface
-    fun isReady(type: String): Boolean = if (type == "reward") rewardReady else interReady
+    fun isReady(type: String): Boolean =
+        if (type == "reward") rewardReady || fresh(admobRewardAt) else interReady || fresh(admobInterAt)
 
     @JavascriptInterface
     fun showInterstitial(place: String) {
         ui.post {
-            val ad = inter
-            if (destroyed || adFree || ad == null || !ad.isAdReady()) { interReady = false; emit("interClosed", place, false); return@post }
-            if (showing != null) { emit("interClosed", place, false); return@post }
+            if (destroyed || adFree || showing != null) { emit("interClosed", place, false); return@post }
+            val main = inter?.takeIf { it.isAdReady() }
+            val backup = admobInter?.takeIf { fresh(admobInterAt) }
+            if (main == null) interReady = false
+            if (main == null && backup == null) { emit("interClosed", place, false); return@post }
             interPlace = place
-            interReady = false
             displayed = false
             begin("inter")
-            ad.showAd(activity)
+            if (main != null) {
+                interReady = false
+                main.showAd(activity)
+            } else if (backup != null) {
+                admobInter = null
+                admobInterAt = 0
+                backup.fullScreenContentCallback = fullScreenCallback("inter")
+                backup.show(activity)
+            }
         }
     }
 
     @JavascriptInterface
     fun showRewarded(place: String) {
         ui.post {
-            val ad = rewarded
-            if (destroyed || ad == null || !ad.isAdReady()) { rewardReady = false; emit("rewardClosed", place, false); return@post }
-            if (showing != null) { emit("rewardClosed", place, false); return@post }
+            if (destroyed || showing != null) { emit("rewardClosed", place, false); return@post }
+            val main = rewarded?.takeIf { it.isAdReady() }
+            val backup = admobReward?.takeIf { fresh(admobRewardAt) }
+            if (main == null) rewardReady = false
+            if (main == null && backup == null) { emit("rewardClosed", place, false); return@post }
             rewardPlace = place
             rewardEarned = false
-            rewardReady = false
             displayed = false
             begin("reward")
-            ad.showAd(activity)
+            if (main != null) {
+                rewardReady = false
+                main.showAd(activity)
+            } else if (backup != null) {
+                admobReward = null
+                admobRewardAt = 0
+                backup.fullScreenContentCallback = fullScreenCallback("reward")
+                backup.show(activity) { rewardEarned = true }
+            }
         }
     }
 
@@ -361,7 +472,9 @@ class AdsBridge(
         private const val INTERSTITIAL_ID = "lknlh6kfh4d5h8qf"
         private const val REWARDED_ID = "cj3b7knj1ix0947i"
 
-        // Google AdMob: chi dung cho banner du phong (ma ung dung AdMob nam trong AndroidManifest.xml)
+        // Google AdMob: quang cao du phong (ma ung dung AdMob nam trong AndroidManifest.xml)
         private const val ADMOB_BANNER_ID = "ca-app-pub-4167419378948267/5388988546"
+        private const val ADMOB_INTERSTITIAL_ID = "ca-app-pub-4167419378948267/3069924883"
+        private const val ADMOB_REWARDED_ID = "ca-app-pub-4167419378948267/6023391281"
     }
 }

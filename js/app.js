@@ -542,7 +542,7 @@
     play: () => A.startLevel(Math.min(store.d.unlocked, TOTAL)),
     levels: () => { lvPage = Math.floor((Math.min(store.d.unlocked, TOTAL) - 1) / PER_LV); A.go('levels', () => renderLevels()); },
     album: () => { store.d.newPhotos = 0; store.save(); alPage = Math.floor((core.clamp(store.d.unlocked - 1, 1, TOTAL) - 1) / PER_AL); A.go('album', () => renderAlbum()); },
-    home: () => (cur === 'album' ? ads.inter('album', () => A.go('home', renderHome)) : A.go('home', renderHome)),
+    home: () => (cur === 'album' || cur === 'levels' ? ads.inter(cur, () => A.go('home', renderHome)) : A.go('home', renderHome)),
     starinfo: starModal,
     'lv-prev': () => turnLv(-1), 'lv-next': () => turnLv(1), 'lv-back': () => turnLv(-JUMP), 'lv-fwd': () => turnLv(JUMP),
     'al-prev': () => turnAl(-1), 'al-next': () => turnAl(1), 'al-back': () => turnAl(-JUMP), 'al-fwd': () => turnAl(JUMP),

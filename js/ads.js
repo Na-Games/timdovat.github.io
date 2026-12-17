@@ -13,7 +13,7 @@
   const CFG = {
     inter: {
       // người mới được miễn ở mọi điểm (xem minUnlocked); điểm trong `always` thì bỏ qua thời gian chờ gapSec
-      always: ['win', 'home'],
+      always: ['win', 'home', 'album', 'levels'],
       minUnlocked: 3,   // người mới: chưa qua màn 2 (chưa mở tới màn 3) thì không hiện ở đâu cả
       gapSec: 45,       // các điểm còn lại: cách quảng cáo toàn màn hình trước ít nhất chừng này giây
       // điểm hiện: đổi thành false để tắt riêng từng điểm
@@ -24,6 +24,7 @@
         quit: true,     // bấm "Chơi lại" giữa chừng từ Cài đặt
         pick: true,     // chọn màn từ danh sách Cấp độ
         album: true,    // đóng Album về trang chủ
+        levels: true,   // từ danh sách Cấp độ về trang chủ
       },
     },
     reward: {

@@ -1,2 +1,5 @@
 out/
-signing/
+signing/*
+# khoa ky duoc dua len Git theo chu y cua chu du an, de clone ve la build duoc AAB
+!signing/snugnook.jks
+!signing/keystore.properties

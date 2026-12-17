@@ -51,7 +51,9 @@ p,h1,h2{margin:0}
 .win-ad{margin-top:2cqw}
 .m-body:has(.win-ad) .win-pic{width:50cqw;height:50cqw}
 /* hộp quà ở trang chủ: luôn hiện; mỗi ngày mở vài lần bằng quảng cáo, đang chờ thì đứng yên và đếm ngược */
-.gift{display:none;position:absolute;left:50%;bottom:calc(100% + 4cqw);translate:-50% 0;height:12cqw;align-items:center;gap:2cqw;padding:0 3cqw 0 2.5cqw;border-radius:6cqw;background:#ffe08a;border:.6cqw solid var(--ink);box-shadow:0 1cqw 0 var(--ink);font-size:4.8cqw;font-weight:800;color:var(--ink);white-space:nowrap;animation:bob .6s ease-in-out infinite alternate}
+.home-extra{position:absolute;left:0;right:0;bottom:calc(100% + 4cqw);display:flex;justify-content:center;align-items:center;gap:3cqw}
+.home-bottom:has(#album-new.on) .home-extra{bottom:calc(100% + 11cqw)}
+.gift{display:none;height:12cqw;align-items:center;gap:2cqw;padding:0 3cqw 0 2.5cqw;border-radius:6cqw;background:#ffe08a;border:.6cqw solid var(--ink);box-shadow:0 1cqw 0 var(--ink);font-size:4.8cqw;font-weight:800;color:var(--ink);white-space:nowrap;animation:bob .6s ease-in-out infinite alternate}
 .gift.on{display:flex}
 .gift>i{font-size:8.5cqw}
 .gift .adtag{background:#6fca7f;color:#fff}
@@ -62,6 +64,15 @@ p,h1,h2{margin:0}
 @container (min-aspect-ratio: 54/100){#scr-home:has(.gift.on) .tagline{display:none}#scr-home:has(.gift.on) .home-stars{top:calc(50% + 15cqw)}}
 .coin-plus{display:none;font-style:normal;margin-left:.6cqw;width:5cqw;height:5cqw;border-radius:50%;background:#6fca7f;color:#fff;font-size:4.6cqw;line-height:5cqw;text-align:center}
 .native-ads .coin-plus{display:block}
+.noads-btn{display:none;align-items:center;gap:1.500cqw;height:12cqw;padding:0 3cqw 0 2cqw;border-radius:6cqw;background:#ffb4a6;border:.6cqw solid var(--ink);box-shadow:0 1cqw 0 var(--ink);font-size:4.200cqw;font-weight:800;color:var(--ink);white-space:nowrap;animation:wiggle 2.200s ease-in-out infinite}
+.noads-btn.on{display:flex}
+.noads-btn:active{translate:0 .7cqw}
+@keyframes wiggle{0%,60%,100%{rotate:0deg;scale:1}65%{rotate:-7deg;scale:1.1}71%{rotate:7deg;scale:1.1}77%{rotate:-5deg;scale:1.08}83%{rotate:4deg;scale:1.05}89%{rotate:-2deg}}
+.noads-btn>i{font-size:8cqw}
+.perks{list-style:none;margin:2cqw 0;padding:0;display:flex;flex-direction:column;gap:2.200cqw;text-align:left}
+.perks li{display:flex;align-items:center;gap:2.500cqw;font-size:4cqw;font-weight:700;color:var(--ink)}
+.perks li>.ic{flex:none;font-size:6cqw}
+.set-noads{width:100%;margin-top:2cqw;flex:none}
 button.pill{color:#fff}
 /* trong app Android banner nằm ngoài khung game nên không cần chừa chỗ ở đáy màn chơi */
 .native-ads #scr-game{--footer-gap:calc(3cqw + env(safe-area-inset-bottom))}
@@ -383,7 +394,7 @@ button.ph:active{scale:.96}
 #fx{position:absolute;inset:0;width:100%;height:100%;z-index:95;pointer-events:none}
 
 /* giảm hiệu ứng */
-.calm .bgpat::before,.calm .logo.float,.calm .rays,.calm .btn.play,.calm .lv.cur{animation:none}
+.calm .bgpat::before,.calm .logo.float,.calm .rays,.calm .btn.play,.calm .lv.cur,.calm .noads-btn{animation:none}
 .calm .item.in{animation-duration:.2s;animation-delay:0s}
 .calm .box.enter,.calm .box.bump,.calm #tray.warn{animation:none}
 .calm .leaf{animation-duration:.01s}

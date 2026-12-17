@@ -37,11 +37,13 @@ import com.unity3d.mediation.rewarded.LevelPlayRewardedAdListener
  * - Interstitial / Rewarded: game goi qua cau noi JS `SNAds`; ket qua tra ve bang
  *   `SN.ads._native(event, place, ok)` (xem js/ads.js). Kich ban hien (khi nao, bao lau mot lan)
  *   nam het o js/ads.js; file nay chi tai va hien quang cao.
+ * - Da mua "Xoa quang cao" ([adFree]): khong tai / hien banner va interstitial. Rewarded van chay.
  */
 class AdsBridge(
     private val activity: Activity,
     private val bannerHost: FrameLayout,
     private val sendJs: (String) -> Unit,
+    private var adFree: Boolean,
 ) {
     private val ui = Handler(Looper.getMainLooper())
     private var banner: LevelPlayBannerAdView? = null
@@ -59,9 +61,10 @@ class AdsBridge(
     private var destroyed = false
     private var showing: String? = null   // "inter" / "reward" khi dang co quang cao toan man hinh
     private var showSeq = 0
+    private var sdkReady = false
 
     fun start() {
-        if (admob == null) setupAdmob()
+        if (admob == null && !adFree) setupAdmob()
         val request = LevelPlayInitRequest.Builder(APP_KEY).build()
         LevelPlay.init(activity, request, object : LevelPlayInitListener {
             override fun onInitFailed(error: LevelPlayInitError) {
@@ -73,8 +76,11 @@ class AdsBridge(
             override fun onInitSuccess(configuration: LevelPlayConfiguration) {
                 Log.d(TAG, "init ok")
                 if (destroyed) return
-                setupBanner()
-                setupInterstitial()
+                sdkReady = true
+                if (!adFree) {
+                    setupBanner()
+                    setupInterstitial()
+                }
                 setupRewarded()
             }
         })
@@ -83,10 +89,35 @@ class AdsBridge(
     fun destroy() {
         destroyed = true
         ui.removeCallbacksAndMessages(null)
+        removeBanners()
+    }
+
+    /** BillingManager goi khi mua xong (hoac bi hoan tien). Goi tren luong giao dien. */
+    fun setAdFree(value: Boolean) {
+        if (destroyed || adFree == value) return
+        adFree = value
+        if (value) {
+            removeBanners()
+            inter = null
+            interReady = false
+        } else {
+            setupAdmob()
+            if (sdkReady) {
+                setupBanner()
+                setupInterstitial()
+            }
+        }
+    }
+
+    private fun removeBanners() {
         banner?.destroy()
         banner = null
         admob?.destroy()
         admob = null
+        bannerLoaded = false; bannerLoading = false; bannerRetry = 0
+        admobLoaded = false; admobLoading = false; admobRetry = 0
+        bannerHost.removeAllViews()
+        bannerHost.visibility = View.GONE
     }
 
     /** Bao ket qua ve game dung mot lan cho moi lan hien. */
@@ -162,7 +193,7 @@ class AdsBridge(
                 loadAdmob() // LevelPlay khong co quang cao: thu AdMob
                 val n = bannerRetry++
                 ui.postDelayed({
-                    if (destroyed) return@postDelayed
+                    if (destroyed || adFree || banner !== view) return@postDelayed
                     if (n % 3 == 2) setupBanner() else loadBanner()
                 }, minOf(60_000L, 8_000L shl minOf(n, 3)))
             }
@@ -220,7 +251,7 @@ class AdsBridge(
     }
 
     private fun loadAdmob() {
-        if (destroyed || admobLoading || admobLoaded) return
+        if (destroyed || adFree || admobLoading || admobLoaded) return
         val view = admob ?: return
         admobLoading = true
         view.loadAd(AdRequest.Builder().build())
@@ -232,11 +263,11 @@ class AdsBridge(
     private fun setupInterstitial() {
         val ad = LevelPlayInterstitialAd(INTERSTITIAL_ID)
         ad.setListener(object : LevelPlayInterstitialAdListener {
-            override fun onAdLoaded(adInfo: LevelPlayAdInfo) { interRetry = 0; interReady = true }
+            override fun onAdLoaded(adInfo: LevelPlayAdInfo) { interRetry = 0; interReady = inter === ad }
 
             override fun onAdLoadFailed(error: LevelPlayAdError) {
                 interReady = false
-                ui.postDelayed({ if (!destroyed) ad.loadAd() }, backoff(interRetry++))
+                ui.postDelayed({ if (!destroyed && inter === ad) ad.loadAd() }, backoff(interRetry++))
             }
 
             override fun onAdDisplayed(adInfo: LevelPlayAdInfo) { displayed = true }
@@ -296,7 +327,7 @@ class AdsBridge(
     fun showInterstitial(place: String) {
         ui.post {
             val ad = inter
-            if (destroyed || ad == null || !ad.isAdReady()) { interReady = false; emit("interClosed", place, false); return@post }
+            if (destroyed || adFree || ad == null || !ad.isAdReady()) { interReady = false; emit("interClosed", place, false); return@post }
             if (showing != null) { emit("interClosed", place, false); return@post }
             interPlace = place
             interReady = false

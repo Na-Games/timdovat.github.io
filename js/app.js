@@ -191,7 +191,36 @@
     $('#home-stars').textContent = store.stars() + ' / ' + TOTAL * 3;
     $('#album-new').classList.toggle('on', d.newPhotos > 0);
     renderGift();
+    renderNoAds();
     tickHearts();
+  }
+  /* ---------- xoá quảng cáo (mua một lần, xem iap.js) ---------- */
+  const iap = SN.iap;
+  const canBuy = () => iap.on && !iap.owned();
+  function renderNoAds() {
+    $('#home-noads').classList.toggle('on', canBuy());
+  }
+  const buyLabel = () => (iap.price() ? t('buyFor', { p: iap.price() }) : t('noAds'));
+  function noAdsModal() {
+    if (!canBuy()) return;
+    const li = (icon, key) => `<li>${ic(icon)}<span>${t(key)}</span></li>`;
+    A.modal({
+      titleKey: 'noAdsTitle', cls: 'noads-m', onClose: holdGame(),
+      html: `<div class="offer-ic">${ic('noads')}</div><ul class="perks">${li('check', 'noAdsBanner')}${li('check', 'noAdsInter')}${li('gift', 'noAdsReward')}</ul>` +
+        `<p class="note">${t('noAdsOnce')}</p><div class="m-col"><button class="btn pri" data-do="buy">${buyLabel()}</button></div>` +
+        `<div class="set-links"><button class="link" data-do="restore">${t('restore')}</button></div>`,
+      on: { buy: () => iap.buy(), restore: () => iap.restore() },
+    });
+  }
+  const IAP_TOAST = { bought: 'noAdsThanks', restored: 'noAdsThanks', nothing: 'restoreNone', pending: 'buyPending', unavailable: 'storeWait', error: 'buyFail' };
+  function onIap(event) {
+    renderNoAds();
+    const m = $('.noads-m');
+    if (iap.owned()) {
+      if (m) m.close();
+      $$('.set-noads').forEach((b) => b.remove());
+    } else if (m) $('[data-do=buy]', m).textContent = buyLabel();   // giá vừa tải xong
+    if (IAP_TOAST[event]) A.toast(t(IAP_TOAST[event]));
   }
   function tickHearts() {
     const ms = store.nextHeartMs(), d = store.d;
@@ -395,6 +424,7 @@
       row('palette', 'theme', `<div class="swatches">${Object.keys(THEMES).map((k) => `<button class="sw${k === d.theme ? ' on' : ''}" data-theme-pick="${k}" style="--a:${THEMES[k][0]};--b:${THEMES[k][1]}" aria-label="${k}"></button>`).join('')}</div>`) +
       row('eye', 'assist', tg('assist', 'assist')) + row('clock', 'showTimer', tg('timer', 'showTimer')) + row('spark', 'calm', tg('calm', 'calm')) +
       row('search', 'bigItems', tg('bigTray', 'bigItems', 'bigItemsDetail'), 'bigItemsDetail') +
+      (canBuy() ? `<button class="btn sec set-noads" data-do="noads">${ic('noads')}<span data-i18n="noAds">${t('noAds')}</span></button>` : '') +
       `<div class="set-links"><button class="link" data-do="how" data-i18n="howTo">${t('howTo')}</button>${inGame ? '' : `<button class="link danger" data-do="reset" data-i18n="reset">${t('reset')}</button>`}</div>` +
       (inGame ? `<div class="set-game"><button class="btn sec sqb" data-do="home" aria-label="Home">${ic('home')}</button><button class="btn sec" data-do="retry"><span data-i18n="retry">${t('retry')}</span>${ic('heart')}</button><button class="btn pri wide" data-do="cont"><span data-i18n="cont">${t('cont')}</span>${ic('play')}</button></div>` : '') +
       `<p class="ver">Snug Nook · v1.0</p>`;
@@ -403,10 +433,11 @@
       onClose: () => { store.save(); if (inGame && !leaving) SN.game.resume(); },
       on: {
         language: chooseLanguage,
+        noads: noAdsModal,
         how: () => howModal(),
         reset: (mm) => A.confirm(t('resetAsk'), () => { store.reset(); mm.close(true); renderHome(); }),
         cont: (mm) => mm.close(),
-        home: (mm) => A.confirm(t('quitAsk'), () => { leaving = true; mm.close(true); store.save(); ads.inter('quit', () => leaveGame(true)); }),
+        home: (mm) => A.confirm(t('quitAsk'), () => { leaving = true; mm.close(true); store.save(); ads.inter('home', () => leaveGame(true)); }),
         retry: (mm) => { leaving = true; mm.close(true); store.save(); ads.inter('quit', retryGame); },
       },
     });
@@ -494,7 +525,7 @@
           A.updateCoins(); audio.sfx('coin'); mm.close(true); SN.game.revive();
         },
         adrevive: (mm) => watch('revive', () => { mm.close(true); SN.game.revive(); }),
-        home: (mm) => { mm.close(true); ads.inter('fail', () => leaveGame(true)); },
+        home: (mm) => { mm.close(true); ads.inter('home', () => leaveGame(true)); },
         retry: (mm) => { mm.close(true); ads.inter('fail', retryGame); },
       },
     });
@@ -507,6 +538,7 @@
     hearts: heartsModal,
     coins: coinsModal,
     gift: giftModal,
+    noads: noAdsModal,
     play: () => A.startLevel(Math.min(store.d.unlocked, TOTAL)),
     levels: () => { lvPage = Math.floor((Math.min(store.d.unlocked, TOTAL) - 1) / PER_LV); A.go('levels', () => renderLevels()); },
     album: () => { store.d.newPhotos = 0; store.save(); alPage = Math.floor((core.clamp(store.d.unlocked - 1, 1, TOTAL) - 1) / PER_AL); A.go('album', () => renderAlbum()); },
@@ -563,6 +595,7 @@
     SN.i18n.apply(document);
     fx.init();
     bind();
+    iap.listen(onIap);
     renderHome();
 
     const first = store.d.first;
@@ -577,7 +610,7 @@
       else if (first && !scr) A.go('game', () => SN.game.start(1)); // lần đầu mở game: vào thẳng màn 1 có hướng dẫn
       else A.go('home', renderHome);
       const m = q.get('m');
-      if (m) setTimeout(() => ({ settings: () => A.settings(false), stars: starModal, how: howModal, hearts: heartsModal, pause: () => ACT.pause(), fail: () => A.failModal(), win: () => A.winModal({ n: 3, time: 46, stars: 3, reward: 52, lv: core.genLevel(3), newBest: true }) }[m] || (() => {}))(), 900);
+      if (m) setTimeout(() => ({ settings: () => A.settings(false), stars: starModal, how: howModal, hearts: heartsModal, pause: () => ACT.pause(), noads: noAdsModal, fail: () => A.failModal(), win: () => A.winModal({ n: 3, time: 46, stars: 3, reward: 52, lv: core.genLevel(3), newBest: true }) }[m] || (() => {}))(), 900);
     };
     const speed = q.get('fast') ? 100 : first ? 9 : 14;
     const timer = setInterval(() => {

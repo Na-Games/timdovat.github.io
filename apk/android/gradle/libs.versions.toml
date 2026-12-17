@@ -5,6 +5,7 @@ appcompat = "1.6.1"
 webkit = "1.12.1"
 levelplay = "9.8.0"
 unityadsAdapter = "5.17.0"
+billing = "9.2.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -17,6 +18,7 @@ play-services-appset = { group = "com.google.android.gms", name = "play-services
 play-services-ads-identifier = { group = "com.google.android.gms", name = "play-services-ads-identifier", version = "18.1.0" }
 play-services-basement = { group = "com.google.android.gms", name = "play-services-basement", version = "18.1.0" }
 
+billing = { group = "com.android.billingclient", name = "billing", version.ref = "billing" }
 play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version = "25.5.0" }
 
 [plugins]

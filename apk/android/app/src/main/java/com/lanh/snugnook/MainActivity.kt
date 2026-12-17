@@ -28,6 +28,7 @@ import androidx.webkit.WebViewAssetLoader
 class MainActivity : AppCompatActivity() {
     private lateinit var web: WebView
     private lateinit var ads: AdsBridge
+    private lateinit var billing: BillingManager
     private var resumed = false
     private val pendingJs = ArrayList<String>()
 
@@ -80,10 +81,14 @@ class MainActivity : AppCompatActivity() {
             }
         }
         // Cau noi quang cao: phai gan truoc khi nap trang de js/ads.js thay window.SNAds
-        ads = AdsBridge(this, bannerHost, ::runJs)
+        // Mua "Xoa quang cao": tao truoc de biet co can tai banner / interstitial khong
+        billing = BillingManager(this, ::runJs) { ads.setAdFree(it) }
+        ads = AdsBridge(this, bannerHost, ::runJs, billing.adFree)
         web.addJavascriptInterface(ads, "SNAds")
+        web.addJavascriptInterface(billing, "SNBilling")
         web.loadUrl("https://$ASSET_HOST/assets/index.html")
         ads.start()
+        billing.start()
 
         // Nút Back: đưa app về nền thay vì thoát (không mất ván đang chơi)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -117,8 +122,9 @@ class MainActivity : AppCompatActivity() {
         pendingJs.forEach { web.evaluateJavascript(it, null) }
         pendingJs.clear()
         ads.onHostResume()
+        billing.onResume()
     }
-    override fun onDestroy() { ads.destroy(); web.destroy(); super.onDestroy() }
+    override fun onDestroy() { billing.destroy(); ads.destroy(); web.destroy(); super.onDestroy() }
 
     companion object {
         private const val TAG = "SnugNook"

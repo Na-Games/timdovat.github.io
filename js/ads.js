@@ -12,13 +12,16 @@
 
   const CFG = {
     inter: {
-      minUnlocked: 3,   // chỉ hiện khi đã qua màn 2 (đang mở tới màn 3)
-      gapSec: 45,       // khoảng cách tối thiểu giữa hai quảng cáo toàn màn hình (tính cả rewarded)
+      // người mới được miễn ở mọi điểm (xem minUnlocked); điểm trong `always` thì bỏ qua thời gian chờ gapSec
+      always: ['win', 'home'],
+      minUnlocked: 3,   // người mới: chưa qua màn 2 (chưa mở tới màn 3) thì không hiện ở đâu cả
+      gapSec: 45,       // các điểm còn lại: cách quảng cáo toàn màn hình trước ít nhất chừng này giây
       // điểm hiện: đổi thành false để tắt riêng từng điểm
       places: {
         win: true,      // bấm "Màn tiếp" / "Trang chủ" sau khi thắng
-        fail: true,     // bấm "Chơi lại" / "Trang chủ" sau khi thua
-        quit: true,     // bỏ màn giữa chừng từ Cài đặt
+        home: true,     // đang chơi mà về Trang chủ (từ Cài đặt hoặc từ hộp thua)
+        fail: true,     // bấm "Chơi lại" sau khi thua
+        quit: true,     // bấm "Chơi lại" giữa chừng từ Cài đặt
         pick: true,     // chọn màn từ danh sách Cấp độ
         album: true,    // đóng Album về trang chủ
       },
@@ -100,8 +103,9 @@
     inter(place, next) {
       const c = CFG.inter;
       if (pendInter || pendReward) return;          // đang mở quảng cáo: bỏ qua cú chạm thừa
-      if (!N || !c.places[place] || store.d.unlocked < c.minUnlocked ||
-          Date.now() - lastFull < c.gapSec * 1000 || !ready('inter')) return next();
+      if (SN.iap && SN.iap.owned()) return next();   // đã mua "Xoá quảng cáo" (rewarded vẫn giữ)
+      if (!N || !c.places[place] || store.d.unlocked < c.minUnlocked || !ready('inter')) return next();
+      if (!c.always.includes(place) && Date.now() - lastFull < c.gapSec * 1000) return next();
       pendInter = next;
       N.showInterstitial(place);
     },

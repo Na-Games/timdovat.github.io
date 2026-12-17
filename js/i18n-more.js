@@ -9,6 +9,7 @@
 
   /* ---------------- Français ---------------- */
   add('fr', 'Français', {
+    noAds: "Sans pub", noAdsTitle: "Supprimer les pubs", noAdsBanner: "Plus de bannière en bas de l'écran", noAdsInter: "Plus de pubs plein écran entre les niveaux", noAdsReward: "Les vidéos à récompense restent : à toi de choisir", noAdsOnce: "Achat unique, valable pour toujours.", buyFor: "Acheter pour {p}", restore: "Restaurer l'achat", noAdsThanks: "Pubs supprimées. Merci !", restoreNone: "Aucun achat trouvé sur ce compte.", buyPending: "Paiement en cours. Les pubs disparaîtront ensuite.", storeWait: "La boutique n'est pas prête. Réessaie bientôt.", buyFail: "Échec de l'achat. Rien n'a été débité.",
     tagline: "Range un petit coin douillet à la fois", loading: "Chargement…",
     tip1: "Prends d'abord les objets du dessus.", tip2: "Remplis une boîte pour libérer une place du plateau.",
     tip3: "Pince ou fais défiler pour zoomer.", tip4: "Finis vite pour gagner trois étoiles.",
@@ -58,6 +59,7 @@
 
   /* ---------------- Deutsch ---------------- */
   add('de', 'Deutsch', {
+    noAds: "Werbefrei", noAdsTitle: "Werbung entfernen", noAdsBanner: "Kein Banner mehr am unteren Rand", noAdsInter: "Keine Vollbildwerbung mehr zwischen Leveln", noAdsReward: "Belohnungsvideos bleiben: nur wenn du willst", noAdsOnce: "Einmal kaufen, für immer werbefrei.", buyFor: "Für {p} kaufen", restore: "Kauf wiederherstellen", noAdsThanks: "Werbung entfernt. Danke!", restoreNone: "Kein Kauf auf diesem Konto gefunden.", buyPending: "Zahlung wird bearbeitet. Danach verschwindet die Werbung.", storeWait: "Der Store ist noch nicht bereit. Versuche es gleich nochmal.", buyFail: "Kauf fehlgeschlagen. Es wurde nichts abgebucht.",
     tagline: "Räume eine gemütliche Ecke nach der anderen auf", loading: "Lädt…",
     tip1: "Nimm zuerst die oberen Sachen.", tip2: "Eine volle Kiste räumt einen Platz im Tablett frei.",
     tip3: "Zum Zoomen zwei Finger spreizen oder scrollen.", tip4: "Sei schnell für drei Sterne.",
@@ -107,6 +109,7 @@
 
   /* ---------------- Español ---------------- */
   add('es', 'Español', {
+    noAds: "Sin anuncios", noAdsTitle: "Quitar anuncios", noAdsBanner: "Sin banner en la parte inferior", noAdsInter: "Sin anuncios a pantalla completa entre niveles", noAdsReward: "Los vídeos con premio siguen: tú decides", noAdsOnce: "Un solo pago, para siempre.", buyFor: "Comprar por {p}", restore: "Restaurar compra", noAdsThanks: "Anuncios eliminados. ¡Gracias!", restoreNone: "No hay compras en esta cuenta.", buyPending: "Procesando el pago. Los anuncios se quitarán al terminar.", storeWait: "La tienda aún no está lista. Inténtalo pronto.", buyFail: "La compra falló. No se te ha cobrado.",
     tagline: "Ordena un rincón acogedor cada vez", loading: "Cargando…",
     tip1: "Primero hay que coger lo que está encima.", tip2: "Llena una caja para liberar un hueco de la bandeja.",
     tip3: "Pellizca o desplaza para acercar.", tip4: "Termina rápido para ganar tres estrellas.",
@@ -156,6 +159,7 @@
 
   /* ---------------- Português ---------------- */
   add('pt', 'Português', {
+    noAds: "Sem anúncios", noAdsTitle: "Remover anúncios", noAdsBanner: "Sem banner na parte de baixo", noAdsInter: "Sem anúncios em tela cheia entre os níveis", noAdsReward: "Os vídeos com prêmio continuam: só se quiser", noAdsOnce: "Compra única, para sempre.", buyFor: "Comprar por {p}", restore: "Restaurar compra", noAdsThanks: "Anúncios removidos. Obrigado!", restoreNone: "Nenhuma compra encontrada nesta conta.", buyPending: "Pagamento em processamento. Os anúncios sumirão ao concluir.", storeWait: "A loja ainda não está pronta. Tente em instantes.", buyFail: "A compra falhou. Nada foi cobrado.",
     tagline: "Arrume um cantinho aconchegante de cada vez", loading: "Carregando…",
     tip1: "Pegue primeiro os itens de cima.", tip2: "Encha uma caixa para liberar um espaço da bandeja.",
     tip3: "Use dois dedos ou role para dar zoom.", tip4: "Termine rápido para ganhar três estrelas.",
@@ -205,6 +209,7 @@
 
   /* ---------------- Nederlands ---------------- */
   add('nl', 'Nederlands', {
+    noAds: "Geen reclame", noAdsTitle: "Reclame verwijderen", noAdsBanner: "Geen banner meer onderaan", noAdsInter: "Geen schermvullende reclame meer tussen levels", noAdsReward: "Beloningsvideo's blijven: alleen als jij wilt", noAdsOnce: "Eenmalige aankoop, voor altijd.", buyFor: "Kopen voor {p}", restore: "Aankoop herstellen", noAdsThanks: "Reclame verwijderd. Bedankt!", restoreNone: "Geen aankoop gevonden op dit account.", buyPending: "Betaling wordt verwerkt. Daarna verdwijnt de reclame.", storeWait: "De winkel is nog niet klaar. Probeer het zo weer.", buyFail: "Aankoop mislukt. Er is niets afgeschreven.",
     tagline: "Ruim één knus hoekje tegelijk op", loading: "Laden…",
     tip1: "Pak eerst de spullen die bovenop liggen.", tip2: "Vul een doos om één plek op het dienblad vrij te maken.",
     tip3: "Knijp of scrol om in te zoomen.", tip4: "Wees snel voor drie sterren.",
@@ -254,6 +259,7 @@
 
   /* ---------------- Bahasa Indonesia ---------------- */
   add('id', 'Bahasa Indonesia', {
+    noAds: "Tanpa iklan", noAdsTitle: "Hapus iklan", noAdsBanner: "Tidak ada lagi banner di bagian bawah", noAdsInter: "Tidak ada lagi iklan layar penuh antar level", noAdsReward: "Video berhadiah tetap ada: tonton jika mau", noAdsOnce: "Sekali beli, berlaku selamanya.", buyFor: "Beli seharga {p}", restore: "Pulihkan pembelian", noAdsThanks: "Iklan dihapus. Terima kasih!", restoreNone: "Tidak ada pembelian di akun ini.", buyPending: "Pembayaran diproses. Iklan hilang setelah selesai.", storeWait: "Toko belum siap. Coba lagi sebentar.", buyFail: "Pembelian gagal. Kamu tidak ditagih.",
     tagline: "Rapikan sudut nyaman satu per satu", loading: "Memuat…",
     tip1: "Ambil dulu barang yang ada di atas.", tip2: "Penuhi satu kotak untuk mengosongkan satu tempat di nampan.",
     tip3: "Cubit atau gulir untuk memperbesar.", tip4: "Selesaikan dengan cepat untuk tiga bintang.",
@@ -303,6 +309,7 @@
 
   /* ---------------- Русский ---------------- */
   add('ru', 'Русский', {
+    noAds: "Без рекламы", noAdsTitle: "Убрать рекламу", noAdsBanner: "Без баннера внизу экрана", noAdsInter: "Без полноэкранной рекламы между уровнями", noAdsReward: "Видео за награду остаются: только по желанию", noAdsOnce: "Разовая покупка, навсегда.", buyFor: "Купить за {p}", restore: "Восстановить покупку", noAdsThanks: "Реклама убрана. Спасибо!", restoreNone: "На этом аккаунте покупок нет.", buyPending: "Платёж обрабатывается. Затем реклама исчезнет.", storeWait: "Магазин ещё не готов. Попробуйте чуть позже.", buyFail: "Покупка не удалась. Деньги не списаны.",
     tagline: "Наводи уют в каждом уголке", loading: "Загрузка…",
     tip1: "Сначала бери вещи, которые лежат сверху.", tip2: "Заполни коробку, чтобы освободить место на подносе.",
     tip3: "Сведи пальцы или прокрути, чтобы приблизить.", tip4: "Заверши быстрее и получи три звезды.",
@@ -352,6 +359,7 @@
 
   /* ---------------- Italiano ---------------- */
   add('it', 'Italiano', {
+    noAds: "No pubblicità", noAdsTitle: "Rimuovi pubblicità", noAdsBanner: "Niente più banner in basso", noAdsInter: "Niente più annunci a schermo intero tra i livelli", noAdsReward: "I video con premio restano: solo se vuoi", noAdsOnce: "Un solo acquisto, per sempre.", buyFor: "Compra a {p}", restore: "Ripristina acquisto", noAdsThanks: "Pubblicità rimossa. Grazie!", restoreNone: "Nessun acquisto su questo account.", buyPending: "Pagamento in corso. Poi la pubblicità sparirà.", storeWait: "Il negozio non è pronto. Riprova tra poco.", buyFail: "Acquisto non riuscito. Nessun addebito.",
     tagline: "Riordina un angolino accogliente alla volta", loading: "Caricamento…",
     tip1: "Prendi prima gli oggetti che stanno sopra.", tip2: "Riempi una scatola per liberare un posto nel vassoio.",
     tip3: "Pizzica o scorri per ingrandire.", tip4: "Finisci in fretta per ottenere tre stelle.",
@@ -401,6 +409,7 @@
 
   /* ---------------- Türkçe ---------------- */
   add('tr', 'Türkçe', {
+    noAds: "Reklamsız", noAdsTitle: "Reklamları kaldır", noAdsBanner: "Altta artık banner yok", noAdsInter: "Seviyeler arasında tam ekran reklam yok", noAdsReward: "Ödüllü videolar kalır: yalnızca istersen izle", noAdsOnce: "Tek seferlik ödeme, sonsuza dek.", buyFor: "{p} ile satın al", restore: "Satın almayı geri yükle", noAdsThanks: "Reklamlar kaldırıldı. Teşekkürler!", restoreNone: "Bu hesapta satın alma bulunamadı.", buyPending: "Ödeme işleniyor. Bitince reklamlar kalkacak.", storeWait: "Mağaza henüz hazır değil. Birazdan tekrar dene.", buyFail: "Satın alma başarısız. Ücret alınmadı.",
     tagline: "Her seferinde bir sıcak köşeyi topla", loading: "Yükleniyor…",
     tip1: "Önce üstteki eşyaları al.", tip2: "Bir kutuyu doldur, tepside bir yer açılsın.",
     tip3: "Yakınlaştırmak için parmaklarını aç ya da kaydır.", tip4: "Üç yıldız için hızlı bitir.",

@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   const SN = (window.SN = window.SN || {});
-  const O = '#4b3527';
+  const O = '#865535';
   const S = `stroke="${O}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
   const T = `stroke="${O}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none"`;
   const C = { red: '#ef7f6d', orange: '#f6a95b', yellow: '#f7cf5e', green: '#84c98b', mint: '#7fd6c2', blue: '#7fb4e8', navy: '#56689a', purple: '#a892e0', pink: '#f4a3bd', cream: '#fff3d6', brown: '#b98558', gray: '#c9ccd4', white: '#fffaf0' };
@@ -104,27 +104,38 @@
     berry: { p: [[C.red, 0], ['#f06a84', 0], ['#e8564f', 0]], d: (a) =>
       `<path ${S} fill="${a}" d="M50 90C28 78 16 58 20 40c2-10 14-14 30-12 16-2 28 2 30 12 4 18-8 38-30 50z"/><g fill="#ffe9a8"><ellipse cx="38" cy="48" rx="2" ry="3"/><ellipse cx="52" cy="44" rx="2" ry="3"/><ellipse cx="64" cy="52" rx="2" ry="3"/><ellipse cx="44" cy="62" rx="2" ry="3"/><ellipse cx="58" cy="66" rx="2" ry="3"/><ellipse cx="50" cy="78" rx="2" ry="3"/></g><path ${S} fill="#6fb574" d="M50 30L32 20h8l-4-10 14 8 14-8-4 10h8z"/>` },
   };
-  Object.assign(ITEMS, SN.extraItemArt);
+  Object.assign(ITEMS, SN.extraItemArt, Object.fromEntries(Object.entries(SN.collectibles).map(([name, entry]) => [name, entry.art])));
 
   let itemSeq = 0;
+  function tint(color, mix, weight) {
+    const channel = i => Math.round(parseInt(color.slice(i, i + 2), 16) * (1 - weight) + parseInt(mix.slice(i, i + 2), 16) * weight).toString(16).padStart(2, '0');
+    return `#${channel(1)}${channel(3)}${channel(5)}`;
+  }
   function material(id, color, depth = '#614053') {
     return `<linearGradient id="${id}" x1="0%" y1="0%" x2="74%" y2="100%">
-      <stop stop-color="${color}" style="stop-color:color-mix(in srgb,${color} 72%,#fff8df)"/>
-      <stop offset=".45" stop-color="${color}"/>
-      <stop offset="1" stop-color="${color}" style="stop-color:color-mix(in srgb,${color} 74%,${depth})"/>
+      <stop stop-color="${tint(color, '#fff8df', .33)}"/>
+      <stop offset=".38" stop-color="${color}"/>
+      <stop offset=".72" stop-color="${color}"/>
+      <stop offset="1" stop-color="${tint(color, depth, .24)}"/>
     </linearGradient>`;
   }
   function item(type, col) {
     const it = ITEMS[type];
     const p = it.p[(col || 0) % it.p.length];
     const id = `object-${++itemSeq}`;
-    const colors = [...new Set([...p.filter(Boolean), C.white, '#fffdf6', '#d8eef7'])];
+    const raw = it.d(p[0], p[1]);
+    const colors = [...new Set([...raw.matchAll(/fill="(#[a-f\d]{6})"/gi)].map(match => match[1]))];
     const fills = new Map(colors.map((color, i) => [color, `${id}-${i}`]));
-    const shapes = it.d(p[0], p[1]).replace(/fill="(#[a-f\d]{6})"/gi, (attr, color) => (
+    const shapes = raw.replace(/fill="(#[a-f\d]{6})"/gi, (attr, color) => (
       fills.has(color) ? `fill="url(#${fills.get(color)})"` : attr
     ));
     const defs = [...fills].map(([color, name]) => material(name, color)).join('');
-    return `<svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${shapes}</svg>`;
+    const category = SN.core?.TYPES[type]?.[0];
+    const fabric = ['clothes', 'linens', 'hats', 'shoes'].includes(category);
+    const finish = fabric
+      ? '<path d="M12 20Q50 14 88 22M12 78Q50 86 88 78" stroke="#fff9e7" stroke-width="1.4" stroke-dasharray="2 3" fill="none" opacity=".8"/>'
+      : '<path d="M13 38Q30 7 78 13L61 22Q30 21 19 43Z" fill="#fff9df" opacity=".27"/>';
+    return `<svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>${defs}<clipPath id="${id}-shape">${raw}</clipPath></defs>${shapes}<g clip-path="url(#${id}-shape)" style="pointer-events:none">${finish}</g></svg>`;
   }
 
   /* ---------- phòng ---------- */
@@ -205,6 +216,7 @@
     },
   };
   function room(kind, pal) {
+    if (SN.panorama) return playRoom(kind, pal).svg.replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
     return `<svg viewBox="0 0 1000 1500" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">${ROOMS[kind](PALS[pal % PALS.length])}</svg>`;
   }
 
@@ -235,19 +247,23 @@
   };
   let roomSeq = 0;
   function playRoom(kind, pal) {
+    const scene = SN.sceneAssets?.[kind];
+    if (scene) {
+      const width = scene.width || 2000;
+      return { wall: scene.wall, accent: scene.accent, svg: `<svg viewBox="0 0 ${width} 1500" xmlns="http://www.w3.org/2000/svg"><image href="${scene.file}" width="${width}" height="1500" preserveAspectRatio="none"/></svg>` };
+    }
     const [wall, wall2, wood, acc, acc2, sky] = SCENE_COLORS[pal % SCENE_COLORS.length];
     const palette = { wall, wall2, wood, acc, acc2, sky, wood2: '#99684d', floor: '#bf9876', floor2: '#a78162' };
-    const colors = [...Object.values(palette), '#fbf5ea', '#fffaf0', '#fff'];
+    const illustration = SN.panorama(kind, palette);
+    const colors = [...new Set([...illustration.matchAll(/fill="(#[a-f\d]{6})"/gi)].map(match => match[1]))];
     const id = `room-${++roomSeq}`;
     const fills = new Map(colors.map((color, i) => [color, `${id}-${i}`]));
-    const extended = SN.extraRooms[kind];
-    const illustration = extended ? extended(palette) : ROOMS[kind](palette) + SCENE_DETAILS[kind](palette);
     const shapes = illustration.replace(/fill="(#[a-f\d]{3,6})"/gi, (attr, color) => (
       fills.has(color) ? `fill="url(#${fills.get(color)})"` : attr
     ));
     const defs = [...fills].map(([color, name]) => material(name, color, '#815d4c')).join('');
-    const outdoor = ['garden', 'campsite', 'market', 'greenhouse'].includes(kind);
-    return { wall: outdoor ? sky : wall, accent: acc, svg: `<svg viewBox="0 0 1000 1500" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${shapes}</svg>` };
+    const outdoor = ['garden', 'campsite', 'market', 'greenhouse', 'beach'].includes(kind);
+    return { wall: outdoor ? sky : wall, accent: acc, svg: `<svg viewBox="0 0 2000 1500" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${shapes}</svg>` };
   }
 
   /* ---------- biểu tượng ---------- */
@@ -287,8 +303,8 @@
     photo: `<g stroke="#4b3527" stroke-width="1.500" stroke-linejoin="round"><rect x="8" y="5" width="13" height="14" rx="1.600" fill="#ffe08a" transform="rotate(12 14 12)"/><rect x="3" y="4" width="14" height="15" rx="1.600" fill="#fffaf0" transform="rotate(-8 10 12)"/><path fill="#84c98b" d="M5.200 15.800l3.400-4.200 2.600 2.600 1.800-1.600 2.400 2.600z" transform="rotate(-8 10 12)"/></g><circle cx="12.400" cy="8" r="1.500" fill="#f6a95b"/>`,
   };
   const PLAY_ICONS = {
-    crate: `<path d="m3 7 9-4 9 4v10l-9 4-9-4z" fill="#cfad7d" ${st(1.6)}/><path d="m3 7 9 4 9-4m-9 4v10M7 5.3l10 4.4" ${st(1.5)}/><path d="M17.4 12.6v4.5m-2.2-2.2h4.4" ${st(1.65)}/>`,
-    slotOpen: `<rect x="4" y="4" width="16" height="16" rx="4" fill="#708d7c" ${st(1.7)}/><path d="M12 8v8m-4-4h8" stroke="#fff0bc" stroke-width="2" stroke-linecap="round"/>`,
+    crate: `<path d="m3 7 9-4 9 4v10l-9 4-9-4z" fill="#cfad7d" stroke="#956538" stroke-width="1.6" stroke-linejoin="round"/><path d="m3 7 9 4 9-4m-9 4v10M7 5.3l10 4.4" stroke="#956538" fill="none" stroke-width="1.5"/><path d="M17.4 12.6v4.5m-2.2-2.2h4.4" stroke="#fff0bc" stroke-width="1.65" stroke-linecap="round"/>`,
+    slotOpen: `<rect x="4" y="4" width="16" height="16" rx="4" fill="#708d7c" stroke="#497963" stroke-width="1.7"/><path d="M12 8v8m-4-4h8" stroke="#fff0bc" stroke-width="2" stroke-linecap="round"/>`,
     search: `<path d="m14 15 6 6" stroke="#235c54" stroke-width="4.2" stroke-linecap="round"/><circle cx="10" cy="10" r="6.2" fill="#c3ede5" stroke="#235c54" stroke-width="2.4"/><path d="M6.7 10a3.2 3.2 0 0 1 3.2-3.2M18 3v6m-3-3h6" stroke="#378a7a" stroke-width="1.7" stroke-linecap="round" fill="none"/>`,
     undo: `<path d="M10 4 3 10l7 6v-4h4a4 4 0 0 1 0 8h-3v-3h3a1 1 0 0 0 0-2h-1" fill="#ffdb8b" stroke="#84551d" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10h4V7.3" fill="none" stroke="#fff4cd" stroke-width="1.3" stroke-linecap="round"/>`,
     magnet: `<path d="M4 5h5v8a3 3 0 0 0 6 0V5h5v8a8 8 0 0 1-16 0z" fill="#cc6766" stroke="#7d3939" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 5h5v4H4zm11 0h5v4h-5z" fill="#f6e8d3" stroke="#7d3939" stroke-width="1.5"/><path d="m12 2-2 3h2l-1 3 3-4h-2l1-2z" fill="#a46a29"/>`,
@@ -298,7 +314,16 @@
     plus: `<rect x="4" y="4" width="16" height="16" rx="5" ${st(1.7)}/><path d="M12 8.1v7.8m-3.9-3.9h7.8" ${st(2.2)}/>`,
     check: `<path d="m5 12 4.4 4.4 9.6-9.6" ${st(2.8)}/>`,
   };
-  const icon = (name, inGame = false) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${(inGame && PLAY_ICONS[name]) || ICONS[name] || ''}</svg>`;
+  let iconSeq = 0;
+  function icon(name, inGame = false) {
+    const raw = (inGame && PLAY_ICONS[name]) || ICONS[name] || '';
+    const id = `interface-${++iconSeq}`;
+    const colors = [...new Set([...raw.matchAll(/fill="(#[a-f\d]{6})"/gi)].map(match => match[1]))];
+    const fills = new Map(colors.map((color, index) => [color, `${id}-${index}`]));
+    const defs = [...fills].map(([color, key]) => material(key, color)).join('');
+    const shapes = raw.replace(/fill="(#[a-f\d]{6})"/gi, (attr, color) => fills.has(color) ? `fill="url(#${fills.get(color)})"` : attr);
+    return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${shapes}</svg>`;
+  }
 
   /* ---------- linh vật và tên game ---------- */
   const catHead = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-44 8c-8-44 0-66 6-72l22 22c10-4 22-4 32 0l22-22c6 6 14 28 6 72z" fill="#f7b267" stroke="${O}" stroke-width="7" stroke-linejoin="round"/><path d="M-36-50l14 14M36-50L22-36" stroke="#f9d3a4" stroke-width="7" stroke-linecap="round"/><path d="M-9-40v12M0-43v14M9-40v12" stroke="#e08c3c" stroke-width="5" stroke-linecap="round"/><path d="M-26-12q7-9 14 0M12-12q7-9 14 0" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M-5-2h10l-5 6z" fill="#e8698a" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><g fill="#ff9d8a" opacity=".6"><circle cx="-30" cy="0" r="7"/><circle cx="30" cy="0" r="7"/></g></g>`;

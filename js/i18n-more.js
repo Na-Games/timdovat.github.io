@@ -456,4 +456,19 @@
     ch16: "Pencere kenarı", ch17: "Meyve pazarı", ch18: "Yastık kalesi", ch19: "Kartpostal kulübü", ch20: "Kurabiye günü",
   }, ["Sabah çiyi", "Akçaağaç avlusu", "Deniz meltemi", "Fenerlerin altında", "Şeftali rengi gökler", "Lavanta yolu", "Kapıda kar", "Ateş böceği akşamı",
     "Kiraz çiçekleri", "Çatıda yağmur", "Nehir kıyısında", "Ay ışığında çatılar", "Uzun yaz günleri", "Mum ışığı", "Bulut bahçesi", "Fırtınadan sonra"]);
+  const newLabels = {
+    fr: ['Sports', 'Légumes', 'Aliments', 'Boissons', 'Instruments', 'Salle de bain', 'Plage', 'Salle de musique'],
+    de: ['Sport', 'Gemüse', 'Lebensmittel', 'Getränke', 'Instrumente', 'Badezimmer', 'Strand', 'Musikzimmer'],
+    es: ['Deportes', 'Verduras', 'Alimentos', 'Bebidas', 'Instrumentos', 'Baño', 'Playa', 'Sala de música'],
+    pt: ['Esportes', 'Legumes', 'Alimentos', 'Bebidas', 'Instrumentos', 'Banheiro', 'Praia', 'Sala de música'],
+    nl: ['Sport', 'Groenten', 'Voedsel', 'Dranken', 'Instrumenten', 'Badkamer', 'Strand', 'Muziekkamer'],
+    id: ['Olahraga', 'Sayuran', 'Makanan', 'Minuman', 'Alat musik', 'Kamar mandi', 'Pantai', 'Ruang musik'],
+    ru: ['Спорт', 'Овощи', 'Еда', 'Напитки', 'Инструменты', 'Ванная', 'Пляж', 'Музыкальная комната'],
+    it: ['Sport', 'Verdure', 'Cibo', 'Bevande', 'Strumenti', 'Bagno', 'Spiaggia', 'Sala musica'],
+    tr: ['Spor', 'Sebzeler', 'Yiyecek', 'İçecekler', 'Çalgılar', 'Banyo', 'Plaj', 'Müzik odası'],
+  };
+  const keys = ['c_sports', 'c_vegetables', 'c_food', 'c_drinks', 'c_music', 'r_bathroom', 'r_beach', 'r_musicroom'];
+  for (const [lang, labels] of Object.entries(newLabels)) {
+    Object.assign(window.SN.i18n.extra[lang], Object.fromEntries(keys.map((key, index) => [key, labels[index]])));
+  }
 })();

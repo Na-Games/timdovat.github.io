@@ -8,6 +8,8 @@
   'use strict';
   const SN = (root.SN = root.SN || {});
   if (typeof module !== 'undefined' && module.exports && !SN.itemMasks) require('./item-masks.js');
+  if (typeof module !== 'undefined' && module.exports && !SN.collectibles) require('./collectibles.js');
+  if (typeof module !== 'undefined' && module.exports && !SN.sceneAssets) require('./scene-assets.js');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   function rng(seed) {
@@ -49,10 +51,12 @@
     vehicles: { color: '#e5ba75', icon: 'train' }, linens: { color: '#a5d6cc', icon: 'blanket' },
     furniture: { color: '#dcaf92', icon: 'dresser' }, homeware: { color: '#91c6c4', icon: 'toaster' },
     care: { color: '#e0a4c2', icon: 'shampoo' }, tools: { color: '#e7bb77', icon: 'hammer' },
+    sports: { color: '#e9b15e', icon: 'soccer' }, vegetables: { color: '#90ba73', icon: 'carrot' },
+    food: { color: '#e8aa83', icon: 'sushi' }, drinks: { color: '#a0d0dc', icon: 'soda' },
+    music: { color: '#c8a0ce', icon: 'guitar' },
   });
   const CAT_TYPES = {};
   for (const t in TYPES) (CAT_TYPES[TYPES[t][0]] = CAT_TYPES[TYPES[t][0]] || []).push(t);
-  const INTRO_TYPES = Object.fromEntries(Object.entries(CAT_TYPES).map(([cat, types]) => [cat, types.slice()]));
   const NEW_TYPES = {
     books: { notebook: .95, journal: 1, comic: 1.03, clipboard: 1.05 },
     stationery: { pen: 1.03, stapler: 1.06, tape: .91, calculator: 1, paintbrush: 1.08 },
@@ -76,18 +80,26 @@
     CAT_TYPES[cat] = (CAT_TYPES[cat] || []).concat(Object.keys(types));
   }
 
+  for (const [type, item] of Object.entries(SN.collectibles)) {
+    TYPES[type] = [item.cat, .4, .4, item.size];
+    (CAT_TYPES[item.cat] ||= []).push(type);
+    SN.itemMasks[type] = item.mask;
+    (NEW_TYPES[item.cat] ||= {})[type] = item.size;
+  }
+  if (typeof module !== 'undefined' && module.exports) require('./painted-masks.js');
+
   // phòng: nhóm đồ hợp chủ đề
   const ROOMS = {
-    study: { cats: ['books', 'stationery', 'gadgets', 'photos', 'snacks', 'cups'] },
+    study: { cats: ['toys', 'clothes', 'accs', 'books', 'snacks', 'gadgets', 'stationery', 'cups'] },
     bedroom: { cats: ['clothes', 'hats', 'accs', 'toys', 'books', 'gadgets'] },
-    kitchen: { cats: ['cups', 'fruit', 'snacks', 'plants', 'books', 'accs'] },
-    playroom: { cats: ['toys', 'stationery', 'snacks', 'hats', 'clothes', 'photos'] },
+    kitchen: { cats: ['food', 'vegetables', 'cups', 'fruit', 'snacks', 'homeware', 'drinks'] },
+    playroom: { cats: ['toys', 'sports', 'snacks', 'music', 'clothes', 'photos'] },
     garden: { cats: ['plants', 'fruit', 'hats', 'cups', 'toys', 'accs'] },
   };
   const ROOM_ORDER = ['study', 'bedroom', 'kitchen', 'playroom', 'garden'];
   const PLAY_ROOMS = {
     wardrobe: { cats: ['shoes', 'clothes', 'accs', 'linens', 'care', 'hats'] },
-    bakery: { cats: ['snacks', 'fruit', 'homeware', 'cups', 'linens', 'books'] },
+    bakery: { cats: ['snacks', 'food', 'fruit', 'homeware', 'cups', 'drinks'] },
     greenhouse: { cats: ['plants', 'tools', 'fruit', 'cups', 'hats', 'accs'] },
     garage: { cats: ['vehicles', 'tools', 'gadgets', 'shoes', 'homeware', 'accs'] },
     library: { cats: ['books', 'stationery', 'linens', 'furniture', 'photos', 'gadgets'] },
@@ -95,14 +107,24 @@
     workshop: { cats: ['tools', 'stationery', 'furniture', 'gadgets', 'vehicles', 'homeware'] },
     studio: { cats: ['gadgets', 'photos', 'books', 'stationery', 'furniture', 'cups'] },
     laundry: { cats: ['linens', 'care', 'homeware', 'clothes', 'shoes', 'furniture'] },
-    market: { cats: ['fruit', 'snacks', 'plants', 'accs', 'homeware', 'cups'] },
+    market: { cats: ['fruit', 'vegetables', 'snacks', 'food', 'homeware', 'drinks'] },
     campsite: { cats: ['animals', 'linens', 'tools', 'hats', 'accs', 'vehicles'] },
+    bathroom: { cats: ['care', 'linens', 'homeware', 'accs', 'cups', 'clothes'] },
+    beach: { cats: ['sports', 'hats', 'accs', 'toys', 'drinks', 'snacks'] },
+    musicroom: { cats: ['music', 'gadgets', 'books', 'toys', 'photos', 'accs'] },
+    cafe: { cats: ['cups', 'food', 'snacks', 'drinks', 'books', 'homeware'] },
+    sewingroom: { cats: ['clothes', 'tools', 'linens', 'accs', 'shoes', 'homeware'] },
+    artroom: { cats: ['stationery', 'books', 'photos', 'plants', 'tools', 'cups'] },
+    florist: { cats: ['plants', 'tools', 'accs', 'fruit', 'cups', 'linens'] },
+    sportsroom: { cats: ['sports', 'shoes', 'clothes', 'drinks', 'gadgets', 'toys'] },
+    aquarium: { cats: ['animals', 'plants', 'tools', 'accs', 'books', 'cups'] },
   };
-  const PLAY_ROOM_ORDER = ['study', 'wardrobe', 'bakery', 'greenhouse', 'garage', 'petroom', 'library', 'workshop', 'studio', 'laundry', 'market', 'campsite', 'bedroom', 'kitchen', 'playroom', 'garden'];
+  const PLAY_ROOM_ORDER = ['study', 'wardrobe', 'bakery', 'greenhouse', 'garage', 'petroom', 'library', 'workshop', 'studio', 'laundry', 'market', 'campsite', 'bedroom', 'kitchen', 'playroom', 'garden', 'bathroom', 'beach', 'musicroom', 'cafe', 'sewingroom', 'artroom', 'florist', 'sportsroom', 'aquarium'];
   const TOTAL_LEVELS = 2000;
   const CLASSIC_LEVELS = 48; // mốc chuyển từ đường cong làm quen sang các đợt 10 màn
   const CELL = 6;
-  const COLS = Math.ceil(1000 / CELL), ROWS = Math.ceil(1500 / CELL);
+  const WORLD_W = 4500, WORLD_H = 1500;
+  const COLS = Math.ceil(WORLD_W / CELL), ROWS = Math.ceil(WORLD_H / CELL);
   const COVER_CELLS = 3; // bỏ qua điểm răng cưa khi hai nét chỉ sượt nhau
 
   function paintedCells(it) {
@@ -134,21 +156,19 @@
   }
 
   // Thông số độ khó của một màn: số đồ, số nhóm, số lần thử vị trí khi rải và sức chứa hộp.
-  // Màn 1-48: đường cong học chơi. Từ màn 49: mỗi 10 màn là một đợt sóng (dễ thở -> căng dần -> màn lớn ở số tròn chục),
-  // và cứ mỗi 200 màn cả đợt sóng lại nhích khó lên một bậc. Thông số lấy từ hạt giống riêng nên luôn cố định theo số màn.
-  const WAVE = [0.1, 0.25, 0.4, 0.3, 0.5, 0.65, 0.45, 0.75, 0.85, 1];
+  // Tăng nhẹ số đồ và số nhóm theo tiến trình, có màn nghỉ mỗi năm màn.
+  // Đường cong tiến dần đến giới hạn để các màn cao vẫn vừa sức.
   function plan(n) {
-    if (n <= CLASSIC_LEVELS) {
-      const total = Math.min(64, Math.round(8 + 3.2 * Math.pow(n - 1, 0.85)));
-      return { total, nc: clamp(Math.round(total / 5.2), 2, 10), tries: clamp(12 - n, 2, 10), cap: n <= 6 ? 4 : n <= 18 ? 5 : 6, tier: 0, big: false };
-    }
-    const r = rng(n * 104729 + 71);
-    const tier = Math.min(9, Math.floor((n - CLASSIC_LEVELS - 1) / 200)); // 0..9
-    const pos = (n - 1) % 10, big = pos === 9;
-    const d = clamp(WAVE[pos] * 0.72 + (tier / 9) * 0.28 + (r() - 0.5) * 0.12, 0, 1);
-    const total = Math.round(38 + d * 26 + (big ? 4 + Math.floor(tier / 3) * 2 : 0)); // 38..74
-    const nc = clamp(Math.round(total / (6.6 - d * 1.6)) + (r() < 0.25 ? 1 : 0), 6, 12);
-    return { total, nc, tries: d < 0.3 ? 5 : d < 0.6 ? 3 : 2, cap: d < 0.25 ? 5 : 6, tier, big, d };
+    const progress = 1 - Math.exp(-(n - 1) / 750);
+    const rhythm = n <= 12 ? 0 : [0,1,2,3,-4,1,2,3,4,-6][(n-1)%10];
+    return {
+      total: Math.round(156 + progress * 96 + rhythm),
+      nc: 6 + Math.floor(progress * 4),
+      tries: n < 150 ? 3 : 2,
+      cap: n <= 15 ? 4 : n <= 250 ? 5 : 6,
+      tier: Math.floor(progress * 4),
+      big: false,
+    };
   }
 
   // Giữ chủ đề ảnh trong album, còn sân chơi dùng vòng cảnh riêng.
@@ -169,10 +189,10 @@
     const counts = cats.map(() => Math.floor(total / nc));
     for (let i = 0; i < total - Math.floor(total / nc) * nc; i++) counts[i % nc]++;
 
-    const base = total <= 20 ? 188 : total <= 40 ? 168 : total <= 64 ? 150 : 142;
+    const base = total <= 40 ? 142 : total <= 64 ? 134 : 128;
     const items = [];
     cats.forEach((cat, ci) => {
-      const types = n === 1 ? INTRO_TYPES[cat] : CAT_TYPES[cat];
+      const types = CAT_TYPES[cat];
       const fresh = n > 1 && NEW_TYPES[cat] ? Object.keys(NEW_TYPES[cat]) : types;
       for (let k = 0; k < counts[ci]; k++) {
         const artChoices = k === 0 ? fresh : types;
@@ -182,32 +202,86 @@
       }
     });
     shuffle(items, r);
-    // Chia phần nền giữa khay và hàng trợ giúp thành 9 vùng để đồ rải đều từ trên xuống dưới.
-    const regions = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8], r);
+    // Các vùng đặt vật trên mặt tủ, kệ, ghế và sàn của hai phần phòng.
+    const surfaces = SN.sceneAssets[sceneKind].surfaces;
+    const usableRegions = surfaces.map((surface,index) => ({surface,index})).filter(({surface}) => Math.min(...surface.points.map(point => point[1])) >= 300).map(({index}) => index);
+    const regions = shuffle(usableRegions, r);
     items.forEach((it, i) => {
       const region = regions[i % regions.length];
-      const col = region % 3, row = Math.floor(region / 3);
-      // Chừa chỗ cho cả hình vuông của món đồ khi xoay, kể cả ở mép vùng chơi.
-      const margin = it.size * Math.SQRT1_2;
+      const surface = surfaces[region];
+      it.size = Math.min(it.size, surface.maxSize);
+      it.rot = Math.round(r() * 32 - 16);
+      const offset = contactOffset(it.type, it.rot);
+      const [backLeft, backRight, frontRight, frontLeft] = surface.points;
+      const width = Math.min(Math.hypot(backRight[0]-backLeft[0], backRight[1]-backLeft[1]), Math.hypot(frontRight[0]-frontLeft[0], frontRight[1]-frontLeft[1]));
+      const inset = Math.min(.42, it.size * .42 / width);
       let best = null, bestD = -1;
       for (let t = 0; t < P.tries; t++) {
-        const x = 35 + margin + (col + r()) / 3 * (930 - 2 * margin);
-        const y = 580 + margin + (row + r()) / 3 * (680 - 2 * margin);
+        const u = inset + r() * (1 - 2 * inset), v = .12 + r() * .76;
+        const backX = backLeft[0] + u * (backRight[0] - backLeft[0]);
+        const backY = backLeft[1] + u * (backRight[1] - backLeft[1]);
+        const frontX = frontLeft[0] + u * (frontRight[0] - frontLeft[0]);
+        const frontY = frontLeft[1] + u * (frontRight[1] - frontLeft[1]);
+        const contactX = backX + v * (frontX - backX);
+        const contactY = backY + v * (frontY - backY);
+        const x = contactX - offset.x * it.size;
+        const y = contactY - offset.y * it.size;
         let md = 1e9;
         for (let j = 0; j < i; j++) md = Math.min(md, Math.hypot(items[j].x - x, items[j].y - y));
-        if (md > bestD) { bestD = md; best = [x, y]; }
+        if (md > bestD) { bestD = md; best = [x, y, contactY, contactX]; }
       }
       it.id = i; it.z = i + 1;
       it.x = Math.round(best[0]); it.y = Math.round(best[1]);
-      it.rot = Math.round(r() * 44 - 22);
+      it.support = { surface: region, x: best[3], y: best[2] };
       it.ox = it.x; it.oy = it.y; it.oz = it.z;
     });
+    [...items].sort((a,b) => a.support.y-b.support.y || a.id-b.id).forEach((it,index) => { it.z = it.oz = index+1; });
     return {
-      n, kind, sceneKind, scenePal: n === 1 ? 5 : (Math.floor((n - 1) / PLAY_ROOM_ORDER.length) + n - 1) % 6,
+      n, kind, sceneKind, worldWidth: SN.sceneAssets[sceneKind].width || 2000, worldHeight: WORLD_H,
+      scenePal: n === 1 ? 5 : (Math.floor((n - 1) / PLAY_ROOM_ORDER.length) + n - 1) % 6,
       pal: (n * 5 + Math.floor((n - 1) / 5)) % 6, cats, total, items,
       cap: P.cap,
       t3: Math.round(total * 2.6 + 15), t2: Math.round(total * 4.2 + 25),
     };
+  }
+
+  const contactCache = new Map();
+  const contactPixels = new Map();
+  function contactOffset(type, rotation) {
+    const key = `${type}:${rotation}`;
+    if (contactCache.has(key)) return contactCache.get(key);
+    const mask = SN.itemMasks[type], side = mask.length;
+    // Keep hit masks intact. Tiny detached atlas specks must not become feet.
+    if (!contactPixels.has(type)) {
+      const seen = new Set(), components = [];
+      for (let y=0; y<side; y++) for (let x=0; x<side; x++) {
+        const id=y*side+x;
+        if (seen.has(id) || !((mask[y] >>> x) & 1)) continue;
+        const component=[], queue=[id]; seen.add(id);
+        for (let i=0; i<queue.length; i++) {
+          const p=queue[i], px=p%side, py=Math.floor(p/side);
+          component.push([px,py]);
+          for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) {
+            const nx=px+dx, ny=py+dy, next=ny*side+nx;
+            if(nx<0 || nx>=side || ny<0 || ny>=side || seen.has(next) || !((mask[ny] >>> nx)&1)) continue;
+            seen.add(next); queue.push(next);
+          }
+        }
+        components.push(component);
+      }
+      const largest=Math.max(0,...components.map(c=>c.length));
+      contactPixels.set(type,components.filter(c=>c.length>=Math.max(3,largest*.025)).flat());
+    }
+    const angle = rotation * Math.PI / 180;
+    const pixels=contactPixels.get(type).map(([x,y])=>{
+      const u=(x+.5)/side-.5, v=(y+.5)/side-.5;
+      return {x:u*Math.cos(angle)-v*Math.sin(angle),y:u*Math.sin(angle)+v*Math.cos(angle)};
+    });
+    const bottom=Math.max(0,...pixels.map(p=>p.y));
+    const feet=pixels.filter(p=>p.y>=bottom-1/side);
+    const offset={x:feet.length?feet.reduce((sum,p)=>sum+p.x,0)/feet.length:0,y:bottom};
+    contactCache.set(key, offset);
+    return offset;
   }
 
   class Engine {
@@ -219,8 +293,8 @@
       level.items.forEach((src) => { this.cells.set(src.id, paintedCells(src)); this.items.set(src.id, { ...src }); });
       this.scene = new Set(this.items.keys());
       this.tray = [];            // đồ lấy nhầm, theo thứ tự vào khay
-      this.boxes = [null, null, null];
-      this.slots = 2;            // số hộp đang mở được (hộp thứ ba phải mở khoá)
+      this.boxes = [null, null, null, null];
+      this.slots = 3;            // ba hộp mở sẵn, hộp thứ tư có thể mở thêm
       this.traySlots = 5;        // số ô khay dùng được (tối đa 7)
       this.zTop = level.items.length + 1;
       this.r = rng(level.n * 31 + 5);
@@ -333,10 +407,10 @@
     }
 
     unlockBox() {
-      if (this.slots >= 3) return null;
-      this.slots = 3;
-      const box = this.spawn(2);
-      return { box, absorbed: this.absorb(2) };
+      if (this.slots >= 4) return null;
+      this.slots = 4;
+      const box = this.spawn(3);
+      return { box, absorbed: this.absorb(3) };
     }
     unlockTray() { if (this.traySlots >= 7) return false; this.traySlots++; return true; }
 
@@ -389,5 +463,5 @@
     isFail() { return this.tray.length >= this.traySlots && !this.closing(); }
   }
 
-  SN.core = { rng, TYPES, CATS, CAT_TYPES, ROOMS, ROOM_ORDER, TOTAL_LEVELS, kindOf, sceneKindOf, genLevel, Engine, clamp };
+  SN.core = { rng, TYPES, CATS, CAT_TYPES, ROOMS, ROOM_ORDER, TOTAL_LEVELS, WORLD_W, WORLD_H, kindOf, sceneKindOf, genLevel, Engine, clamp };
 })(typeof window !== 'undefined' ? window : globalThis);

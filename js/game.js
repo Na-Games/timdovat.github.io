@@ -15,7 +15,7 @@
   let over = true, paused = false, busy = 0, flights = 0;
   let started = false, running = false, tStart = 0, tAcc = 0, timerId = 0;
   let combo = 0, lastHit = 0, maxCombo = 0;
-  let boxUI = [null, null, null];
+  let boxUI = [null, null, null, null];
   const inFlight = new Set();
   const view = { s: 1, x: 0, y: 0 };
   let tutTimer = 0, tutStep = 0;
@@ -28,7 +28,7 @@
       boxes: $('#boxes'), tray: $('#tray'), boost: $('#boosters'), praise: $('#praise'), tut: $('#tut'),
       name: $('#g-name'), time: $('#g-time'), timer: $('#g-timer'),
     };
-    els.boxes.innerHTML = '<div class="bslot"></div><div class="bslot"></div><div class="bslot"></div>';
+    els.boxes.innerHTML = '<div class="bslot"></div>'.repeat(4);
     const vp = els.vp;
     vp.addEventListener('pointerdown', onDown);
     vp.addEventListener('pointermove', onMove);
@@ -54,6 +54,7 @@
     inFlight.clear(); started = false; running = false; tAcc = 0; clearInterval(timerId);
     showTime(0); tutStep = 0; tutHide();
     view.s = 1; view.x = 0; view.y = 0; applyView();
+    ptrs.clear(); pinch = null;
     const room = art.playRoom(lv.sceneKind, lv.scenePal);
     els.scr.style.setProperty('--wall', room.wall);
     els.room.innerHTML = room.svg;
@@ -61,8 +62,8 @@
     $('#fly').innerHTML = ''; els.praise.innerHTML = '';
     [...E.items.values()].sort((a, b) => a.z - b.z).forEach((it, i) => els.items.appendChild(mkItem(it, 250 + i * 18)));
     refreshBlocked();
-    for (let s = 0; s < 3; s++) setSlot(s, E.boxes[s], true);
-    renderTray(); renderBoost(); G.relabel(); G.applySettings();
+    for (let s = 0; s < 4; s++) setSlot(s, E.boxes[s], true);
+    renderTray(); renderBoost(); G.relabel(); G.applySettings(); applyView();
     SN.app.updateCoins();
     SN.ads.newLevel();
     if (n === 1 && !store.d.tut.intro) {
@@ -82,6 +83,9 @@
   G.applySettings = function () {
     if (!els) return;
     els.scr.classList.toggle('assist', !!store.d.assist);
+    const strength = core.clamp(Number(store.d.coveredStrength) || 0, 0, 100) / 100;
+    els.scr.style.setProperty('--covered-blur', `${strength * 1.6}px`);
+    els.scr.style.setProperty('--covered-opacity', 1 - strength * .2);
     els.scr.classList.toggle('bigtray', !!store.d.bigTray);
     els.timer.style.visibility = store.d.timer ? 'visible' : 'hidden';
   };
@@ -94,7 +98,7 @@
     d.dataset.id = it.id;
     d.dataset.cat = it.cat;
     d.title = SN.t('c_' + it.cat);
-    d.style.cssText = `left:${it.x / 10}%;top:${it.y / 15}%;width:${it.size / 10}%;--r:${it.rot}deg;z-index:${it.z};--d:${delay || 0}ms`;
+    d.style.cssText = `left:${it.x / lv.worldWidth * 100}%;top:${it.y / lv.worldHeight * 100}%;width:${it.size / lv.worldWidth * 100}%;--r:${it.rot}deg;z-index:${it.z};--d:${delay || 0}ms`;
     d.style.setProperty('--c', core.CATS[it.cat].color);
     d.innerHTML = art.item(it.type, it.col) + catBadge(it.cat);
     return d;
@@ -129,11 +133,11 @@
       d.className = 'box' + (enter ? ' enter' : '');
       d.style.setProperty('--c', core.CATS[box.cat].color);
       d.style.setProperty('--d', slot * 90 + 'ms');
-      d.innerHTML = `<div class="b-in"></div><div class="b-peek"></div><div class="b-body"><div class="b-row">${catBadge(box.cat)}<b class="b-name"></b></div><span class="b-cnt"></span></div><div class="b-lid"></div><div class="b-ok">${icon('check')}</div>`;
+      d.innerHTML = `<div class="b-in"></div><div class="b-peek"></div><div class="b-body"><i class="b-glint" aria-hidden="true"></i><div class="b-row">${catBadge(box.cat)}<b class="b-name"></b></div><span class="b-cnt"></span></div><div class="b-lid"></div><div class="b-ok">${icon('check')}</div>`;
       host.appendChild(d);
       boxUI[slot] = { el: d, box, shown: 0, slot };
       boxText(boxUI[slot]);
-    } else if (slot === 2 && E.slots < 3) {
+    } else if (slot === 3 && E.slots < 4) {
       host.innerHTML = `<button class="box locked">${icon('crate')}<span>${icon('coin')}${COST.box}</span></button>`;
     }
   }
@@ -142,6 +146,7 @@
     nm.textContent = name;
     nm.className = 'b-name' + (name.length > 11 ? ' l3' : name.length > 7 ? ' l2' : '');
     $('.b-cnt', ui.el).textContent = ui.shown + ' / ' + ui.box.cap;
+    ui.el.style.setProperty('--progress', `${ui.shown / ui.box.cap * 100}%`);
   }
   function boxTarget(ui) { const c = fx.center($('.b-in', ui.el)); return { x: c.x, y: c.y, w: fx.W * 0.085 }; }
   function landInBox(ui, it) {
@@ -193,7 +198,7 @@
   }
   // paid = đã trả (bằng xu hoặc quảng cáo) qua hộp thoại "Nhận miễn phí"
   function unlockBox(paid) {
-    if (over || E.slots >= 3) return;
+    if (over || E.slots >= 4) return;
     if (paid !== true) {
       if (SN.ads.canReward('box')) return SN.app.adOffer({ place: 'box', cost: COST.box, icon: icon('crate'), done: () => unlockBox(true) });
       if (!store.spend(COST.box)) return SN.app.noCoins();
@@ -201,20 +206,23 @@
     }
     const before = E.tray.map((it) => it.id), rects = before.map((id, i) => fx.center(els.tray.children[i]));
     const r = E.unlockBox();
-    setSlot(2, r.box, true);
+    setSlot(3, r.box, true);
     renderTray();
-    if (boxUI[2]) absorbInto(boxUI[2], r.absorbed, before, rects);
+    if (boxUI[3]) absorbInto(boxUI[3], r.absorbed, before, rects);
   }
 
   /* ---------- khay chờ ---------- */
   function renderTray() {
+    const previous = new Set([...els.tray.querySelectorAll('[data-item-id]')].map(el => el.dataset.itemId));
     let h = '';
     for (let i = 0; i < 7; i++) {
       if (i < E.traySlots) {
         const it = E.tray[i];
         const content = it && !inFlight.has(it.id)
           ? `<span class="tray-item" style="--c:${core.CATS[it.cat].color}">${svgOf(it)}${catBadge(it.cat)}</span>` : '';
-        h += `<div class="slot">${content}</div>`;
+        const entering = content && !previous.has(String(it.id));
+        const decoration = content ? ` data-item-id="${it.id}" style="--c:${core.CATS[it.cat].color}"` : '';
+        h += `<div class="slot${content ? ' filled' : ''}${entering ? ' arrive' : ''}"${decoration}>${content}</div>`;
       } else h += `<button class="slot lock">${icon('slotOpen')}<b>${COST.slot}</b></button>`;
     }
     els.tray.innerHTML = h;
@@ -341,6 +349,7 @@
       if (id === null) return SN.app.toast(SN.t('noUse'));
       if (!pay(kind)) return;
       const el = itemEl(id);
+      revealItem(E.items.get(id));
       el.classList.remove('hintfx'); void el.offsetWidth; el.classList.add('hintfx');
       const c = fx.center(el);
       fx.burst(c.x, c.y, { n: 12, speed: 0.8, life: 0.8, gravity: 0, colors: ['#fff', '#ffe08a'] });
@@ -435,24 +444,54 @@
     if (!el) return finishIntro();
     tutStep = 2;
     el.classList.remove('in');
+    revealItem(E.items.get(id));
     tutShow(SN.t('tut2'), fx.center(el), { r: 0.15, arrow: true });
   }
 
   /* ---------- kéo, phóng to, chạm ---------- */
   const ptrs = new Map();
   let moved = false, downT = 0, pinch = null;
+  function minZoom() {
+    const width = els.world.offsetWidth, height = els.world.offsetHeight;
+    if (!width || !height) return 1;
+    return Math.min(1, Math.max(els.vp.clientWidth / width, els.vp.clientHeight / height));
+  }
   function applyView() {
     if (!els) return;
+    els.vp.style.top = '0px';
     const W = els.vp.clientWidth, H = els.vp.clientHeight;
-    view.s = core.clamp(view.s, 1, 2.6);
-    view.x = core.clamp(view.x, W - W * view.s, 0);
-    view.y = core.clamp(view.y, H - H * view.s, 0);
+    if (!W || !H) return;
+    const width = Math.max(W * 1.65, H * lv.worldWidth / lv.worldHeight);
+    const height = width * lv.worldHeight / lv.worldWidth;
+    els.world.style.width = `${width}px`;
+    els.world.style.height = `${height}px`;
+    view.s = core.clamp(view.s, minZoom(), 2.6);
+    view.x = core.clamp(view.x, W - width * view.s, 0);
+    view.y = core.clamp(view.y, H - height * view.s, 0);
     els.world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`;
+    els.scr.style.setProperty('--view-scale', view.s);
+    const track = $('#pan-track');
+    const visible = W / (width * view.s);
+    track.style.setProperty('--visible', `${visible * 100}%`);
+    track.style.setProperty('--position', `${-view.x / (width * view.s) * 100}%`);
+  }
+  function revealItem(it) {
+    if (!it) return;
+    const height = els.world.offsetHeight;
+    const itemY = it.y / lv.worldHeight * height;
+    const header = $('#hud').offsetHeight;
+    const footer = els.boost.offsetHeight + els.vp.clientWidth * .05;
+    const topScale = (header + 36) / Math.max(1, itemY);
+    const bottomScale = (footer + 36) / Math.max(1, height - itemY);
+    view.s = core.clamp(Math.max(view.s, topScale, bottomScale), minZoom(), 2.6);
+    view.x = els.vp.clientWidth / 2 - it.x / lv.worldWidth * els.world.offsetWidth * view.s;
+    view.y = (header + els.vp.clientHeight - footer) / 2 - itemY * view.s;
+    applyView();
   }
   function zoomAt(cx, cy, ns) {
     const r = els.vp.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
     const wx = (px - view.x) / view.s, wy = (py - view.y) / view.s;
-    view.s = core.clamp(ns, 1, 2.6);
+    view.s = core.clamp(ns, minZoom(), 2.6);
     view.x = px - wx * view.s; view.y = py - wy * view.s;
     applyView();
   }
@@ -473,7 +512,7 @@
     p.x = e.clientX; p.y = e.clientY;
     if (ptrs.size === 1) {
       if (Math.hypot(p.x - p.sx, p.y - p.sy) > 9) moved = true;
-      if (moved && view.s > 1) { view.x += dx; view.y += dy; applyView(); }
+      if (moved) { view.x += dx; view.y += dy; applyView(); }
     } else if (ptrs.size === 2 && pinch) {
       const [a, b] = [...ptrs.values()];
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -489,7 +528,19 @@
   }
   // Chỉ nhận hình được vẽ ngay dưới điểm chạm. SVG tự ưu tiên món ở lớp trên.
   function hitTest(x, y) {
-    const el = document.elementFromPoint(x, y)?.closest('.item');
+    const candidates = [...new Set(document.elementsFromPoint(x, y).map(node => node.closest('.item')).filter(Boolean))];
+    const el = candidates.find(node => {
+      const it = E.items.get(+node.dataset.id);
+      if (!it) return false;
+      const rect = node.getBoundingClientRect();
+      const dx = x - rect.left - rect.width / 2, dy = y - rect.top - rect.height / 2;
+      const angle = it.rot * Math.PI / 180;
+      const size = node.offsetWidth * view.s;
+      const mask = SN.itemMasks[it.type], side = mask.length;
+      const u = Math.floor(((dx * Math.cos(angle) + dy * Math.sin(angle)) / size + .5) * side);
+      const v = Math.floor(((dy * Math.cos(angle) - dx * Math.sin(angle)) / size + .5) * side);
+      return u >= 0 && u < side && v >= 0 && v < side && ((mask[v] >>> u) & 1);
+    });
     if (!el) return;
     const r = els.scr.getBoundingClientRect(); // đổi sang toạ độ sân khấu
     tapItem(el, x - r.left, y - r.top);

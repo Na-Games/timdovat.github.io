@@ -8,7 +8,7 @@
   const KEY = 'snugnook.save.v1';
   const MAX_HEARTS = 5, REGEN = 20 * 60 * 1000;
   const fresh = () => ({
-    lang: 'en', music: 55, sound: 80, vibrate: true, theme: 'mint', assist: true, timer: true, calm: false, bigTray: false,
+    lang: 'en', music: 55, sound: 80, vibrate: true, theme: 'mint', assist: true, coveredStrength: 35, timer: true, calm: false, bigTray: false,
     first: true, coins: 120, hearts: MAX_HEARTS, heartTs: 0, unlocked: 1, levels: {},
     boost: { hint: 3, magnet: 2, undo: 3 }, tut: {}, newPhotos: 0,
   });
@@ -29,7 +29,7 @@
   };
   st.save = function () { try { localStorage.setItem(KEY, JSON.stringify(st.d)); } catch (e) { /* chế độ riêng tư: bỏ qua */ } };
   st.reset = function () {
-    const keep = { lang: st.d.lang, music: st.d.music, sound: st.d.sound, vibrate: st.d.vibrate, theme: st.d.theme, assist: st.d.assist, timer: st.d.timer, calm: st.d.calm, bigTray: st.d.bigTray };
+    const keep = { lang: st.d.lang, music: st.d.music, sound: st.d.sound, vibrate: st.d.vibrate, theme: st.d.theme, assist: st.d.assist, coveredStrength: st.d.coveredStrength, timer: st.d.timer, calm: st.d.calm, bigTray: st.d.bigTray };
     st.d = Object.assign(fresh(), keep, { first: false });
     st.save();
   };

@@ -24,7 +24,7 @@
   A.fmtTime = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   A.updateCoins = () => $$('.coin-val').forEach((e) => { e.textContent = store.d.coins; });
   const stars = (n) => [0, 1, 2].map((i) => ic(i < n ? 'star' : 'star0')).join('');
-  const kindOf = core.kindOf;
+  const kindOf = core.sceneKindOf;
 
   let toastT = 0;
   A.toast = function (msg) {
@@ -59,7 +59,13 @@
 
   /* ---------- hộp thoại ---------- */
   A.modal = function (o) {
+    const host = $('#modals');
+    const previous = [...host.children].filter(el => el.classList.contains('on')).at(-1);
     const m = document.createElement('div');
+    m.style.zIndex = Math.max(0, ...[...host.children].map(el => Number(el.style.zIndex) || 0)) + 1;
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    if (previous) { previous.inert = true; previous.setAttribute('aria-hidden', 'true'); }
     m.className = 'modal ' + (o.cls || '') + ((o.titleKey ? t(o.titleKey) : o.title || '').length > 9 ? ' longttl' : '');
     m.innerHTML = `<div class="m-card"><div class="m-head"><h2 class="ttl"${o.titleKey ? ` data-i18n="${o.titleKey}"` : ''}>${o.titleKey ? t(o.titleKey) : o.title || ''}</h2>${o.closable === false ? '' : `<button class="m-x" data-close aria-label="Close">${ic('close')}</button>`}</div><div class="m-body">${o.html}</div></div>`;
     $('#modals').appendChild(m);
@@ -69,6 +75,11 @@
     m.close = function (silent) {
       if (closed) return; closed = true;
       m.classList.remove('on');
+      m.inert = true;
+      if (previous?.isConnected && previous.classList.contains('on')) {
+        previous.inert = false;
+        previous.removeAttribute('aria-hidden');
+      }
       setTimeout(() => m.remove(), 230);
       if (!silent && o.onClose) o.onClose();
     };
@@ -351,7 +362,7 @@
 
   /* ---------- album ---------- */
   const palCache = {};
-  const palOf = (n) => (palCache[n] !== undefined ? palCache[n] : (palCache[n] = core.genLevel(n).pal));
+  const palOf = (n) => (palCache[n] !== undefined ? palCache[n] : (palCache[n] = core.genLevel(n).scenePal));
   function alHTML(p) {
     const { title, accent } = SN.i18n.albumChapter(p);
     let h = `<div class="pg"><div class="al-title" style="--chapter:${accent}"><span>${title}</span></div><div class="ph-grid">`;
@@ -374,7 +385,8 @@
   function photoModal(n) {
     const rec = store.d.levels[n];
     if (!rec) return A.toast(t('photoLocked', { n }));
-    A.modal({ title: t('r_' + kindOf(n)), html: `<div class="photo-big">${art.room(kindOf(n), palOf(n))}</div><p class="win-lv">${t('levelN', { n })} · ${t('best')} ${A.fmtTime(rec.best)}</p><div class="lv-stars" style="justify-content:center;font-size:9cqw">${stars(rec.stars)}</div>` });
+    const scene = SN.sceneAssets[kindOf(n)];
+    A.modal({ title: t('r_' + kindOf(n)), html: `<div class="photo-big" style="aspect-ratio:${scene.width || 2000}/1500">${art.room(kindOf(n), palOf(n))}</div><p class="win-lv">${t('levelN', { n })} · ${t('best')} ${A.fmtTime(rec.best)}</p><div class="lv-stars" style="justify-content:center;font-size:9cqw">${stars(rec.stars)}</div>` });
   }
 
   /* ---------- cài đặt ---------- */
@@ -393,6 +405,7 @@
         name.textContent = languageName(store.d.lang);
         name.lang = store.d.lang;
         SN.i18n.setLang(store.d.lang); SN.i18n.apply(document); A.refresh();
+        $$('[data-theme-pick]', settings).forEach(button => button.setAttribute('aria-label', t('th_' + button.dataset.themePick)));
         mm.close();
       } },
     });
@@ -417,13 +430,16 @@
     let leaving = false;
     const row = (icon, key, ctl, detail) => `<div class="set-row"><i>${ic(icon)}</i><div class="set-label"><label id="${key}-setting" data-i18n="${key}">${t(key)}</label>${detail ? `<small id="${detail}" data-i18n="${detail}">${t(detail)}</small>` : ''}</div>${ctl}</div>`;
     const tg = (k, label, detail) => `<button class="tg${d[k] ? ' on' : ''}" data-tg="${k}" aria-pressed="${!!d[k]}" aria-labelledby="${label}-setting"${detail ? ` aria-describedby="${detail}"` : ''}><i>${ic('check')}</i></button>`;
-    const rng = (k) => `<input type="range" min="0" max="100" step="5" value="${d[k]}" data-rng="${k}" style="--v:${d[k]}%">`;
+    const rng = (k) => `<input type="range" min="0" max="100" step="5" value="${d[k]}" data-rng="${k}" aria-labelledby="${k}-setting" style="--v:${d[k]}%">`;
     const html =
-      row('music', 'music', rng('music')) + row('sound', 'sound', rng('sound')) + row('vibrate', 'vibrate', tg('vibrate', 'vibrate')) +
+      '<div class="settings-group">' + row('music', 'music', rng('music')) + row('sound', 'sound', rng('sound')) + row('vibrate', 'vibrate', tg('vibrate', 'vibrate')) + '</div><div class="settings-group">' +
       row('globe', 'language', `<button class="lang-trigger" data-do="language" aria-haspopup="dialog" aria-describedby="language-label"><span lang="${document.documentElement.lang}">${languageName(d.lang)}</span>${ic('chevron')}</button>`) +
-      row('palette', 'theme', `<div class="swatches">${Object.keys(THEMES).map((k) => `<button class="sw${k === d.theme ? ' on' : ''}" data-theme-pick="${k}" style="--a:${THEMES[k][0]};--b:${THEMES[k][1]}" aria-label="${k}"></button>`).join('')}</div>`) +
-      row('eye', 'assist', tg('assist', 'assist')) + row('clock', 'showTimer', tg('timer', 'showTimer')) + row('spark', 'calm', tg('calm', 'calm')) +
+      row('palette', 'theme', `<div class="swatches">${Object.keys(THEMES).map((k) => `<button class="sw${k === d.theme ? ' on' : ''}" data-theme-pick="${k}" style="--a:${THEMES[k][0]};--b:${THEMES[k][1]}" aria-label="${t('th_' + k)}" aria-pressed="${k === d.theme}"></button>`).join('')}</div>`) +
+      '</div><div class="settings-group">' +
+      row('eye', 'assist', tg('assist', 'assist')) + row('eye', 'coveredStrength', rng('coveredStrength')) +
+      row('clock', 'showTimer', tg('timer', 'showTimer')) + row('spark', 'calm', tg('calm', 'calm')) +
       row('search', 'bigItems', tg('bigTray', 'bigItems', 'bigItemsDetail'), 'bigItemsDetail') +
+      '</div>' +
       (canBuy() ? `<button class="btn sec set-noads" data-do="noads">${ic('noads')}<span data-i18n="noAds">${t('noAds')}</span></button>` : '') +
       `<div class="set-links"><button class="link" data-do="how" data-i18n="howTo">${t('howTo')}</button>${inGame ? '' : `<button class="link danger" data-do="reset" data-i18n="reset">${t('reset')}</button>`}</div>` +
       (inGame ? `<div class="set-game"><button class="btn sec sqb" data-do="home" aria-label="Home">${ic('home')}</button><button class="btn sec" data-do="retry"><span data-i18n="retry">${t('retry')}</span>${ic('heart')}</button><button class="btn pri wide" data-do="cont"><span data-i18n="cont">${t('cont')}</span>${ic('play')}</button></div>` : '') +
@@ -441,6 +457,8 @@
         retry: (mm) => { leaving = true; mm.close(true); store.save(); ads.inter('quit', retryGame); },
       },
     });
+    const footer = $('.set-game', m);
+    if (footer) $('.m-card', m).appendChild(footer);
     $('[data-i18n="language"]', m).id = 'language-label';
     m.addEventListener('input', (e) => {
       const k = e.target.dataset.rng;
@@ -448,6 +466,7 @@
       d[k] = +e.target.value;
       e.target.style.setProperty('--v', d[k] + '%');
       audio.setVolume(d.music, d.sound);
+      if (k === 'coveredStrength') SN.game.applySettings();
       if (k === 'sound') audio.sfx('click');
     });
     m.addEventListener('click', (e) => {
@@ -463,7 +482,10 @@
       if (sw) {
         audio.sfx('click');
         d.theme = sw.dataset.themePick; store.save(); applyTheme();
-        $$('.sw', m).forEach((x) => x.classList.toggle('on', x === sw));
+        $$('.sw', m).forEach((x) => {
+          x.classList.toggle('on', x === sw);
+          x.setAttribute('aria-pressed', String(x === sw));
+        });
       }
     });
     return m;
@@ -580,7 +602,8 @@
   }
 
   /* ---------- khởi động ---------- */
-  function boot() {
+  async function boot() {
+    await SN.art.ready();
     store.load();
     const q = new URLSearchParams(location.search);
     if (q.get('lang')) store.d.lang = q.get('lang');   // thử nhanh: ?lang=vi&theme=night

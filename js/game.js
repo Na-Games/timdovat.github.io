@@ -45,13 +45,35 @@
       if (els.tut.classList.contains('block')) tutNext();
     });
     window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    // khung game đổi cỡ (xoay máy, banner hiện/ẩn, thanh hệ thống): đo lại khung ảnh nền + lớp đồ vật
+    if (window.ResizeObserver) new ResizeObserver(onResize).observe(els.vp);
+  }
+
+  /* ---------- vùng nhìn thấy (không bị khay phía trên / nút + banner phía dưới che) ---------- */
+  // Quy đổi mép dưới của khay/hộp mục tiêu và mép trên cụm nút sang toạ độ Y của thế giới (0..1500)
+  // ở góc nhìn ban đầu của màn (zoom 1, căn giữa) — đúng cách measureView()/applyView() đặt #world.
+  function uiBand(num) {
+    const vr = els.vp.getBoundingClientRect();
+    if (!vr.width || !vr.height) return {};
+    const scene = SN.sceneAssets[core.sceneKindOf(num)] || {};
+    const worldW = scene.width || 2000;
+    const pxW = Math.max(vr.width * 1.65, vr.height * worldW / core.WORLD_H);
+    const pxH = pxW * core.WORLD_H / worldW;
+    const top0 = vr.top + (vr.height - pxH) / 2;
+    const toWorld = (py) => (py - top0) / pxH * core.WORLD_H;
+    const bottomOf = (sel) => { const e = $(sel); return e ? e.getBoundingClientRect().bottom : 0; };
+    const hudBottom = Math.max(bottomOf('#hud'), bottomOf('#tray'), bottomOf('#boxes'));
+    const btn = els.boost.getBoundingClientRect();
+    const footTop = btn.height ? btn.top - vr.width * 0.03 : vr.bottom; // chừa chỗ huy hiệu số trên nút
+    return { safeTop: Math.round(toWorld(hudBottom + 6)), safeBottom: Math.round(toWorld(footTop - 6)) };
   }
 
   /* ---------- bắt đầu màn ---------- */
   G.start = function (num) {
     if (!els) init();
     timers.forEach(clearTimeout); timers.clear();
-    n = num; lv = core.genLevel(n); E = new core.Engine(lv);
+    n = num; lv = core.genLevel(n, uiBand(n)); E = new core.Engine(lv);
     over = false; paused = false; busy = 0; flights = 0; combo = 0; maxCombo = 0; lastHit = 0;
     inFlight.clear(); started = false; running = false; tAcc = 0; clearInterval(timerId);
     showTime(0); tutStep = 0; tutHide();
@@ -71,6 +93,8 @@
     $('#fly').innerHTML = ''; els.praise.innerHTML = '';
     [...E.items.values()].sort((a, b) => a.z - b.z).forEach((it, i) => els.items.appendChild(mkItem(it, 250 + i * 18)));
     refreshBlocked();
+    drawZones();
+    checkRoomImage();
     for (let s = 0; s < 4; s++) setSlot(s, E.boxes[s], true);
     renderTray(); renderBoost(); G.relabel(); G.applySettings();
     measureView(); applyView(true);
@@ -100,6 +124,50 @@
     els.timer.style.visibility = store.d.timer ? 'visible' : 'hidden';
   };
 
+  /* ---------- khung ảnh nền & debug vùng đặt đồ ---------- */
+  // Khung hiển thị thực tế của ảnh nền trong #viewport (px). Ảnh phủ đúng #world (object-fit: fill, cùng tỉ lệ
+  // với hệ toạ độ thế giới) nên lớp đồ vật (#items, cũng phủ #world) luôn trùng khít ảnh ở mọi tỉ lệ màn hình.
+  G.sceneFrame = function () {
+    const img = els && els.room.querySelector('img');
+    const r = els.world.getBoundingClientRect(), v = els.vp.getBoundingClientRect();
+    const nat = img && img.naturalWidth ? img.naturalWidth / img.naturalHeight : lv.worldWidth / lv.worldHeight;
+    const box = r.width / r.height;
+    // nếu tỉ lệ ảnh lệch khung (ảnh mới chưa đúng 4:3 / panorama), tính khung "cover" như CSS sẽ vẽ
+    const w = nat > box ? r.height * nat : r.width, h = nat > box ? r.height : r.width / nat;
+    return { offsetX: r.left - v.left + (r.width - w) / 2, offsetY: r.top - v.top + (r.height - h) / 2, renderedWidth: w, renderedHeight: h, scale: view.s };
+  };
+  function checkRoomImage() {
+    const img = els.room.querySelector('img');
+    if (!img) return;
+    const check = () => {
+      const want = lv.worldWidth / lv.worldHeight, got = img.naturalWidth / img.naturalHeight;
+      if (got && Math.abs(got / want - 1) > 0.005) console.warn(`[scene] ${lv.sceneKind}: ảnh ${img.naturalWidth}×${img.naturalHeight} lệch tỉ lệ thế giới ${lv.worldWidth}×${lv.worldHeight} — đồ vật sẽ lệch khỏi ảnh`);
+    };
+    if (img.complete) check(); else img.addEventListener('load', check, { once: true });
+  }
+  // ?debugZones=1: vẽ các vùng đặt đồ, dải bị giao diện che và điểm chạm của từng món lên ảnh nền.
+  const DEBUG_ZONES = /[?&]debugZones=1\b/.test(location.search);
+  function drawZones() {
+    els.world.querySelector('.zones-debug')?.remove();
+    if (!DEBUG_ZONES || !lv.surfaces) return;
+    const W = lv.worldWidth, H = lv.worldHeight, all = SN.sceneAssets[lv.sceneKind]?.surfaces || [];
+    const used = new Set(lv.surfaces.map((s) => s.name));
+    const colors = ['#ff2d55', '#00c7be', '#ffcc00', '#5856d6', '#34c759', '#ff9500', '#007aff', '#af52de'];
+    const shape = (s, i) => {
+      const col = used.has(s.name) ? colors[i % colors.length] : '#888';
+      const dash = used.has(s.name) ? '' : ' stroke-dasharray="12 8"';
+      const body = s.ellipse
+        ? `<ellipse cx="${s.ellipse.cx}" cy="${s.ellipse.cy}" rx="${s.ellipse.rx}" ry="${s.ellipse.ry}" transform="rotate(${s.ellipse.deg} ${s.ellipse.cx} ${s.ellipse.cy})"`
+        : `<polygon points="${s.points.map((p) => p.join(',')).join(' ')}"`;
+      const [lx, ly] = s.points[0];
+      return `${body} fill="${col}33" stroke="${col}" stroke-width="3"${dash}/><text x="${lx}" y="${ly - 6}" fill="${col}" font-size="22" font-weight="700" stroke="#000" stroke-width="3" paint-order="stroke">${s.name}</text>`;
+    };
+    const dots = [...E.items.values()].map((it) => `<circle cx="${it.support.x}" cy="${it.support.y}" r="6" fill="#ff0" stroke="#000" stroke-width="2"/>`).join('');
+    const band = `<rect x="0" y="0" width="${W}" height="${lv.safe.top}" fill="#f003"/><rect x="0" y="${lv.safe.bottom}" width="${W}" height="${H - lv.safe.bottom}" fill="#f003"/>` +
+      `<line x1="0" x2="${W}" y1="${lv.safe.top}" y2="${lv.safe.top}" stroke="#f00" stroke-width="3" stroke-dasharray="20 10"/><line x1="0" x2="${W}" y1="${lv.safe.bottom}" y2="${lv.safe.bottom}" stroke="#f00" stroke-width="3" stroke-dasharray="20 10"/>`;
+    els.world.insertAdjacentHTML('beforeend', `<svg class="zones-debug" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${band}${all.map(shape).join('')}${dots}</svg>`);
+  }
+
   /* ---------- đồ vật ---------- */
   const catBadge = (cat) => `<i class="cat-badge" aria-hidden="true">${art.item(core.CATS[cat].icon, 0)}</i>`;
   function mkItem(it, delay) {
@@ -108,7 +176,9 @@
     d.dataset.id = it.id;
     d.dataset.cat = it.cat;
     d.title = SN.t('c_' + it.cat);
-    d.style.cssText = `left:${it.x / lv.worldWidth * 100}%;top:${it.y / lv.worldHeight * 100}%;width:${it.size / lv.worldWidth * 100}%;--r:${it.rot}deg;--sx:${it.sx ?? 50}%;--sy:${it.sy ?? 86}%;z-index:${it.z};--d:${delay || 0}ms`;
+    // Neo tại điểm chạm bề mặt: (sx, sy) là chân món trong khung vuông → (left, top) = điểm chạm thật.
+    const ax = it.x + ((it.sx ?? 50) / 100 - 0.5) * it.size, ay = it.y + ((it.sy ?? 86) / 100 - 0.5) * it.size;
+    d.style.cssText = `left:${ax / lv.worldWidth * 100}%;top:${ay / lv.worldHeight * 100}%;width:${it.size / lv.worldWidth * 100}%;--r:${it.rot}deg;--sx:${it.sx ?? 50}%;--sy:${it.sy ?? 86}%;z-index:${it.z};--d:${delay || 0}ms`;
     d.style.setProperty('--c', core.CATS[it.cat].color);
     d.innerHTML = art.item(it.type, it.col) + catBadge(it.cat);
     return d;

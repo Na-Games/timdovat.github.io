@@ -221,7 +221,7 @@
   const kindOf = (n) => ROOM_ORDER[(n - 1 + (n > CLASSIC_LEVELS ? Math.floor((n - 1) / 10) : 0)) % ROOM_ORDER.length];
   const sceneKindOf = (n) => PLAY_ROOM_ORDER[(n - 1) % PLAY_ROOM_ORDER.length];
 
-  function genLevel(n) {
+  function genLevel(n, opts = {}) {
     const P = plan(n);
     const r = rng(n * 7919 + 13);
     const kind = kindOf(n);
@@ -273,14 +273,15 @@
     const focusCenter = (asset.focusX ?? 0.5) * fullW;
     const xMin = spanW < fullW ? clamp(Math.round(focusCenter - spanW / 2), 0, fullW - spanW) : 0;
     const xMax = spanW < fullW ? xMin + spanW : fullW;
-    const yMinSafe = 320;
-    const yMaxSafe = WORLD_H - 35;
+    // Dải nhìn thấy theo trục Y (toạ độ thế giới): phía trên bị khay + hộp mục tiêu che, phía dưới bị cụm nút
+    // Gợi ý/Hoàn tác/Nam châm + banner che. game.js đo giao diện thật của máy rồi truyền vào (opts);
+    // mặc định là trường hợp chật nhất: điện thoại 9:16 có banner.
+    const safeTop = clamp(opts.safeTop ?? 390, 0, WORLD_H - 200);
+    const safeBottom = clamp(opts.safeBottom ?? 1235, safeTop + 160, WORLD_H);
     const padX = 56;
     const clipSurface = (surface) => {
-      if (spanW >= fullW) return surface;
+      if (spanW >= fullW || surface.ellipse) return surface;
       const xs = surface.points.map((pt) => pt[0]);
-      const ys = surface.points.map((pt) => pt[1]);
-      if (Math.max(...ys) < yMinSafe + 20 || Math.min(...ys) > yMaxSafe - 20) return null;
       const lo = Math.max(Math.min(...xs), xMin + padX);
       const hi = Math.min(Math.max(...xs), xMax - padX);
       if (hi - lo < 120) return null;
@@ -297,61 +298,101 @@
       const [cfl, cfr] = clipEdge(fl, fr);
       return { ...surface, points: [cbl, cbr, cfr, cfl] };
     };
-    // Chỉ giữ các bề mặt nằm gọn trong vùng an toàn (không kéo lệch vật ra khỏi mặt kệ/sàn sau khi đặt).
-    const rawSurfaces = asset.surfaces.filter((s) => {
+    // Chỉ giữ bề mặt còn phần nằm trong dải nhìn thấy (đủ chỗ cho một món đứng lên mà không bị giao diện che).
+    const usable = (s) => {
       const ys = s.points.map((pt) => pt[1]);
-      const minY = Math.min(...ys), maxY = Math.max(...ys);
-      if (minY < 300 || maxY < 360) return false;
+      if (Math.min(...ys) > safeBottom || Math.max(...ys) < safeTop + 70) return false;
       if (n <= 8 && s.name === 'foreground floor') return false;
       return true;
-    });
-    const clipped = rawSurfaces.map(clipSurface).filter(Boolean);
-    const surfaces = clipped.length >= 2 ? clipped : asset.surfaces.filter((s) => Math.max(...s.points.map((pt) => pt[1])) >= 340);
+    };
+    const clipped = asset.surfaces.filter(usable).map(clipSurface).filter(Boolean);
+    const surfaces = clipped.length >= 2 ? clipped : asset.surfaces.filter(usable);
     const regions = shuffle(surfaces.map((_, index) => index), r);
-    const maxTilt = n <= 4 ? 14 : n <= 10 ? 22 : 32;
-    items.forEach((it, i) => {
-      const region = regions[i % regions.length];
-      const surface = surfaces[region];
+    // Đồ vật nằm trên mặt phẳng: chỉ nghiêng nhẹ (nghiêng nhiều trông như đang lơ lửng/chống một góc).
+    const maxTilt = n <= 4 ? 6 : n <= 10 ? 8 : 10;
+    const geom = (surface) => {
       const [backLeft, backRight, frontRight, frontLeft] = surface.points;
-      const width = Math.max(40, Math.min(Math.hypot(backRight[0]-backLeft[0], backRight[1]-backLeft[1]), Math.hypot(frontRight[0]-frontLeft[0], frontRight[1]-frontLeft[1])));
-      const depth = Math.max(10, (Math.hypot(frontLeft[0]-backLeft[0], frontLeft[1]-backLeft[1]) + Math.hypot(frontRight[0]-backRight[0], frontRight[1]-backRight[1])) / 2);
-      const isShelf = depth < 68;
-      // Co tỉ lệ phối cảnh tự nhiên theo chiều sâu Y (kệ xa phía sau gọn hơn, bàn/thảm gần phía trước lớn hơn).
-      const surfMidY = (backLeft[1] + backRight[1] + frontRight[1] + frontLeft[1]) / 4;
-      const depthScale = 0.80 + 0.25 * clamp((surfMidY - 340) / 1060, 0, 1);
-      it.size = Math.round(Math.min(it.size * depthScale, surface.maxSize));
+      const width = surface.ellipse ? surface.ellipse.rx * 2 : Math.max(40, Math.min(Math.hypot(backRight[0]-backLeft[0], backRight[1]-backLeft[1]), Math.hypot(frontRight[0]-frontLeft[0], frontRight[1]-frontLeft[1])));
+      const depth = surface.ellipse ? surface.ellipse.ry * 2 : Math.max(10, (Math.hypot(frontLeft[0]-backLeft[0], frontLeft[1]-backLeft[1]) + Math.hypot(frontRight[0]-backRight[0], frontRight[1]-backRight[1])) / 2);
+      const midY = surface.points.reduce((sum, pt) => sum + pt[1], 0) / 4;
+      return { width, depth, isShelf: depth < 68, midY };
+    };
+    // Một điểm chạm ngẫu nhiên nằm trong lòng bề mặt (chừa mép theo bề ngang món đồ).
+    const sampleContact = (surface, size, g) => {
+      if (surface.ellipse) {
+        const e = surface.ellipse, a = e.deg * Math.PI / 180;
+        const rx = Math.max(6, e.rx - size * 0.42), ry = Math.max(6, e.ry * 0.8);
+        const t = r() * Math.PI * 2, d = Math.sqrt(r());
+        const u = Math.cos(t) * d * rx, v = Math.sin(t) * d * ry;
+        return [e.cx + u * Math.cos(a) - v * Math.sin(a), e.cy + u * Math.sin(a) + v * Math.cos(a)];
+      }
+      const [backLeft, backRight, frontRight, frontLeft] = surface.points;
+      const inset = Math.min(.42, size * .40 / g.width);
+      const u = inset + r() * (1 - 2 * inset);
+      const v = g.isShelf ? (.36 + r() * .42) : (.20 + r() * .62);
+      const backX = backLeft[0] + u * (backRight[0] - backLeft[0]);
+      const backY = backLeft[1] + u * (backRight[1] - backLeft[1]);
+      const frontX = frontLeft[0] + u * (frontRight[0] - frontLeft[0]);
+      const frontY = frontLeft[1] + u * (frontRight[1] - frontLeft[1]);
+      return [backX + v * (frontX - backX), backY + v * (frontY - backY)];
+    };
+    // sức chứa ~ bề ngang^0.8 × chiều sâu^0.2: mặt bàn nhận nhiều hơn, kệ mỏng vẫn có phần xứng đáng
+    const weights = surfaces.map((s) => { const g = geom(s); return Math.pow(g.width, 0.8) * Math.pow(g.depth, 0.2); });
+    const weightSum = weights.reduce((a, b) => a + b, 0);
+    items.forEach((it, i) => {
       it.rot = Math.round(r() * maxTilt - maxTilt / 2);
       const offset = contactOffset(it.type, it.rot);
-      // Đặt trọng tâm đế vật bám chắc vào mặt phẳng 3/4 thay vì chênh vênh ở 1px đáy cùng.
-      const footY = Math.max(0.16, offset.y - (isShelf ? 0.055 : 0.075));
-      const inset = Math.min(.42, it.size * .40 / width);
-      let best = null, bestD = -1;
-      for (let t = 0; t < P.tries; t++) {
-        const u = inset + r() * (1 - 2 * inset);
-        const v = isShelf ? (.36 + r() * .42) : (.20 + r() * .62);
-        const backX = backLeft[0] + u * (backRight[0] - backLeft[0]);
-        const backY = backLeft[1] + u * (backRight[1] - backLeft[1]);
-        const frontX = frontLeft[0] + u * (frontRight[0] - frontLeft[0]);
-        const frontY = frontLeft[1] + u * (frontRight[1] - frontLeft[1]);
-        const contactX = backX + v * (frontX - backX);
-        const contactY = backY + v * (frontY - backY);
-        const x = clamp(contactX - offset.x * it.size, xMin + it.size * 0.42, xMax - it.size * 0.42);
-        const y = clamp(contactY - footY * it.size, 240, yMaxSafe);
-        let md = 1e9;
-        for (let j = 0; j < i; j++) md = Math.min(md, Math.hypot(items[j].x - x, items[j].y - y));
-        if (md > bestD) { bestD = md; best = [x, y, contactY, contactX]; }
+      const baseSize = it.size;
+      let best = null, bestD = -1, fallback = null;
+      // Chọn bề mặt theo sức chứa (mặt bàn lớn nhận nhiều món hơn một ngăn kệ nhỏ);
+      // nếu không còn chỗ nhìn thấy được thì thử lần lượt các bề mặt khác.
+      let pick = r() * weightSum, first = 0;
+      while (first < regions.length - 1 && (pick -= weights[regions[first]]) > 0) first++;
+      let region = regions[first];
+      for (let k = 0; k < regions.length && !best; k++) {
+        const idx = regions[(first + k) % regions.length];
+        const surface = surfaces[idx], g = geom(surface);
+        // Co tỉ lệ phối cảnh tự nhiên theo chiều sâu Y (kệ xa phía sau gọn hơn, bàn gần phía trước lớn hơn).
+        const depthScale = 0.80 + 0.25 * clamp((g.midY - 340) / 1060, 0, 1);
+        const size = Math.round(Math.min(baseSize * depthScale, surface.maxSize));
+        // Đế vật hơi lún vào mặt phẳng 3/4 để trọng tâm đế (không phải 1px đáy cùng) chạm mặt gỗ.
+        const footY = Math.max(0.16, offset.y - (g.isShelf ? 0.055 : 0.075));
+        for (let t = 0; t < P.tries; t++) {
+          const [contactX, contactY] = sampleContact(surface, size, g);
+          const x = contactX - offset.x * size, y = contactY - footY * size;
+          let md = 1e9;
+          for (let j = 0; j < i; j++) md = Math.min(md, Math.hypot(items[j].x - x, items[j].y - y));
+          const cand = [x, y, contactY, contactX, size, footY, idx];
+          const visible = contactY <= safeBottom && y - size * 0.42 >= safeTop &&
+            x - size * 0.42 >= xMin && x + size * 0.42 <= xMax;
+          if (!visible) { if (!fallback) fallback = cand; continue; }
+          if (md > bestD) { bestD = md; best = cand; }
+        }
+        if (best) region = idx;
       }
+      if (!best) { // hiếm: không bề mặt nào còn chỗ — giữ món trong khung nhìn thấy
+        const [x, y, , , size, footY, idx] = fallback;
+        const cx = clamp(x, xMin + size * 0.42, xMax - size * 0.42);
+        const cy = clamp(y, safeTop + size * 0.42, safeBottom - footY * size);
+        best = [cx, cy, cy + footY * size, cx + offset.x * size, size, footY, idx];
+        region = idx;
+      }
+      const [x, y, contactY, contactX, size, footY] = best;
+      it.size = size;
       it.id = i; it.z = i + 1;
-      it.x = Math.round(best[0]); it.y = Math.round(best[1]);
+      it.x = Math.round(x); it.y = Math.round(y);
+      // (sx, sy): điểm chạm của món trong khung vuông của nó (%). game.js neo khung tại đúng điểm chạm này.
       it.sx = Math.round((0.5 + offset.x) * 1000) / 10;
       it.sy = Math.round((0.5 + footY) * 1000) / 10;
-      it.support = { surface: region, x: best[3], y: best[2] };
+      it.support = { surface: region, x: contactX, y: contactY };
       it.ox = it.x; it.oy = it.y; it.oz = it.z;
     });
+    // Thứ tự lớp theo trục Y của điểm chạm: món nằm thấp hơn (gần người xem hơn) đè lên món phía sau.
     [...items].sort((a,b) => a.support.y-b.support.y || a.id-b.id).forEach((it,index) => { it.z = it.oz = index+1; });
     return {
       n, kind, sceneKind, worldWidth: fullW, worldHeight: WORLD_H,
       viewSpan: { xMin, xMax },
+      surfaces, safe: { top: safeTop, bottom: safeBottom },
       scenePal: n === 1 ? 5 : (Math.floor((n - 1) / PLAY_ROOM_ORDER.length) + n - 1) % 6,
       pal: (n * 5 + Math.floor((n - 1) / 5)) % 6, cats, total, items,
       cap: P.cap,

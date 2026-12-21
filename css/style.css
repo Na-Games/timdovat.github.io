@@ -207,7 +207,8 @@ button.ph:active{scale:.96}
 @keyframes rays{to{opacity:.35;transform:translateX(4cqw)}}
 .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 47% 59%,transparent 52%,#62413335 100%)}
 
-.item{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--r));pointer-events:none;filter:drop-shadow(0 0 .23cqw #fff8) drop-shadow(.32cqw .7cqw .38cqw #32263d88);transition:filter .18s}
+/* (left, top) = điểm chạm trên mặt kệ/quầy/bàn; (--sx, --sy) = chân món trong khung của nó */
+.item{position:absolute;aspect-ratio:1;transform:translate(calc(-1 * var(--sx,50%)),calc(-1 * var(--sy,86%))) rotate(var(--r));pointer-events:none;filter:drop-shadow(0 0 .23cqw #fff8) drop-shadow(.32cqw .7cqw .38cqw #32263d88);transition:filter .18s}
 .item>svg{width:100%;height:100%;display:block;overflow:visible}
 .item>svg *{pointer-events:visiblePainted;cursor:pointer}
 .item.blk>svg *{cursor:not-allowed}
@@ -538,7 +539,7 @@ button.ph:active{scale:.96}
 #scene{filter:none}
 #room{background:transparent;filter:var(--scene-filter)}
 .item{filter:none;transition:opacity .18s}
-.item::before{content:"";position:absolute;left:var(--sx,50%);top:var(--sy,86%);width:74%;height:20%;transform:translate(-50%,-50%) rotate(calc(-1 * var(--r)));border-radius:50%;background:radial-gradient(ellipse at 50% 50%,#3b210d6e 0%,#3b210d30 50%,transparent 76%);pointer-events:none;z-index:0}
+.item::before{content:"";position:absolute;left:var(--sx,50%);top:var(--sy,86%);width:66%;height:12%;transform:translate(-50%,-62%) rotate(calc(-1 * var(--r)));border-radius:50%;background:radial-gradient(ellipse at 50% 50%,#2e1808a6 0%,#3b210d59 38%,#3b210d1f 62%,transparent 74%);filter:blur(.12cqw);pointer-events:none;z-index:0}
 .item>svg{position:relative;z-index:1}
 .item>svg,.item image{image-rendering:auto;shape-rendering:geometricPrecision}
 .assist .item.blk{filter:blur(calc(var(--covered-blur,.56px) / var(--view-scale,1)));opacity:var(--covered-opacity,.93)}
@@ -730,3 +731,6 @@ button.ph:active{scale:.96}
 @keyframes leaf-nod{0%,100%{transform:rotate(-8deg)}45%{transform:rotate(7deg)}70%{transform:rotate(-13deg)}}
 .calm .box.bump .b-body::before{animation:none}
 @media (prefers-reduced-motion:reduce){.box.bump .b-body::before{animation:none}}
+
+/* ?debugZones=1: vùng đặt đồ + dải bị giao diện che + điểm chạm (game.js drawZones) */
+.zones-debug{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}

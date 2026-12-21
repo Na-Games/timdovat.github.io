@@ -11,6 +11,14 @@
     { id: 'ja', name: '日本語' }, { id: 'zh', name: '中文' },
   ];
   const D = {
+    r_musicden: ['Music lounge', 'Góc nhạc ấm áp', '음악 라운지', '音楽ラウンジ', '音乐客厅'],
+    r_toyshop: ['Toy boutique', 'Tiệm đồ chơi', '장난감 가게', 'おもちゃ屋', '玩具小店'],
+    r_cinema: ['Cozy cinema', 'Rạp phim nhỏ', '작은 영화관', '小さな映画館', '温馨影院'],
+    r_giftroom: ['Gift workshop', 'Xưởng gói quà', '선물 공방', 'ギフト工房', '礼物工坊'],
+    r_breakfast: ['Family kitchen', 'Bếp gia đình', '가족 주방', '家族のキッチン', '家庭厨房'],
+    settingsObserve: ['Viewing help', 'Hỗ trợ quan sát', '보기 도움', '見やすさ', '视觉辅助'],
+    assistShort: ['Soften covered items', 'Làm mờ đồ bị che', '가려진 물건 흐리게', '隠れた物をぼかす', '模糊被遮挡物品'],
+    coveredStrengthShort: ['Blur strength', 'Độ mờ', '흐림 강도', 'ぼかしの強さ', '模糊强度'],
     tagline: ['Tidy up one cozy corner at a time', 'Dọn gọn từng góc nhỏ ấm áp', '아늑한 구석을 하나씩 정리해요', 'ほっこり空間をひとつずつお片づけ', '一点点整理温馨小角落'],
     loading: ['Loading…', 'Đang tải…', '불러오는 중…', '読み込み中…', '加载中…'],
     tip1: ['Items on top must be picked first.', 'Đồ nằm trên phải được lấy trước.', '위에 있는 물건부터 꺼내야 해요.', '上にある物から先に取ろう。', '要先拿走上面的物品。'],

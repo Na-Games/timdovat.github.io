@@ -15,6 +15,8 @@
   const PER_LV = 12, PER_AL = 6, TOTAL = core.TOTAL_LEVELS;
   const REFILL_COST = 100;
   const THEMES = { mint: ['#bfe6d2', '#ff8f7a'], honey: ['#ffdc8f', '#ef6f8f'], sakura: ['#ffd6e0', '#7fb4ee'], night: ['#3b3566', '#ffb86b'] };
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const quietMotion = () => store.d.calm || motionPreference.matches;
   let cur = 'loading', lvPage = 0, alPage = 0, switching = false;
   const LV_PAGES = Math.ceil(TOTAL / PER_LV), AL_PAGES = Math.ceil(TOTAL / PER_AL), JUMP = 10;
   // lật sách: by = số trang (âm là lật lùi); nút « » nhảy 10 trang cho danh sách dài
@@ -42,7 +44,7 @@
     if (switching) return;
     switching = true;
     const w = $('#wipe');
-    if (store.d.calm) { show(name); if (cb) cb(); switching = false; return; }
+    if (quietMotion()) { show(name); if (cb) cb(); switching = false; return; }
     audio.sfx('whoosh');
     w.className = 'in';
     setTimeout(() => {
@@ -55,6 +57,18 @@
     document.documentElement.dataset.theme = store.d.theme;
     const m = $('meta[name=theme-color]'); if (m) m.content = THEMES[store.d.theme][0];
     $('#app').classList.toggle('calm', !!store.d.calm);
+    // Load only themes the player opens. Keep the old room until the new one decodes.
+    const theme = store.d.theme;
+    const image = $(`[data-home-theme="${theme}"]`);
+    if (image) {
+      const reveal = () => {
+        if (store.d.theme !== theme) return;
+        $$('.home-room img').forEach(el => el.classList.toggle('visible', el === image));
+      };
+      image.onload = reveal;
+      if (!image.getAttribute('src')) image.src = `assets/home-${theme}.jpg`;
+      if (image.complete && image.naturalWidth) reveal();
+    }
   }
 
   /* ---------- hộp thoại ---------- */
@@ -287,7 +301,7 @@
       if (dir) return false;
       page._finishFlip();
     }
-    if (store.d.calm || !dir) { page.innerHTML = ''; render(page); return true; }
+    if (quietMotion() || !dir) { page.innerHTML = ''; render(page); return true; }
     audio.sfx('flip');
     const leaf = document.createElement('div'), front = document.createElement('div'), back = document.createElement('div');
     leaf.className = 'leaf ' + dir; front.className = 'face front'; back.className = 'face back';
@@ -428,18 +442,18 @@
   A.settings = function (inGame) {
     const d = store.d;
     let leaving = false;
-    const row = (icon, key, ctl, detail) => `<div class="set-row"><i>${ic(icon)}</i><div class="set-label"><label id="${key}-setting" data-i18n="${key}">${t(key)}</label>${detail ? `<small id="${detail}" data-i18n="${detail}">${t(detail)}</small>` : ''}</div>${ctl}</div>`;
+    const row = (icon, key, ctl, detail, labelKey=key) => `<div class="set-row set-${key}"><i>${ic(icon)}</i><div class="set-label"><label id="${key}-setting" data-i18n="${labelKey}">${t(labelKey)}</label>${detail ? `<small id="${detail}" data-i18n="${detail}">${t(detail)}</small>` : ''}</div>${ctl}</div>`;
     const tg = (k, label, detail) => `<button class="tg${d[k] ? ' on' : ''}" data-tg="${k}" aria-pressed="${!!d[k]}" aria-labelledby="${label}-setting"${detail ? ` aria-describedby="${detail}"` : ''}><i>${ic('check')}</i></button>`;
     const rng = (k) => `<input type="range" min="0" max="100" step="5" value="${d[k]}" data-rng="${k}" aria-labelledby="${k}-setting" style="--v:${d[k]}%">`;
     const html =
       '<div class="settings-group">' + row('music', 'music', rng('music')) + row('sound', 'sound', rng('sound')) + row('vibrate', 'vibrate', tg('vibrate', 'vibrate')) + '</div><div class="settings-group">' +
       row('globe', 'language', `<button class="lang-trigger" data-do="language" aria-haspopup="dialog" aria-describedby="language-label"><span lang="${document.documentElement.lang}">${languageName(d.lang)}</span>${ic('chevron')}</button>`) +
-      row('palette', 'theme', `<div class="swatches">${Object.keys(THEMES).map((k) => `<button class="sw${k === d.theme ? ' on' : ''}" data-theme-pick="${k}" style="--a:${THEMES[k][0]};--b:${THEMES[k][1]}" aria-label="${t('th_' + k)}" aria-pressed="${k === d.theme}"></button>`).join('')}</div>`) +
-      '</div><div class="settings-group">' +
-      row('eye', 'assist', tg('assist', 'assist')) + row('eye', 'coveredStrength', rng('coveredStrength')) +
-      row('clock', 'showTimer', tg('timer', 'showTimer')) + row('spark', 'calm', tg('calm', 'calm')) +
+      row('palette', 'theme', `<div class="swatches">${Object.keys(THEMES).map((k) => `<button class="sw${k === d.theme ? ' on' : ''}" data-theme-pick="${k}" aria-label="${t('th_' + k)}" aria-pressed="${k === d.theme}"><img src="assets/home-${k}.jpg" alt="" loading="lazy" decoding="async"><i aria-hidden="true">${ic('check')}</i></button>`).join('')}</div>`) +
+      `</div><div class="settings-group"><h3 class="settings-caption">${ic('eye')}<span data-i18n="settingsObserve">${t('settingsObserve')}</span></h3>` +
+      row('eye', 'assist', tg('assist', 'assist'), null, 'assistShort') + row('eye', 'coveredStrength', rng('coveredStrength'), null, 'coveredStrengthShort') +
+      row('clock', 'showTimer', tg('timer', 'showTimer')) +
       row('search', 'bigItems', tg('bigTray', 'bigItems', 'bigItemsDetail'), 'bigItemsDetail') +
-      '</div>' +
+      '</div><div class="settings-group">' + row('spark', 'calm', tg('calm', 'calm')) + '</div>' +
       (canBuy() ? `<button class="btn sec set-noads" data-do="noads">${ic('noads')}<span data-i18n="noAds">${t('noAds')}</span></button>` : '') +
       `<div class="set-links"><button class="link" data-do="how" data-i18n="howTo">${t('howTo')}</button>${inGame ? '' : `<button class="link danger" data-do="reset" data-i18n="reset">${t('reset')}</button>`}</div>` +
       (inGame ? `<div class="set-game"><button class="btn sec sqb" data-do="home" aria-label="Home">${ic('home')}</button><button class="btn sec" data-do="retry"><span data-i18n="retry">${t('retry')}</span>${ic('heart')}</button><button class="btn pri wide" data-do="cont"><span data-i18n="cont">${t('cont')}</span>${ic('play')}</button></div>` : '') +
@@ -457,6 +471,11 @@
         retry: (mm) => { leaving = true; mm.close(true); store.save(); ads.inter('quit', retryGame); },
       },
     });
+    const decorations = document.createElement('div');
+    decorations.className = 'notebook-decor';
+    decorations.setAttribute('aria-hidden', 'true');
+    decorations.innerHTML = '<div class="notebook-cat"></div><div class="notebook-rings">'+ '<i></i>'.repeat(6) + '</div><div class="notebook-tabs"><i></i><i></i><i></i></div><div class="notebook-flower"></div>';
+    $('.m-card', m).appendChild(decorations);
     const footer = $('.set-game', m);
     if (footer) $('.m-card', m).appendChild(footer);
     $('[data-i18n="language"]', m).id = 'language-label';
@@ -580,6 +599,10 @@
     document.addEventListener('pointerdown', () => audio.unlock(), { passive: true });
     document.addEventListener('click', (e) => {
       const a = e.target.closest('[data-act]');
+      if (a?.closest('#scr-home') && !quietMotion() && ACT[a.dataset.act]) {
+        const point = fx.center(a);
+        fx.burst(point.x, point.y, { n: 6, type: 'star', speed: .4, gravity: 12, life: .45, size: .55, colors: ['#fff6c4', THEMES[store.d.theme][1], '#ffe08a'] });
+      }
       if (a && ACT[a.dataset.act]) { audio.sfx('click'); ACT[a.dataset.act](); return; }
       const lv = e.target.closest('button.lv[data-n]');
       if (lv) {
@@ -617,6 +640,7 @@
     $('#wipe i').innerHTML = art.cat();
     SN.i18n.apply(document);
     fx.init();
+    SN.homeAtmosphere.init();
     bind();
     iap.listen(onIap);
     renderHome();

@@ -17,6 +17,8 @@
   let combo = 0, lastHit = 0, maxCombo = 0;
   let boxUI = [null, null, null, null];
   const inFlight = new Set();
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const quietEffects = () => store.d.calm || motionPreference.matches;
   const view = { s: 1, x: 0, y: 0 };
   let tutTimer = 0, tutStep = 0;
   const timers = new Set();
@@ -54,6 +56,8 @@
     inFlight.clear(); started = false; running = false; tAcc = 0; clearInterval(timerId);
     showTime(0); tutStep = 0; tutHide();
     view.s = 1; view.x = 0; view.y = 0; applyView();
+    const focusX = SN.sceneAssets[lv.sceneKind].focusX;
+    if (Number.isFinite(focusX)) view.x = els.vp.clientWidth / 2 - focusX * els.world.offsetWidth;
     ptrs.clear(); pinch = null;
     const room = art.playRoom(lv.sceneKind, lv.scenePal);
     els.scr.style.setProperty('--wall', room.wall);
@@ -133,7 +137,7 @@
       d.className = 'box' + (enter ? ' enter' : '');
       d.style.setProperty('--c', core.CATS[box.cat].color);
       d.style.setProperty('--d', slot * 90 + 'ms');
-      d.innerHTML = `<div class="b-in"></div><div class="b-peek"></div><div class="b-body"><i class="b-glint" aria-hidden="true"></i><div class="b-row">${catBadge(box.cat)}<b class="b-name"></b></div><span class="b-cnt"></span></div><div class="b-lid"></div><div class="b-ok">${icon('check')}</div>`;
+      d.innerHTML = `<div class="b-in" aria-hidden="true"></div><div class="b-peek" aria-hidden="true"></div><div class="b-body"><i class="b-glint" aria-hidden="true"></i><div class="b-row">${catBadge(box.cat)}<b class="b-name"></b></div><span class="b-cnt" aria-live="polite"></span></div><div class="b-lid" aria-hidden="true"></div><div class="b-ok" aria-hidden="true">${icon('check')}</div>`;
       host.appendChild(d);
       boxUI[slot] = { el: d, box, shown: 0, slot };
       boxText(boxUI[slot]);
@@ -159,33 +163,37 @@
     while (peek.children.length > 4) peek.firstChild.remove();
     ui.el.classList.remove('bump'); void ui.el.offsetWidth; ui.el.classList.add('bump');
     const c = boxTarget(ui);
-    fx.burst(c.x, c.y, { n: 7, speed: 0.6, life: 0.5, gravity: 10, colors: ['#fff', core.CATS[ui.box.cat].color, '#ffe08a'] });
+    if (!quietEffects()) fx.burst(c.x, c.y, { n: 7, speed: 0.6, life: 0.5, gravity: 10, colors: ['#fff', core.CATS[ui.box.cat].color, '#ffe08a'] });
     audio.sfx('land');
     if (ui.shown >= ui.box.cap && ui.box.state === 'closing' && !ui.closing) closeBox(ui);
   }
   function closeBox(ui) {
     ui.closing = true; busy++;
-    ui.el.classList.add('done');
-    audio.sfx('box'); audio.vibrate(30);
-    const c = fx.center(ui.el);
-    fx.burst(c.x, c.y, { type: 'star', n: 12, speed: 0.9, life: 0.9, gravity: 30, colors: ['#ffd56b', '#fff6c4', '#ffb86b'] });
-    praise(SN.t('packed'), c.x, c.y + fx.W * 0.2, 'sm');
-    after(640, () => {
-      ui.el.classList.add('leave'); audio.sfx('whoosh');
-      after(360, () => {
-        const before = E.tray.map((it) => it.id);
-        const rects = before.map((id, i) => fx.center(els.tray.children[i]));
-        const r = E.replace(ui.slot);
-        setSlot(ui.slot, r.box, true);
-        if (r.box) audio.sfx('newbox');
-        renderTray();
-        absorbInto(boxUI[ui.slot], r.absorbed, before, rects);
-        if (r.tossed !== null) {
-          returnToScene(E.items.get(r.tossed), rects[before.indexOf(r.tossed)], 260);
-          if (!store.d.tut.toss) { store.d.tut.toss = 1; store.save(); after(500, () => tutShow(SN.t('tut5'), fx.center(els.tray), { auto: 3600, r: 0.3 })); }
-        }
-        refreshBlocked();
-        busy--; settle();
+    const quiet = quietEffects();
+    ui.el.classList.add('sealing');
+    after(quiet ? 80 : 480, () => {
+      ui.el.classList.add('done');
+      audio.sfx('box'); audio.vibrate(30);
+      const c = fx.center(ui.el);
+      if (!quiet) fx.burst(c.x, c.y, { type: 'star', n: 12, speed: 0.8, life: 0.7, gravity: 22, colors: ['#ffd56b', '#fff6c4', '#ffb86b'] });
+      if (!quiet) praise(SN.t('packed'), c.x, c.y + fx.W * 0.2, 'sm');
+      after(quiet ? 120 : 340, () => {
+        ui.el.classList.add('leave'); audio.sfx('whoosh');
+        after(quiet ? 100 : 360, () => {
+          const before = E.tray.map((it) => it.id);
+          const rects = before.map((id, i) => fx.center(els.tray.children[i]));
+          const r = E.replace(ui.slot);
+          setSlot(ui.slot, r.box, true);
+          if (r.box) audio.sfx('newbox');
+          renderTray();
+          absorbInto(boxUI[ui.slot], r.absorbed, before, rects);
+          if (r.tossed !== null) {
+            returnToScene(E.items.get(r.tossed), rects[before.indexOf(r.tossed)], 260);
+            if (!store.d.tut.toss) { store.d.tut.toss = 1; store.save(); after(500, () => tutShow(SN.t('tut5'), fx.center(els.tray), { auto: 3600, r: 0.3 })); }
+          }
+          refreshBlocked();
+          busy--; settle();
+        });
       });
     });
   }

@@ -9,7 +9,9 @@
   const SN = (root.SN = root.SN || {});
   if (typeof module !== 'undefined' && module.exports && !SN.itemMasks) require('./item-masks.js');
   if (typeof module !== 'undefined' && module.exports && !SN.collectibles) require('./collectibles.js');
+  if (typeof module !== 'undefined' && module.exports && !SN.referenceItems) require('./reference-catalog.js');
   if (typeof module !== 'undefined' && module.exports && !SN.sceneAssets) require('./scene-assets.js');
+  if (typeof module !== 'undefined' && module.exports) require('./reference-scenes.js');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   function rng(seed) {
@@ -98,12 +100,17 @@
   };
   const ROOM_ORDER = ['study', 'bedroom', 'kitchen', 'playroom', 'garden'];
   const PLAY_ROOMS = {
+    musicden: { cats: ['music', 'gadgets', 'books', 'toys', 'accs', 'clothes'] },
+    toyshop: { cats: ['toys', 'accs', 'books', 'snacks', 'gadgets', 'clothes'] },
+    cinema: { cats: ['snacks', 'drinks', 'gadgets', 'accs', 'stationery', 'books'] },
+    giftroom: { cats: ['toys', 'accs', 'snacks', 'linens', 'books', 'plants'] },
+    breakfast: { cats: ['homeware', 'food', 'fruit', 'cups', 'vegetables', 'linens'] },
     wardrobe: { cats: ['shoes', 'clothes', 'accs', 'linens', 'care', 'hats'] },
     bakery: { cats: ['snacks', 'food', 'fruit', 'homeware', 'cups', 'drinks'] },
     greenhouse: { cats: ['plants', 'tools', 'fruit', 'cups', 'hats', 'accs'] },
     garage: { cats: ['vehicles', 'tools', 'gadgets', 'shoes', 'homeware', 'accs'] },
     library: { cats: ['books', 'stationery', 'linens', 'furniture', 'photos', 'gadgets'] },
-    petroom: { cats: ['animals', 'toys', 'linens', 'care', 'cups', 'plants'] },
+    petroom: { cats: ['accs', 'care', 'toys', 'cups', 'homeware', 'food', 'animals'] },
     workshop: { cats: ['tools', 'stationery', 'furniture', 'gadgets', 'vehicles', 'homeware'] },
     studio: { cats: ['gadgets', 'photos', 'books', 'stationery', 'furniture', 'cups'] },
     laundry: { cats: ['linens', 'care', 'homeware', 'clothes', 'shoes', 'furniture'] },
@@ -119,7 +126,7 @@
     sportsroom: { cats: ['sports', 'shoes', 'clothes', 'drinks', 'gadgets', 'toys'] },
     aquarium: { cats: ['animals', 'plants', 'tools', 'accs', 'books', 'cups'] },
   };
-  const PLAY_ROOM_ORDER = ['study', 'wardrobe', 'bakery', 'greenhouse', 'garage', 'petroom', 'library', 'workshop', 'studio', 'laundry', 'market', 'campsite', 'bedroom', 'kitchen', 'playroom', 'garden', 'bathroom', 'beach', 'musicroom', 'cafe', 'sewingroom', 'artroom', 'florist', 'sportsroom', 'aquarium'];
+  const PLAY_ROOM_ORDER = ['study', 'wardrobe', 'bakery', 'greenhouse', 'garage', 'petroom', 'library', 'workshop', 'studio', 'laundry', 'market', 'campsite', 'bedroom', 'kitchen', 'playroom', 'garden', 'bathroom', 'beach', 'musicroom', 'cafe', 'sewingroom', 'artroom', 'florist', 'sportsroom', 'aquarium', 'musicden', 'toyshop', 'cinema', 'giftroom', 'breakfast'];
   const TOTAL_LEVELS = 2000;
   const CLASSIC_LEVELS = 48; // mốc chuyển từ đường cong làm quen sang các đợt 10 màn
   const CELL = 6;
@@ -194,8 +201,9 @@
     cats.forEach((cat, ci) => {
       const types = CAT_TYPES[cat];
       const fresh = n > 1 && NEW_TYPES[cat] ? Object.keys(NEW_TYPES[cat]) : types;
+      const featured = SN.referenceThemes?.[sceneKind]?.[cat];
       for (let k = 0; k < counts[ci]; k++) {
-        const artChoices = k === 0 ? fresh : types;
+        const artChoices = featured?.length && k < Math.ceil(counts[ci] * .3) ? featured : k === 0 ? fresh : types;
         const type = artChoices[Math.floor(r() * artChoices.length)];
         const T = TYPES[type];
         items.push({ type, cat, col: Math.floor(r() * 3), rx: T[1], ry: T[2], size: Math.round(base * T[3] * (0.93 + r() * 0.14)) });

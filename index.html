@@ -12,6 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/home-themes.css">
+<link rel="stylesheet" href="css/settings-notebook.css">
+<link rel="stylesheet" href="css/collection-boxes.css">
 </head>
 <body>
 <div id="stage">
@@ -29,6 +32,17 @@
 
   <!-- Trang chủ -->
   <section id="scr-home" class="screen bgpat">
+    <div class="home-room" aria-hidden="true">
+      <img data-home-theme="mint" alt="" decoding="async" draggable="false">
+      <img data-home-theme="honey" alt="" decoding="async" draggable="false">
+      <img data-home-theme="sakura" alt="" decoding="async" draggable="false">
+      <img data-home-theme="night" alt="" decoding="async" draggable="false">
+    </div>
+    <div class="home-light" aria-hidden="true"></div>
+    <div class="home-atmosphere" aria-hidden="true"><canvas class="home-ambient"></canvas></div>
+    <div class="home-motes" aria-hidden="true">
+      <div class="home-butterfly"><svg viewBox="0 0 52 42"><g fill="currentColor" stroke="#a9824d" stroke-width="1.1"><path class="bf-left" d="M26 22C6-2 1 9 10 21 0 26 11 39 26 24Z"/><path class="bf-right" d="M26 22C46-2 51 9 42 21 52 26 41 39 26 24Z"/></g><path d="m25 18-1-5m3 5 1-5m-2 6v12" fill="none" stroke="#977249" stroke-width="1.5" stroke-linecap="round"/><path d="M12 14q2-1 5 3m23-3q-2-1-5 3" fill="none" stroke="#fff9d8" stroke-width="2" stroke-linecap="round"/></svg></div>
+    </div>
     <div class="topbar">
       <button class="ibtn" data-act="settings" data-ic="gear" aria-label="Settings"></button>
       <button class="pill hearts" data-act="hearts"><i data-ic="heart"></i><b class="h-count">5</b><span class="h-time"></span></button>
@@ -129,7 +143,9 @@
 <script src="js/item-masks.js"></script>
 <script src="js/collectibles.js"></script>
 <script src="js/art-catalog.js"></script>
+<script src="js/reference-catalog.js"></script>
 <script src="js/scene-assets.js"></script>
+<script src="js/reference-scenes.js"></script>
 <script src="js/core.js"></script>
 <script src="js/painted-masks.js"></script>
 <script src="js/i18n.js"></script>
@@ -142,6 +158,7 @@
 <script src="js/painted-art.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/home-atmosphere.js"></script>
 <script src="js/ads.js"></script>
 <script src="js/iap.js"></script>
 <script src="js/game.js"></script>

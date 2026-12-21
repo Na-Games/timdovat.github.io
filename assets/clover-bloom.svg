@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 88" fill="none">
+<defs>
+<linearGradient id="leaf" x1="27" y1="5" x2="53" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#def397"/><stop offset=".48" stop-color="#98d558"/><stop offset="1" stop-color="#56a34c"/></linearGradient>
+<linearGradient id="petal" x1="35" y1="36" x2="63" y2="74" gradientUnits="userSpaceOnUse"><stop stop-color="#fffef1"/><stop offset="1" stop-color="#f7dda2"/></linearGradient>
+<linearGradient id="gold" x1="41" y1="47" x2="58" y2="69" gradientUnits="userSpaceOnUse"><stop stop-color="#fff2a0"/><stop offset=".5" stop-color="#ffd363"/><stop offset="1" stop-color="#e5a64a"/></linearGradient>
+</defs>
+<g stroke="#638e42" stroke-width="1.8" stroke-linejoin="round"><path d="M43 54C21 56 7 42 8 26c21-5 38 9 35 28Z" fill="url(#leaf)"/><path d="M48 49C33 32 35 11 50 5c18 15 16 35-2 44Z" fill="url(#leaf)"/><path d="M56 53C53 31 72 16 91 21c0 21-15 35-35 32Z" fill="url(#leaf)"/></g>
+<g stroke="#eff9b9" stroke-width="2.5" stroke-linecap="round"><path d="m17 32 22 17m10-33-1 27m34-15L62 47"/><path d="m27 34 1 7m21-12 6-6m20 14-1 7" stroke-width="1.3"/></g>
+<path d="m43 62-7 21 13-6 8 6 3-23" fill="#8dcab8" stroke="#5f9d8a" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M49 44C36 25 22 42 34 51 14 49 18 71 35 66 23 84 44 89 49 72 56 90 77 78 64 65 84 68 83 47 66 50 78 34 58 25 53 44Z" fill="url(#petal)" stroke="#c7a56a" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="50" cy="58" r="12" fill="url(#gold)" stroke="#d29e42" stroke-width="1.6"/><path d="M44 54q5-5 10-1" stroke="#fff9d5" stroke-width="3" stroke-linecap="round"/>
+<path d="m86 57 1.5 4.5L92 63l-4.5 1.5L86 69l-1.5-4.5L80 63l4.5-1.5Z" fill="#fff0a1" stroke="#cba14c" stroke-width=".8"/>
+</svg>

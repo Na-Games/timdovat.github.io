@@ -28,7 +28,7 @@
   const TYPES = {
     book: ['books', 0.34, 0.4, 1], openbook: ['books', 0.45, 0.3, 1.12], magazine: ['books', 0.31, 0.42, 1.02],
     chips: ['snacks', 0.31, 0.38, 1], lollipop: ['snacks', 0.24, 0.42, 0.95], cookie: ['snacks', 0.36, 0.36, 0.8],
-    sweater: ['clothes', 0.45, 0.33, 1.25], shorts: ['clothes', 0.38, 0.29, 1.1], sock: ['clothes', 0.25, 0.38, 0.9],
+    sweater: ['clothes', 0.45, 0.33, 1.25], shorts: ['clothes', 0.38, 0.29, 1.1], sock: ['accs', 0.25, 0.38, 0.9],
     car: ['vehicles', 0.44, 0.26, 1], duck: ['toys', 0.38, 0.36, 0.95], ball: ['toys', 0.36, 0.36, 0.85],
     phone: ['gadgets', 0.22, 0.42, 0.95], headphones: ['gadgets', 0.38, 0.38, 1.05], gamepad: ['gadgets', 0.45, 0.26, 1],
     pencil: ['stationery', 0.45, 0.11, 1], ruler: ['stationery', 0.45, 0.14, 1.1], scissors: ['stationery', 0.3, 0.42, 0.95],
@@ -126,23 +126,28 @@
     sportsroom: { cats: ['sports', 'shoes', 'clothes', 'drinks', 'gadgets', 'toys'] },
     aquarium: { cats: ['animals', 'plants', 'tools', 'accs', 'books', 'cups'] },
     livingroom: { cats: ['books', 'linens', 'cups', 'photos', 'plants', 'snacks', 'gadgets', 'accs'] },
-    chalet: { cats: ['clothes', 'linens', 'cups', 'books', 'snacks', 'hats', 'toys', 'homeware'] },
+    chalet: { cats: ['clothes', 'accs', 'linens', 'cups', 'books', 'snacks', 'hats', 'toys', 'homeware'] },
     pottery: { cats: ['homeware', 'plants', 'tools', 'cups', 'stationery', 'accs', 'books'] },
     icecream: { cats: ['snacks', 'drinks', 'fruit', 'cups', 'hats', 'toys', 'accs'] },
     attic: { cats: ['toys', 'books', 'clothes', 'accs', 'gadgets', 'linens', 'photos', 'stationery'] },
     teahouse: { cats: ['snacks', 'cups', 'food', 'drinks', 'fruit', 'homeware', 'books', 'plants'] },
+    treehouse: { cats: ['toys', 'books', 'tools', 'plants', 'animals', 'accs', 'linens', 'hats'] },
+    supermarket: { cats: ['food', 'drinks', 'fruit', 'vegetables', 'snacks', 'homeware', 'care'] },
+    ryokan: { cats: ['cups', 'snacks', 'drinks', 'plants', 'linens', 'books', 'homeware', 'accs'] },
   };
-  // Sắp xếp 36 phòng thành 6 trang Album theo chủ đề gắn kết (6 màn/trang) và mở rộng dần độ rộng phòng:
+  // Sắp xếp 39 phòng theo chủ đề Album gắn kết (6 màn/trang) và mở rộng dần độ rộng phòng:
   // Trang 1 (1–6): Góc nhà ấm áp (4:3) | Trang 2 (7–12): Thiên nhiên, rừng, biển & nhà tắm (4:3)
-  // Trang 3 (13–18): Cửa hàng, chợ, xưởng & nhà gỗ tuyết (16:9) | Trang 4 (19–24): Gác mái, trà bánh & tiệm đồ chơi (16:9–2:1)
-  // Trang 5 (25–30): Tổ ấm & phòng riêng (2:1) | Trang 6 (31–36): Bếp, xưởng & đại sảnh toàn cảnh (2.4:1–3:1)
+  // Trang 3 (13–18): Nhà gỗ, nhà trên cây, siêu thị & trà đạo (16:9) | Trang 4 (19–24): Cửa hàng, chợ, xưởng & rạp phim (16:9)
+  // Trang 5 (25–30): Gác mái, trà bánh & góc sáng tạo (2:1) | Trang 6 (31–36): Tổ ấm & phòng riêng (2:1)
+  // Trang 7 (37–39+): Bếp, xưởng & đại sảnh toàn cảnh (2.4:1–3:1)
   const PLAY_ROOM_ORDER = [
     'playroom', 'wardrobe', 'bakery', 'cafe', 'library', 'garden',
     'artroom', 'florist', 'campsite', 'musicroom', 'bathroom', 'beach',
-    'chalet', 'icecream', 'pottery', 'greenhouse', 'market', 'studio',
-    'garage', 'cinema', 'attic', 'teahouse', 'study', 'toyshop',
-    'petroom', 'bedroom', 'breakfast', 'musicden', 'laundry', 'giftroom',
-    'sewingroom', 'kitchen', 'sportsroom', 'workshop', 'aquarium', 'livingroom',
+    'treehouse', 'supermarket', 'ryokan', 'chalet', 'icecream', 'pottery',
+    'greenhouse', 'market', 'studio', 'garage', 'cinema', 'toyshop',
+    'attic', 'teahouse', 'study', 'petroom', 'bedroom', 'breakfast',
+    'musicden', 'laundry', 'giftroom', 'sewingroom', 'kitchen', 'sportsroom',
+    'workshop', 'aquarium', 'livingroom',
   ];
   const TOTAL_LEVELS = 2000;
   const CLASSIC_LEVELS = 48; // mốc chuyển từ đường cong làm quen sang các đợt 10 màn

@@ -49,7 +49,7 @@
   add('trousers','clothes',(a,b)=>[P([[23,12],[77,12],[83,88],[57,91],[50,48],[43,91],[17,88]],a),R(24,12,52,12,3,b),R(34,28,12,14,3,b),R(55,28,12,14,3,b)]);
   add('hanger','homeware',(a,b)=>[E(50,23,10,12,b),E(50,23,6,8,cream),P([[50,30],[94,60],[91,69],[9,69],[6,60]],a),P([[50,41],[78,60],[22,60]],cream)]);
   add('belt','accs',(a,b)=>[E(50,52,37,27,b),E(50,52,25,16,a),R(58,39,27,24,4,metal),R(64,44,15,14,2,b)]);
-  add('scarf','clothes',(a,b)=>[R(21,9,33,75,8,a),R(50,31,30,58,7,b),R(21,24,33,5,2,cream),R(21,65,33,5,2,b),R(50,74,30,5,2,cream)]);
+  add('scarf','accs',(a,b)=>[R(21,9,33,75,8,a),R(50,31,30,58,7,b),R(21,24,33,5,2,cream),R(21,65,33,5,2,b),R(50,74,30,5,2,cream)]);
   add('lipstick','care',(a,b)=>[R(36,39,30,49,5,b),R(39,29,24,19,3,metal),P([[42,31],[42,16],[59,8],[59,31]],'#e67580'),R(38,67,26,6,2,cream)]);
   add('nailPolish','care',(a,b)=>[R(29,42,42,44,10,a),R(39,10,22,35,5,b),R(34,57,32,16,4,cream)]);
   add('perfume','care',(a,b)=>[R(20,36,60,48,13,a),R(40,15,20,25,4,b),R(30,51,40,20,4,cream),E(50,61,9,7,pink)]);
@@ -86,7 +86,7 @@
   add('firstAid','care',(a,b)=>[R(12,31,76,54,9,cream),R(35,15,30,18,4,b),R(43,42,14,32,2,'#e77775'),R(34,51,32,14,2,'#e77775')]);
   add('paperRoll','care',(a,b)=>[R(24,28,52,54,8,cream),E(50,28,26,12,'#fff8e8'),E(50,28,11,6,'#be9267'),R(59,45,25,39,3,cream)]);
   add('cardboardBox','homeware',box); add('giftBox','accs',(a,b)=>box(a,b).concat(R(52,45,10,37,2,b),E(46,26,13,8,b),E(66,20,13,8,b)));
-  add('gloves','clothes',(a,b)=>[E(35,56,19,25,a),E(16,45,8,13,a),R(23,70,24,20,4,b),E(71,46,18,25,b),E(88,35,8,13,b),R(59,61,24,20,4,a)]);
+  add('gloves','accs',(a,b)=>[E(35,56,19,25,a),E(16,45,8,13,a),R(23,70,24,20,4,b),E(71,46,18,25,b),E(88,35,8,13,b),R(59,61,24,20,4,a)]);
   add('hairCurler','care',(a,b)=>[R(13,42,42,17,6,b),R(50,45,39,11,4,metal),R(49,38,34,8,3,a),R(81,41,9,20,4,b),E(24,50,4,4,cream)]);
   add('hairDryer','care',(a,b)=>[R(23,24,48,32,12,a),P([[66,28],[92,23],[92,55],[66,50]],b),P([[36,51],[57,52],[49,87],[34,86]],b),E(24,40,12,15,metal),E(24,40,6,9,dark)]);
   add('comb','care',(a,b)=>[R(8,31,84,13,5,a),...Array.from({length:10},(_,i)=>R(10+i*8,40,4,32,2,b))]);
@@ -98,7 +98,7 @@
   add('fork','homeware',(a,b)=>[R(44,42,12,48,5,b),R(35,28,30,20,8,metal),...Array.from({length:4},(_,i)=>R(35+i*9,10,4,25,2,metal))]);
   add('cooktop','homeware',(a,b)=>[R(8,25,84,55,8,dark),E(29,50,15,15,a),E(29,50,11,11,dark),E(70,50,15,15,a),E(70,50,11,11,dark),R(40,69,20,4,2,metal)]);
   add('beachBag','accs',(a,b)=>[E(50,33,24,25,b),E(50,33,17,18,cream),P([[19,35],[81,35],[71,88],[29,88]],a),R(25,48,50,7,2,cream),R(30,66,40,6,2,b)]);
-  add('swimRing','sports',(a,b)=>[E(50,52,40,35,a),E(50,52,20,16,cream),R(44,17,12,17,4,b),R(44,70,12,17,4,b),R(10,45,20,12,4,b),R(70,45,20,12,4,b)]);
+  add('swimRing','toys',(a,b)=>[E(50,52,40,35,a),E(50,52,20,16,cream),R(44,17,12,17,4,b),R(44,70,12,17,4,b),R(10,45,20,12,4,b),R(70,45,20,12,4,b)]);
   add('iceCream','snacks',(a,b)=>[P([[27,45],[73,45],[50,93]],'#d9a05e'),E(50,33,26,25,a),E(40,24,9,7,cream),R(39,57,22,4,2,b),R(44,69,12,4,2,b)]);
   add('pizza','snacks',(a,b)=>[P([[14,15],[86,15],[50,90]],'#d6a062'),P([[21,23],[79,23],[50,82]],'#f6d36b'),...[[38,35],[62,35],[50,56]].map(([x,y])=>E(x,y,7,7,'#dc7862'))]);
   add('rice','snacks',(a,b)=>[E(50,37,34,22,cream),P([[12,40],[88,40],[69,80],[31,80]],a),E(50,40,37,14,'#fff8e7'),R(27,61,46,6,2,b)]);
@@ -148,16 +148,16 @@
   add('sewingTin','homeware',(a,b)=>[R(16,35,68,39,10,a),E(50,35,34,15,b),E(50,30,19,7,cream)]);
   add('pruningShears','tools',(a,b)=>[P([[42,47],[30,8],[43,9],[55,43]],metal),P([[55,46],[73,11],[80,16],[65,52]],metal),E(33,72,16,19,a),E(67,72,16,19,b),E(33,72,8,11,cream),E(67,72,8,11,cream)]);
   const additions={
-    espressoCup:['cups','bowl'],coffeeGrinder:['homeware','spiceJar'],coffeeBeans:['drinks','teaBox'],macaron:['snacks','birthdayCake'],
+    espressoCup:['cups','bowl'],coffeeGrinder:['homeware','spiceJar'],coffeeBeans:['food','teaBox'],macaron:['snacks','birthdayCake'],
     fruitTea:['drinks','glass'],toast:['food','rice'],sewingMachine:['homeware','microwave'],threadSpool:['tools','fabricRoll'],
     pinCushion:['tools','sewingTin'],fabricScissors:['tools','pruningShears'],measuringTape:['tools','scarf'],thimble:['tools','bucket'],
     watercolorBox:['stationery','giftBox'],sketchbook:['books','paperStack'],paintPalette:['stationery','cuttingBoard'],easel:['stationery','table'],
     bouquet:['plants','lavenderPot'],gardenGloves:['tools','gloves'],seedPacket:['plants','teaBox'],bonsai:['plants','plantPot'],
-    rollerSkates:['shoes','rainBoots'],tennisBall:['sports','soccer'],yogaMat:['sports','fabricRoll'],skippingRope:['sports','belt'],
+    rollerSkates:['sports','rainBoots'],tennisBall:['sports','soccer'],yogaMat:['sports','fabricRoll'],skippingRope:['sports','belt'],
     fishBowl:['animals','waterJug'],shell:['accs','ribbon'],coral:['plants','lavenderPot'],fishNet:['tools','badmintonRacket'],
     croissantSandwich:['food','pancakes'],waffle:['snacks','pancakes'],berryJam:['food','spiceJar'],honeyJar:['food','spiceJar'],
     violin:['music','guitar'],trumpet:['music','flute'],tambourine:['music','drum'],musicBook:['books','paperStack'],
-    readingLamp:['furniture','candle'],bookmark:['books','ribbon'],binoculars:['tools','camcorder'],compass:['tools','sewingTin'],
+    readingLamp:['furniture','candle'],bookmark:['stationery','ribbon'],binoculars:['tools','camcorder'],compass:['tools','sewingTin'],
     sleepingBag:['linens','fabricRoll'],campStove:['homeware','cooktop'],winterCoat:['clothes','scarf'],sunDress:['clothes','skirt'],
     travelSuitcase:['accs','picnicBasket'],hairStraightener:['care','hairCurler'],faceCream:['care','perfume'],laundryPeg:['homeware','hairClip']
   };

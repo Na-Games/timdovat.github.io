@@ -553,32 +553,53 @@
   A.winModal = function (r) {
     const last = r.n >= TOTAL;
     const scene = art.playRoom(r.lv.sceneKind, r.lv.scenePal);
+    const meta = SN.sceneAssets?.[r.lv.sceneKind];
+    const frameRatio = Math.max(1.33, Math.min(1.78, (meta?.width || 2000) / 1500)).toFixed(3);
+    const photo = scene.file
+      ? `<img class="win-photo" src="${scene.file}" alt="" decoding="async" draggable="false">`
+      : scene.svg;
     const m = A.modal({
       titleKey: 'win', cls: 'win', closable: false,
-      html: `<div class="win-pic">${scene.svg}<i class="shine"></i></div>` +
-        `<p class="win-lv">${t('levelN', { n: r.n })} · ${t('r_' + r.lv.sceneKind)}</p>` +
-        `<div><span class="win-time">${ic('clock')}${A.fmtTime(r.time)}</span>${r.newBest ? `<span class="badge">${t('newBest')}</span>` : ''}</div>` +
-        `<div class="win-stars">${[0, 1, 2].map((i) => `<i class="ws" style="--i:${i}">${ic(i < r.stars ? 'star' : 'star0')}</i>`).join('')}</div>` +
-        `<div class="win-reward">${t('reward')} ${ic('coin')} <span class="win-amt">+${r.reward}</span></div>` +
+      html: `<div class="win-polaroid">` +
+        `<div class="win-pic" style="aspect-ratio:${frameRatio}">${photo}<i class="shine"></i></div>` +
+        `<p class="win-lv"><span>${t('levelN', { n: r.n })}</span><em>·</em><b>${t('r_' + r.lv.sceneKind)}</b></p>` +
+        `</div>` +
+        `<div class="win-stars">${[0, 1, 2].map((i) => `<i class="ws${i < r.stars ? ' lit' : ''}" style="--i:${i}">${ic(i < r.stars ? 'star' : 'star0')}</i>`).join('')}</div>` +
+        `<div class="win-stats">` +
+        `<div class="win-pill win-time-pill">${ic('clock')}<span>${A.fmtTime(r.time)}</span>${r.newBest ? `<span class="badge">${t('newBest')}</span>` : ''}</div>` +
+        `<div class="win-pill win-reward">${ic('coin')}<span class="win-amt">+${r.reward}</span></div>` +
+        `</div>` +
         (ads.canReward('win') ? `<div class="m-col win-ad">${adBtn('mul', `${ic('coin')} x${ads.CFG.reward.winMul}`)}</div>` : '') +
-        `<div class="m-btns"><button class="btn sec sqb" data-do="home" aria-label="Home">${ic('home')}</button>${last ? '' : `<button class="btn pri" data-do="next">${t('nextLevel')}${ic('play')}</button>`}</div>`,
+        `<div class="m-btns"><button class="btn sec sqb" data-do="home" aria-label="Home">${ic('home')}</button>${last ? '' : `<button class="btn pri win-next" data-do="next">${t('nextLevel')}${ic('play')}</button>`}</div>`,
       on: {
         mul: (mm, b) => watch('win', () => {
           const mul = ads.CFG.reward.winMul;
           store.earn(r.reward * (mul - 1)); A.updateCoins(); audio.sfx('coin');
           $('.win-amt', mm).textContent = '+' + r.reward * mul;
+          $('.win-reward', mm).classList.add('boosted');
           b.closest('.win-ad').remove();
         }),
         home: (mm) => { mm.close(true); ads.inter('win', () => leaveGame(false)); },
         next: (mm) => { mm.close(true); ads.inter('win', () => A.startLevel(r.n + 1)); },
       },
     });
+    const rays = document.createElement('div');
+    rays.className = 'win-rays';
+    rays.setAttribute('aria-hidden', 'true');
+    m.prepend(rays);
+    if (!quietMotion()) {
+      setTimeout(() => {
+        if (!m.isConnected) return;
+        const c = fx.center($('.m-head', m));
+        fx.burst(c.x, c.y, { type: 'conf', n: 26, speed: 1.05, life: 1.15, gravity: 24, colors: ['#ffd56b', '#ff8f7a', '#8fd6b8', '#c3a6ef', '#fff6c4'] });
+      }, 180);
+    }
     for (let i = 0; i < r.stars; i++) setTimeout(() => {
       if (!m.isConnected) return;
       audio.sfx('star');
       const c = fx.center($$('.ws', m)[i]);
-      fx.burst(c.x, c.y, { type: 'star', n: 8, speed: 0.7, life: 0.7, gravity: 20, colors: ['#ffd56b', '#fff6c4'] });
-    }, 620 + i * 320);
+      fx.burst(c.x, c.y, { type: 'star', n: 10, speed: 0.78, life: 0.78, gravity: 18, colors: ['#ffd56b', '#fff6c4', '#ff9f6b'] });
+    }, 560 + i * 280);
     A.updateCoins();
     return m;
   };

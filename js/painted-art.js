@@ -9,15 +9,14 @@
   const iconTypes = ['gear','coin','clock','search','undo','magnet','crate','slotOpen','close','check','plus','heart','star','home','retry','play'];
   SN.paintedSheets.forEach(sheet => sheet.types.forEach((type,index) => entries.set(type,{sheet,index})));
   const iconSheet = {file:'assets/interface-icons.png',cols:4,rows:4,types:iconTypes};
-  const ASSET_VER = '?v=2';
+  const ASSET_VER = '?v=3';
   function sprite(sheet,index,cssClass='') {
     const cellWidth = sheet.width / sheet.cols;
     const cellHeight = sheet.height / sheet.rows;
     const x = index % sheet.cols * cellWidth;
     const row = Math.floor(index / sheet.cols);
-    const iconBounds = [[0,108],[108,100],[210,90],[298,102]];
-    const y = cssClass === 'ic' ? iconBounds[row][0] * sheet.height / 400 : row * cellHeight;
-    const height = cssClass === 'ic' ? iconBounds[row][1] * sheet.height / 400 : cellHeight;
+    const y = row * cellHeight;
+    const height = cellHeight;
     return `<svg class="${cssClass}" viewBox="${x} ${y} ${cellWidth} ${height}" preserveAspectRatio="${cssClass === 'ic' ? 'xMidYMid meet' : 'none'}" style="overflow:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><image href="${sheet.file}${ASSET_VER}" width="${sheet.width}" height="${sheet.height}" preserveAspectRatio="none"/></svg>`;
   }
   SN.art.item = function(type,col) {

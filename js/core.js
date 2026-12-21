@@ -60,8 +60,8 @@
   const CAT_TYPES = {};
   for (const t in TYPES) (CAT_TYPES[TYPES[t][0]] = CAT_TYPES[TYPES[t][0]] || []).push(t);
   const NEW_TYPES = {
-    books: { notebook: .95, journal: 1, comic: 1.03, clipboard: 1.05 },
-    stationery: { pen: 1.03, stapler: 1.06, tape: .91, calculator: 1, paintbrush: 1.08 },
+    books: { notebook: .95, journal: 1, comic: 1.03 },
+    stationery: { pen: 1.03, stapler: 1.06, tape: .91, calculator: 1, paintbrush: 1.08, clipboard: 1.05 },
     plants: { fern: 1.1, succulent: .98, tulip: 1.06, sunflower: 1.08, monstera: 1.1, orchid: 1.08 },
     clothes: { hoodie: 1.12, shirt: 1.05, dress: 1.1, jacket: 1.13, jeans: 1 },
     gadgets: { tablet: 1.03, smartwatch: .97, camera: 1.12, smartSpeaker: .93, earbuds: .98, laptop: 1.15 },
@@ -71,10 +71,10 @@
     animals: { kitten: 1.01, puppy: 1.05, rabbit: .99, owl: .97, fox: 1.06, hamster: .9, turtle: 1.06 },
     shoes: { sneaker: 1.05, boot: 1.04, sandal: .97, slipper: .98 },
     vehicles: { bicycle: 1.16, scooter: 1.08, bus: 1.15, truck: 1.14, train: 1.14, airplane: 1.11 },
-    linens: { pillow: 1.08, blanket: 1.12, mat: 1.1, laundryBasket: 1.06 },
+    linens: { pillow: 1.08, blanket: 1.12, mat: 1.1, towel: 1.02 },
     furniture: { bed: 1.14, dresser: 1.05, chair: 1.04, lamp: 1.02 },
-    homeware: { kettle: 1.06, toaster: 1.05, pan: 1.12, plate: .95, vacuum: 1.1, detergent: 1 },
-    care: { soap: .94, toothbrush: 1.1, tissue: 1.02, shampoo: 1.04, towel: 1.02 },
+    homeware: { kettle: 1.06, toaster: 1.05, pan: 1.12, plate: .95, vacuum: 1.1, detergent: 1, laundryBasket: 1.06 },
+    care: { soap: .94, toothbrush: 1.1, tissue: 1.02, shampoo: 1.04 },
     tools: { hammer: 1.07, wrench: 1.08, tapeMeasure: .95, screwdriver: 1.1, wateringCan: 1.07, trowel: 1.1 },
   };
   for (const [cat, types] of Object.entries(NEW_TYPES)) {
@@ -102,7 +102,7 @@
   const PLAY_ROOMS = {
     musicden: { cats: ['music', 'gadgets', 'books', 'toys', 'accs', 'clothes'] },
     toyshop: { cats: ['toys', 'accs', 'books', 'snacks', 'gadgets', 'clothes'] },
-    cinema: { cats: ['snacks', 'drinks', 'gadgets', 'accs', 'stationery', 'books'] },
+    cinema: { cats: ['snacks', 'drinks', 'photos', 'gadgets', 'accs', 'books'] },
     giftroom: { cats: ['toys', 'accs', 'snacks', 'linens', 'books', 'plants'] },
     breakfast: { cats: ['homeware', 'food', 'fruit', 'cups', 'vegetables', 'linens'] },
     wardrobe: { cats: ['shoes', 'clothes', 'accs', 'linens', 'care', 'hats'] },
@@ -125,8 +125,9 @@
     florist: { cats: ['plants', 'tools', 'accs', 'fruit', 'cups', 'linens'] },
     sportsroom: { cats: ['sports', 'shoes', 'clothes', 'drinks', 'gadgets', 'toys'] },
     aquarium: { cats: ['animals', 'plants', 'tools', 'accs', 'books', 'cups'] },
+    livingroom: { cats: ['books', 'linens', 'cups', 'photos', 'plants', 'snacks', 'gadgets', 'accs'] },
   };
-  const PLAY_ROOM_ORDER = ['study', 'wardrobe', 'bakery', 'greenhouse', 'garage', 'petroom', 'library', 'workshop', 'studio', 'laundry', 'market', 'campsite', 'bedroom', 'kitchen', 'playroom', 'garden', 'bathroom', 'beach', 'musicroom', 'cafe', 'sewingroom', 'artroom', 'florist', 'sportsroom', 'aquarium', 'musicden', 'toyshop', 'cinema', 'giftroom', 'breakfast'];
+  const PLAY_ROOM_ORDER = ['study', 'wardrobe', 'bakery', 'greenhouse', 'garage', 'petroom', 'library', 'workshop', 'studio', 'laundry', 'market', 'campsite', 'bedroom', 'kitchen', 'playroom', 'garden', 'bathroom', 'beach', 'musicroom', 'cafe', 'sewingroom', 'artroom', 'florist', 'sportsroom', 'aquarium', 'musicden', 'toyshop', 'cinema', 'giftroom', 'breakfast', 'livingroom'];
   const TOTAL_LEVELS = 2000;
   const CLASSIC_LEVELS = 48; // mốc chuyển từ đường cong làm quen sang các đợt 10 màn
   const CELL = 6;
@@ -162,18 +163,40 @@
     return arr;
   }
 
-  // Thông số độ khó của một màn: số đồ, số nhóm, số lần thử vị trí khi rải và sức chứa hộp.
-  // Tăng nhẹ số đồ và số nhóm theo tiến trình, có màn nghỉ mỗi năm màn.
-  // Đường cong tiến dần đến giới hạn để các màn cao vẫn vừa sức.
+  // Thông số độ khó của một màn: số đồ, số nhóm, độ đa dạng mẫu, độ rộng bản đồ (tỉ lệ theo chiều cao 1500),
+  // số lần thử rải và sức chứa hộp. Các màn đầu (1–12) gọn gàng, bản đồ hẹp vừa tầm mắt, ít mẫu vật hơn
+  // để người chơi mới dễ làm quen; từ màn 13 trở đi mở toàn cảnh và tăng dần mật độ đến màn 2000.
+  const EARLY_PLAN = [
+    null,
+    { total: 48,  nc: 4, maxModels: 3, tries: 8, cap: 4, maxW: 1500 },
+    { total: 58,  nc: 4, maxModels: 4, tries: 7, cap: 4, maxW: 1680 },
+    { total: 68,  nc: 5, maxModels: 4, tries: 7, cap: 4, maxW: 1850 },
+    { total: 78,  nc: 5, maxModels: 4, tries: 6, cap: 4, maxW: 2000 },
+    { total: 88,  nc: 5, maxModels: 5, tries: 6, cap: 4, maxW: 2150 },
+    { total: 98,  nc: 6, maxModels: 5, tries: 5, cap: 4, maxW: 2300 },
+    { total: 108, nc: 6, maxModels: 5, tries: 5, cap: 4, maxW: 2450 },
+    { total: 118, nc: 6, maxModels: 6, tries: 5, cap: 4, maxW: 2600 },
+    { total: 128, nc: 6, maxModels: 6, tries: 4, cap: 4, maxW: 2750 },
+    { total: 136, nc: 6, maxModels: 6, tries: 4, cap: 4, maxW: 2900 },
+    { total: 144, nc: 6, maxModels: 7, tries: 4, cap: 4, maxW: 9999 },
+    { total: 150, nc: 6, maxModels: 7, tries: 4, cap: 4, maxW: 9999 },
+  ];
   function plan(n) {
-    const progress = 1 - Math.exp(-(n - 1) / 750);
-    const rhythm = n <= 12 ? 0 : [0,1,2,3,-4,1,2,3,4,-6][(n-1)%10];
+    if (n >= 1 && n < EARLY_PLAN.length) {
+      return { ...EARLY_PLAN[n], tier: 0, big: false };
+    }
+    const m = Math.max(0, n - 12);
+    const progress = 1 - Math.exp(-m / 460);
+    const lateDensity = n > 100 ? Math.min(44, Math.floor((n - 100) / 38)) : 0;
+    const rhythm = [0, 1, 2, 3, -4, 1, 2, 4, 5, -6][(n - 1) % 10];
     return {
-      total: Math.round(156 + progress * 96 + rhythm),
-      nc: 6 + Math.floor(progress * 4),
-      tries: n < 150 ? 3 : 2,
-      cap: n <= 15 ? 4 : n <= 250 ? 5 : 6,
-      tier: Math.floor(progress * 4),
+      total: Math.round(154 + progress * 124 + lateDensity + rhythm),
+      nc: 6 + Math.min(5, Math.floor(progress * 5.2)),
+      maxModels: 0,
+      tries: n < 80 ? 3 : n < 240 ? 2 : 1,
+      cap: n <= 18 ? 4 : n <= 220 ? 5 : 6,
+      maxW: 9999,
+      tier: Math.floor(progress * 5),
       big: false,
     };
   }
@@ -196,44 +219,93 @@
     const counts = cats.map(() => Math.floor(total / nc));
     for (let i = 0; i < total - Math.floor(total / nc) * nc; i++) counts[i % nc]++;
 
-    const base = total <= 40 ? 142 : total <= 64 ? 134 : 128;
+    const base = total <= 40 ? 142 : total <= 64 ? 134 : total <= 185 ? 128 : total <= 235 ? 123 : total <= 280 ? 119 : 115;
+    const varietyScale = 0.55 + Math.min(0.45, (n - 1) / 360);
     const items = [];
     cats.forEach((cat, ci) => {
       const types = CAT_TYPES[cat];
       const fresh = n > 1 && NEW_TYPES[cat] ? Object.keys(NEW_TYPES[cat]) : types;
-      const featured = SN.referenceThemes?.[sceneKind]?.[cat];
+      const featured = SN.referenceThemes?.[sceneKind]?.[cat] || [];
+      const uniqueRest = shuffle(types.filter((t) => !featured.includes(t)), r);
+      const uniqueFresh = shuffle(fresh.filter((t) => !featured.includes(t)), r);
+      const orderedPool = shuffle(featured.slice(), r)
+        .concat(uniqueFresh)
+        .concat(uniqueRest.filter((t) => !uniqueFresh.includes(t)));
+      const distinctCap = P.maxModels > 0
+        ? Math.min(orderedPool.length, P.maxModels)
+        : Math.max(3, Math.min(orderedPool.length, Math.round(orderedPool.length * varietyScale)));
+      const samplePool = orderedPool.slice(0, distinctCap);
+      const featuredQuota = featured.length && !P.maxModels ? Math.ceil(counts[ci] * 0.34) : 0;
       for (let k = 0; k < counts[ci]; k++) {
-        const artChoices = featured?.length && k < Math.ceil(counts[ci] * .3) ? featured : k === 0 ? fresh : types;
-        const type = artChoices[Math.floor(r() * artChoices.length)];
+        let type;
+        if (k < featuredQuota) {
+          type = featured[k % featured.length];
+        } else if (k < samplePool.length) {
+          type = samplePool[k];
+        } else {
+          type = samplePool[Math.floor(r() * samplePool.length)];
+        }
         const T = TYPES[type];
-        items.push({ type, cat, col: Math.floor(r() * 3), rx: T[1], ry: T[2], size: Math.round(base * T[3] * (0.93 + r() * 0.14)) });
+        items.push({ type, cat, col: Math.floor(r() * 3), rx: T[1], ry: T[2], size: Math.round(base * T[3] * (0.93 + r() * 0.12)) });
       }
     });
     shuffle(items, r);
-    // Các vùng đặt vật trên mặt tủ, kệ, ghế và sàn của hai phần phòng.
-    const surfaces = SN.sceneAssets[sceneKind].surfaces;
-    const usableRegions = surfaces.map((surface,index) => ({surface,index})).filter(({surface}) => Math.min(...surface.points.map(point => point[1])) >= 300).map(({index}) => index);
-    const regions = shuffle(usableRegions, r);
+    // Các vùng đặt vật trên mặt tủ, kệ, ghế và sàn; màn đầu thu hẹp phạm vi ngang & tránh sát mép HUD/trợ giúp.
+    const asset = SN.sceneAssets[sceneKind];
+    const fullW = asset.width || 2000;
+    const spanW = Math.min(fullW, P.maxW || fullW);
+    const focusCenter = (asset.focusX ?? 0.5) * fullW;
+    const xMin = spanW < fullW ? clamp(Math.round(focusCenter - spanW / 2), 0, fullW - spanW) : 0;
+    const xMax = spanW < fullW ? xMin + spanW : fullW;
+    const yMinSafe = n <= 8 ? 380 : 300;
+    const yMaxSafe = n <= 8 ? 1320 : WORLD_H - 60;
+    const padX = 56;
+    const clipSurface = (surface) => {
+      if (spanW >= fullW) return surface;
+      const xs = surface.points.map((pt) => pt[0]);
+      const ys = surface.points.map((pt) => pt[1]);
+      if (Math.max(...ys) < yMinSafe + 20 || Math.min(...ys) > yMaxSafe - 20) return null;
+      const lo = Math.max(Math.min(...xs), xMin + padX);
+      const hi = Math.min(Math.max(...xs), xMax - padX);
+      if (hi - lo < 120) return null;
+      const [bl, br, fr, fl] = surface.points;
+      const clipEdge = (a, b) => {
+        const dx = b[0] - a[0];
+        if (Math.abs(dx) < 1) return [a, b];
+        const t0 = clamp((lo - a[0]) / dx, 0, 1);
+        const t1 = clamp((hi - a[0]) / dx, 0, 1);
+        const s0 = Math.min(t0, t1), s1 = Math.max(t0, t1);
+        return [[a[0] + dx * s0, a[1] + (b[1] - a[1]) * s0], [a[0] + dx * s1, a[1] + (b[1] - a[1]) * s1]];
+      };
+      const [cbl, cbr] = clipEdge(bl, br);
+      const [cfl, cfr] = clipEdge(fl, fr);
+      return { ...surface, points: [cbl, cbr, cfr, cfl] };
+    };
+    const rawSurfaces = asset.surfaces.filter((s) => Math.min(...s.points.map((pt) => pt[1])) >= 300);
+    const clipped = rawSurfaces.map(clipSurface).filter(Boolean);
+    const surfaces = clipped.length >= 2 ? clipped : rawSurfaces;
+    const regions = shuffle(surfaces.map((_, index) => index), r);
+    const maxTilt = n <= 4 ? 14 : n <= 10 ? 22 : 32;
     items.forEach((it, i) => {
       const region = regions[i % regions.length];
       const surface = surfaces[region];
       it.size = Math.min(it.size, surface.maxSize);
-      it.rot = Math.round(r() * 32 - 16);
+      it.rot = Math.round(r() * maxTilt - maxTilt / 2);
       const offset = contactOffset(it.type, it.rot);
       const [backLeft, backRight, frontRight, frontLeft] = surface.points;
-      const width = Math.min(Math.hypot(backRight[0]-backLeft[0], backRight[1]-backLeft[1]), Math.hypot(frontRight[0]-frontLeft[0], frontRight[1]-frontLeft[1]));
+      const width = Math.max(40, Math.min(Math.hypot(backRight[0]-backLeft[0], backRight[1]-backLeft[1]), Math.hypot(frontRight[0]-frontLeft[0], frontRight[1]-frontLeft[1])));
       const inset = Math.min(.42, it.size * .42 / width);
       let best = null, bestD = -1;
       for (let t = 0; t < P.tries; t++) {
-        const u = inset + r() * (1 - 2 * inset), v = .12 + r() * .76;
+        const u = inset + r() * (1 - 2 * inset), v = .14 + r() * .72;
         const backX = backLeft[0] + u * (backRight[0] - backLeft[0]);
         const backY = backLeft[1] + u * (backRight[1] - backLeft[1]);
         const frontX = frontLeft[0] + u * (frontRight[0] - frontLeft[0]);
         const frontY = frontLeft[1] + u * (frontRight[1] - frontLeft[1]);
         const contactX = backX + v * (frontX - backX);
         const contactY = backY + v * (frontY - backY);
-        const x = contactX - offset.x * it.size;
-        const y = contactY - offset.y * it.size;
+        const x = clamp(contactX - offset.x * it.size, xMin + it.size * 0.45, xMax - it.size * 0.45);
+        const y = clamp(contactY - offset.y * it.size, yMinSafe, yMaxSafe);
         let md = 1e9;
         for (let j = 0; j < i; j++) md = Math.min(md, Math.hypot(items[j].x - x, items[j].y - y));
         if (md > bestD) { bestD = md; best = [x, y, contactY, contactX]; }
@@ -245,7 +317,8 @@
     });
     [...items].sort((a,b) => a.support.y-b.support.y || a.id-b.id).forEach((it,index) => { it.z = it.oz = index+1; });
     return {
-      n, kind, sceneKind, worldWidth: SN.sceneAssets[sceneKind].width || 2000, worldHeight: WORLD_H,
+      n, kind, sceneKind, worldWidth: fullW, worldHeight: WORLD_H,
+      viewSpan: { xMin, xMax },
       scenePal: n === 1 ? 5 : (Math.floor((n - 1) / PLAY_ROOM_ORDER.length) + n - 1) % 6,
       pal: (n * 5 + Math.floor((n - 1) / 5)) % 6, cats, total, items,
       cap: P.cap,

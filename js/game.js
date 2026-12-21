@@ -55,9 +55,7 @@
     over = false; paused = false; busy = 0; flights = 0; combo = 0; maxCombo = 0; lastHit = 0;
     inFlight.clear(); started = false; running = false; tAcc = 0; clearInterval(timerId);
     showTime(0); tutStep = 0; tutHide();
-    view.s = 1; view.x = 0; view.y = 0; applyView();
-    const focusX = SN.sceneAssets[lv.sceneKind].focusX;
-    if (Number.isFinite(focusX)) view.x = els.vp.clientWidth / 2 - focusX * els.world.offsetWidth;
+    view.s = 1; view.x = 0; view.y = 0; applyView(true);
     ptrs.clear(); pinch = null;
     const room = art.playRoom(lv.sceneKind, lv.scenePal);
     els.scr.style.setProperty('--wall', room.wall);
@@ -67,7 +65,7 @@
     [...E.items.values()].sort((a, b) => a.z - b.z).forEach((it, i) => els.items.appendChild(mkItem(it, 250 + i * 18)));
     refreshBlocked();
     for (let s = 0; s < 4; s++) setSlot(s, E.boxes[s], true);
-    renderTray(); renderBoost(); G.relabel(); G.applySettings(); applyView();
+    renderTray(); renderBoost(); G.relabel(); G.applySettings(); applyView(true);
     SN.app.updateCoins();
     SN.ads.newLevel();
     if (n === 1 && !store.d.tut.intro) {
@@ -137,12 +135,12 @@
       d.className = 'box' + (enter ? ' enter' : '');
       d.style.setProperty('--c', core.CATS[box.cat].color);
       d.style.setProperty('--d', slot * 90 + 'ms');
-      d.innerHTML = `<div class="b-in" aria-hidden="true"></div><div class="b-peek" aria-hidden="true"></div><div class="b-body"><i class="b-glint" aria-hidden="true"></i><div class="b-row">${catBadge(box.cat)}<b class="b-name"></b></div><span class="b-cnt" aria-live="polite"></span></div><div class="b-lid" aria-hidden="true"></div><div class="b-ok" aria-hidden="true">${icon('check')}</div>`;
+      d.innerHTML = `<div class="b-in" aria-hidden="true"></div><div class="b-peek" aria-hidden="true"></div><div class="b-body"><i class="b-glint" aria-hidden="true"></i><div class="b-ribbon" aria-hidden="true"><i class="b-rosette"></i></div><div class="b-row">${catBadge(box.cat)}<b class="b-name"></b></div><span class="b-cnt" aria-live="polite"></span></div><div class="b-lid" aria-hidden="true"></div><div class="b-ok" aria-hidden="true">${icon('check')}</div>`;
       host.appendChild(d);
       boxUI[slot] = { el: d, box, shown: 0, slot };
       boxText(boxUI[slot]);
     } else if (slot === 3 && E.slots < 4) {
-      host.innerHTML = `<button class="box locked">${icon('crate')}<span>${icon('coin')}${COST.box}</span></button>`;
+      host.innerHTML = `<button class="box locked"><i class="b-paw-clasp" aria-hidden="true"></i><span class="b-lock-price">${icon('coin')}${COST.box}</span></button>`;
     }
   }
   function boxText(ui) {
@@ -231,7 +229,7 @@
         const entering = content && !previous.has(String(it.id));
         const decoration = content ? ` data-item-id="${it.id}" style="--c:${core.CATS[it.cat].color}"` : '';
         h += `<div class="slot${content ? ' filled' : ''}${entering ? ' arrive' : ''}"${decoration}>${content}</div>`;
-      } else h += `<button class="slot lock">${icon('slotOpen')}<b>${COST.slot}</b></button>`;
+      } else h += `<button class="slot lock"><i class="slot-paw" aria-hidden="true"></i><b>${icon('coin')}${COST.slot}</b></button>`;
     }
     els.tray.innerHTML = h;
     els.tray.classList.toggle('warn', E.tray.length >= E.traySlots - 1 && E.tray.length > 0);
@@ -464,8 +462,8 @@
     if (!width || !height) return 1;
     return Math.min(1, Math.max(els.vp.clientWidth / width, els.vp.clientHeight / height));
   }
-  function applyView() {
-    if (!els) return;
+  function applyView(centerInit) {
+    if (!els || !lv) return;
     els.vp.style.top = '0px';
     const W = els.vp.clientWidth, H = els.vp.clientHeight;
     if (!W || !H) return;
@@ -474,14 +472,33 @@
     els.world.style.width = `${width}px`;
     els.world.style.height = `${height}px`;
     view.s = core.clamp(view.s, minZoom(), 2.6);
-    view.x = core.clamp(view.x, W - width * view.s, 0);
-    view.y = core.clamp(view.y, H - height * view.s, 0);
+    const scaledW = width * view.s;
+    const scaledH = height * view.s;
+    const span = lv.viewSpan || { xMin: 0, xMax: lv.worldWidth };
+    const spanLeftPx = (span.xMin / lv.worldWidth) * scaledW;
+    const spanRightPx = (span.xMax / lv.worldWidth) * scaledW;
+    const spanPx = spanRightPx - spanLeftPx;
+    if (centerInit === true) {
+      view.x = W / 2 - (spanLeftPx + spanRightPx) / 2;
+      view.y = (H - scaledH) / 2;
+    }
+    if (spanPx <= W + 2) {
+      view.x = W / 2 - (spanLeftPx + spanRightPx) / 2;
+    } else {
+      view.x = core.clamp(view.x, W - spanRightPx, -spanLeftPx);
+    }
+    view.y = core.clamp(view.y, H - scaledH, 0);
     els.world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`;
     els.scr.style.setProperty('--view-scale', view.s);
     const track = $('#pan-track');
-    const visible = W / (width * view.s);
-    track.style.setProperty('--visible', `${visible * 100}%`);
-    track.style.setProperty('--position', `${-view.x / (width * view.s) * 100}%`);
+    const scrollable = spanPx > W + 8;
+    track.style.opacity = scrollable ? '1' : '0';
+    if (scrollable) {
+      const visible = Math.min(1, W / spanPx);
+      const pos = core.clamp((-view.x - spanLeftPx) / spanPx, 0, 1 - visible);
+      track.style.setProperty('--visible', `${visible * 100}%`);
+      track.style.setProperty('--position', `${pos * 100}%`);
+    }
   }
   function revealItem(it) {
     if (!it) return;

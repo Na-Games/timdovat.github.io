@@ -65,7 +65,7 @@ class MainActivity : AppCompatActivity() {
             loadWithOverviewMode = true
             textZoom = 100
         }
-        web.setBackgroundColor(0xFFBFE6D2.toInt())
+        web.setBackgroundColor(0xFFFFDC8F.toInt())
         web.isHapticFeedbackEnabled = true
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =

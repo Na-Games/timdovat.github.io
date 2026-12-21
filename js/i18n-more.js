@@ -457,17 +457,21 @@
   }, ["Sabah çiyi", "Akçaağaç avlusu", "Deniz meltemi", "Fenerlerin altında", "Şeftali rengi gökler", "Lavanta yolu", "Kapıda kar", "Ateş böceği akşamı",
     "Kiraz çiçekleri", "Çatıda yağmur", "Nehir kıyısında", "Ay ışığında çatılar", "Uzun yaz günleri", "Mum ışığı", "Bulut bahçesi", "Fırtınadan sonra"]);
   const newLabels = {
-    fr: ['Sports', 'Légumes', 'Aliments', 'Boissons', 'Instruments', 'Salle de bain', 'Plage', 'Salle de musique'],
-    de: ['Sport', 'Gemüse', 'Lebensmittel', 'Getränke', 'Instrumente', 'Badezimmer', 'Strand', 'Musikzimmer'],
-    es: ['Deportes', 'Verduras', 'Alimentos', 'Bebidas', 'Instrumentos', 'Baño', 'Playa', 'Sala de música'],
-    pt: ['Esportes', 'Legumes', 'Alimentos', 'Bebidas', 'Instrumentos', 'Banheiro', 'Praia', 'Sala de música'],
-    nl: ['Sport', 'Groenten', 'Voedsel', 'Dranken', 'Instrumenten', 'Badkamer', 'Strand', 'Muziekkamer'],
-    id: ['Olahraga', 'Sayuran', 'Makanan', 'Minuman', 'Alat musik', 'Kamar mandi', 'Pantai', 'Ruang musik'],
-    ru: ['Спорт', 'Овощи', 'Еда', 'Напитки', 'Инструменты', 'Ванная', 'Пляж', 'Музыкальная комната'],
-    it: ['Sport', 'Verdure', 'Cibo', 'Bevande', 'Strumenti', 'Bagno', 'Spiaggia', 'Sala musica'],
-    tr: ['Spor', 'Sebzeler', 'Yiyecek', 'İçecekler', 'Çalgılar', 'Banyo', 'Plaj', 'Müzik odası'],
+    fr: ['Sports', 'Légumes', 'Aliments', 'Boissons', 'Instruments', 'Salle de bain', 'Plage', 'Salle de musique', 'Café', 'Atelier de couture', 'Atelier d\'art', 'Fleuriste', 'Salle de sport', 'Salle aquatique', 'Salon musical', 'Boutique de jouets', 'Cinéma maison', 'Salle des cadeaux', 'Cuisine du matin', 'Salon douillet'],
+    de: ['Sport', 'Gemüse', 'Lebensmittel', 'Getränke', 'Instrumente', 'Badezimmer', 'Strand', 'Musikzimmer', 'Café', 'Nähstudio', 'Kunstatelier', 'Blumenladen', 'Sportraum', 'Aquariumzimmer', 'Musik-Lounge', 'Spielzeugladen', 'Heimkino', 'Geschenkezimmer', 'Frühstücksküche', 'Gemütliches Wohnzimmer'],
+    es: ['Deportes', 'Verduras', 'Alimentos', 'Bebidas', 'Instrumentos', 'Baño', 'Playa', 'Sala de música', 'Cafetería', 'Taller de costura', 'Estudio de arte', 'Floristería', 'Sala de deportes', 'Sala acuática', 'Rincón musical', 'Tienda de juguetes', 'Cine en casa', 'Sala de regalos', 'Cocina de desayuno', 'Salón acogedor'],
+    pt: ['Esportes', 'Legumes', 'Alimentos', 'Bebidas', 'Instrumentos', 'Banheiro', 'Praia', 'Sala de música', 'Cafeteria', 'Ateliê de costura', 'Estúdio de arte', 'Floricultura', 'Sala de esportes', 'Sala aquática', 'Cantinho musical', 'Loja de brinquedos', 'Cinema em casa', 'Sala de presentes', 'Cozinha do café', 'Sala aconchegante'],
+    nl: ['Sport', 'Groenten', 'Voedsel', 'Dranken', 'Instrumenten', 'Badkamer', 'Strand', 'Muziekkamer', 'Koffiebar', 'Naaiatelier', 'Kunstatelier', 'Bloemenwinkel', 'Sportkamer', 'Aquariumkamer', 'Muzieklounge', 'Speelgoedwinkel', 'Thuisbioscoop', 'Cadeaukamer', 'Ontbijtkeuken', 'Knusse woonkamer'],
+    id: ['Olahraga', 'Sayuran', 'Makanan', 'Minuman', 'Alat musik', 'Kamar mandi', 'Pantai', 'Ruang musik', 'Kedai kopi', 'Ruang jahit', 'Ruang lukis', 'Toko bunga', 'Ruang olahraga', 'Ruang akuarium', 'Pojok musik', 'Toko mainan', 'Bioskop rumah', 'Ruang kado', 'Dapur sarapan', 'Ruang tamu hangat'],
+    ru: ['Спорт', 'Овощи', 'Еда', 'Напитки', 'Инструменты', 'Ванная', 'Пляж', 'Музыкальная комната', 'Кофейня', 'Швейная студия', 'Художественная студия', 'Цветочная лавка', 'Спортзал', 'Аквариумная', 'Музыкальная гостиная', 'Магазин игрушек', 'Домашний кинотеатр', 'Комната подарков', 'Кухня для завтрака', 'Уютная гостиная'],
+    it: ['Sport', 'Verdure', 'Cibo', 'Bevande', 'Strumenti', 'Bagno', 'Spiaggia', 'Sala musica', 'Caffetteria', 'Sartoria', 'Atelier d\'arte', 'Fioraio', 'Sala sport', 'Sala acquatica', 'Salotto musicale', 'Negozio di giocattoli', 'Cinema in casa', 'Stanza dei regali', 'Cucina colazione', 'Salotto accogliente'],
+    tr: ['Spor', 'Sebzeler', 'Yiyecek', 'İçecekler', 'Çalgılar', 'Banyo', 'Plaj', 'Müzik odası', 'Kafe', 'Dikiş atölyesi', 'Resim atölyesi', 'Çiçekçi', 'Spor odası', 'Akvaryum odası', 'Müzik köşesi', 'Oyuncak dükkânı', 'Ev sineması', 'Hediye odası', 'Kahvaltı mutfağı', 'Sıcak oturma odası'],
   };
-  const keys = ['c_sports', 'c_vegetables', 'c_food', 'c_drinks', 'c_music', 'r_bathroom', 'r_beach', 'r_musicroom'];
+  const keys = [
+    'c_sports', 'c_vegetables', 'c_food', 'c_drinks', 'c_music',
+    'r_bathroom', 'r_beach', 'r_musicroom', 'r_cafe', 'r_sewingroom', 'r_artroom', 'r_florist', 'r_sportsroom', 'r_aquarium',
+    'r_musicden', 'r_toyshop', 'r_cinema', 'r_giftroom', 'r_breakfast', 'r_livingroom',
+  ];
   for (const [lang, labels] of Object.entries(newLabels)) {
     Object.assign(window.SN.i18n.extra[lang], Object.fromEntries(keys.map((key, index) => [key, labels[index]])));
   }

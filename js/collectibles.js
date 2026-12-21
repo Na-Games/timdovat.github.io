@@ -47,7 +47,7 @@
   add('balloon','toys',(a,b)=>[R(48,52,3,42,1,b),P([[50,52],[43,64],[57,64]],b),E(50,36,25,30,a),E(40,24,5,9,cream)]);
   add('skirt','clothes',(a,b)=>[P([[31,18],[69,18],[94,79],[77,87],[50,83],[23,87],[6,79]],a),R(29,15,42,13,4,b),P([[39,29],[31,82],[43,83]],b),P([[61,29],[57,83],[69,83]],b)]);
   add('trousers','clothes',(a,b)=>[P([[23,12],[77,12],[83,88],[57,91],[50,48],[43,91],[17,88]],a),R(24,12,52,12,3,b),R(34,28,12,14,3,b),R(55,28,12,14,3,b)]);
-  add('hanger','accs',(a,b)=>[E(50,23,10,12,b),E(50,23,6,8,cream),P([[50,30],[94,60],[91,69],[9,69],[6,60]],a),P([[50,41],[78,60],[22,60]],cream)]);
+  add('hanger','homeware',(a,b)=>[E(50,23,10,12,b),E(50,23,6,8,cream),P([[50,30],[94,60],[91,69],[9,69],[6,60]],a),P([[50,41],[78,60],[22,60]],cream)]);
   add('belt','accs',(a,b)=>[E(50,52,37,27,b),E(50,52,25,16,a),R(58,39,27,24,4,metal),R(64,44,15,14,2,b)]);
   add('scarf','clothes',(a,b)=>[R(21,9,33,75,8,a),R(50,31,30,58,7,b),R(21,24,33,5,2,cream),R(21,65,33,5,2,b),R(50,74,30,5,2,cream)]);
   add('lipstick','care',(a,b)=>[R(36,39,30,49,5,b),R(39,29,24,19,3,metal),P([[42,31],[42,16],[59,8],[59,31]],'#e67580'),R(38,67,26,6,2,cream)]);
@@ -68,12 +68,12 @@
   add('fish','snacks',(a,b)=>[P([[69,51],[92,28],[92,75]],b),E(44,51,34,23,a),E(23,45,4,4,dark),P([[40,50],[58,36],[58,65]],b)]);
   add('shrimp','snacks',(a,b)=>[E(42,37,25,22,'#ef977d'),E(52,53,24,21,'#f4ad89'),E(61,68,20,15,'#ed9875'),P([[71,66],[92,58],[89,87],[69,77]],'#ef977d'),E(25,33,4,4,dark)]);
   add('steak','snacks',(a,b)=>[E(50,52,39,31,cream),E(50,52,33,26,'#ca7564'),E(48,49,13,10,'#f4b5a0'),E(48,49,7,5,'#ca7564')]);
-  add('spiceJar','homeware',jar); add('salt','homeware',(a,b)=>[R(31,34,38,54,9,cream),R(29,19,42,19,5,metal),...Array.from({length:3},(_,i)=>E(39+i*11,27,2,2,dark)),R(36,49,28,18,3,a)]);
+  add('spiceJar','food',jar); add('salt','food',(a,b)=>[R(31,34,38,54,9,cream),R(29,19,42,19,5,metal),...Array.from({length:3},(_,i)=>E(39+i*11,27,2,2,dark)),R(36,49,28,18,3,a)]);
   add('saucepan','homeware',(a,b)=>[R(9,47,82,11,4,b),R(24,37,46,40,9,a),E(47,37,23,9,metal),E(47,37,17,5,dark)]);
   add('cuttingBoard','homeware',(a,b)=>[R(19,16,62,72,10,'#dca56e'),E(50,25,6,5,cream),R(29,40,42,33,5,'#efc48b')]);
   add('spoon','homeware',(a,b)=>[R(44,38,12,51,6,b),E(50,28,16,22,metal),E(50,25,10,15,cream)]);
   add('knife','homeware',(a,b)=>[R(43,51,14,39,5,b),P([[43,55],[42,10],[62,13],[62,43],[52,55]],metal)]);
-  add('bowl','cups',(a,b)=>[E(50,42,38,20,b),P([[12,42],[88,42],[72,77],[28,77]],a),E(50,42,38,16,cream),E(50,42,29,10,b)]);
+  add('bowl','homeware',(a,b)=>[E(50,42,38,20,b),P([[12,42],[88,42],[72,77],[28,77]],a),E(50,42,38,16,cream),E(50,42,29,10,b)]);
   add('microwave','homeware',(a,b)=>[R(7,24,86,54,9,a),R(13,31,54,39,5,dark),R(19,37,42,27,3,metal),R(72,33,12,12,2,cream),E(78,60,6,6,b)]);
   add('oven','homeware',(a,b)=>[R(17,13,66,77,7,a),R(23,38,54,43,5,dark),R(28,45,44,29,4,metal),R(28,32,44,5,2,b),...Array.from({length:3},(_,i)=>E(33+i*17,24,5,5,cream))]);
   add('remote','gadgets',(a,b)=>[R(32,8,36,84,10,b),E(50,23,7,7,a),...Array.from({length:9},(_,i)=>E(40+(i%3)*10,42+Math.floor(i/3)*13,3,4,cream))]);
@@ -82,15 +82,15 @@
   add('drum','toys',(a,b)=>[R(20,34,60,43,4,a),E(50,77,30,10,b),E(50,34,30,13,cream),R(26,38,5,36,2,b),R(69,38,5,36,2,b)]);
   add('flute','toys',(a,b)=>[R(7,42,86,15,5,metal),R(7,41,15,17,3,b),...Array.from({length:6},(_,i)=>E(30+i*10,49,3,3,dark))]);
   add('dumbbell','toys',(a,b)=>[R(14,43,72,14,5,metal),R(10,26,21,48,6,a),R(36,34,7,32,3,b),R(69,26,21,48,6,a)]);
-  add('tent','linens',(a,b)=>[P([[5,81],[47,13],[95,81]],a),P([[47,20],[76,81],[24,81]],b),P([[47,35],[65,81],[35,81]],cream)]);
+  add('tent','tools',(a,b)=>[P([[5,81],[47,13],[95,81]],a),P([[47,20],[76,81],[24,81]],b),P([[47,35],[65,81],[35,81]],cream)]);
   add('firstAid','care',(a,b)=>[R(12,31,76,54,9,cream),R(35,15,30,18,4,b),R(43,42,14,32,2,'#e77775'),R(34,51,32,14,2,'#e77775')]);
   add('paperRoll','care',(a,b)=>[R(24,28,52,54,8,cream),E(50,28,26,12,'#fff8e8'),E(50,28,11,6,'#be9267'),R(59,45,25,39,3,cream)]);
-  add('cardboardBox','homeware',box); add('giftBox','homeware',(a,b)=>box(a,b).concat(R(52,45,10,37,2,b),E(46,26,13,8,b),E(66,20,13,8,b)));
+  add('cardboardBox','homeware',box); add('giftBox','accs',(a,b)=>box(a,b).concat(R(52,45,10,37,2,b),E(46,26,13,8,b),E(66,20,13,8,b)));
   add('gloves','clothes',(a,b)=>[E(35,56,19,25,a),E(16,45,8,13,a),R(23,70,24,20,4,b),E(71,46,18,25,b),E(88,35,8,13,b),R(59,61,24,20,4,a)]);
   add('hairCurler','care',(a,b)=>[R(13,42,42,17,6,b),R(50,45,39,11,4,metal),R(49,38,34,8,3,a),R(81,41,9,20,4,b),E(24,50,4,4,cream)]);
   add('hairDryer','care',(a,b)=>[R(23,24,48,32,12,a),P([[66,28],[92,23],[92,55],[66,50]],b),P([[36,51],[57,52],[49,87],[34,86]],b),E(24,40,12,15,metal),E(24,40,6,9,dark)]);
   add('comb','care',(a,b)=>[R(8,31,84,13,5,a),...Array.from({length:10},(_,i)=>R(10+i*8,40,4,32,2,b))]);
-  add('sponge','care',(a,b)=>[R(12,30,76,47,13,a),R(13,62,74,16,5,b),...Array.from({length:7},(_,i)=>E(26+i*9,42+(i%2)*9,2,2,cream))]);
+  add('sponge','homeware',(a,b)=>[R(12,30,76,47,13,a),R(13,62,74,16,5,b),...Array.from({length:7},(_,i)=>E(26+i*9,42+(i%2)*9,2,2,cream))]);
   add('bucket','homeware',(a,b)=>[E(50,42,27,29,b),E(50,42,22,24,cream),P([[19,37],[81,37],[72,86],[28,86]],a),E(50,37,32,11,b),E(50,36,24,6,cream)]);
   add('waterJug','cups',(a,b)=>[R(31,23,44,66,13,a),E(76,48,15,20,b),E(76,48,8,12,cream),R(39,10,28,19,4,b),R(36,45,34,25,4,cream)]);
   add('glass','cups',(a,b)=>[P([[27,17],[73,17],[64,86],[36,86]],'#c8e5e8'),P([[32,42],[68,42],[62,82],[38,82]],a),E(50,17,23,7,metal),R(35,27,5,42,2,cream)]);
@@ -98,12 +98,12 @@
   add('fork','homeware',(a,b)=>[R(44,42,12,48,5,b),R(35,28,30,20,8,metal),...Array.from({length:4},(_,i)=>R(35+i*9,10,4,25,2,metal))]);
   add('cooktop','homeware',(a,b)=>[R(8,25,84,55,8,dark),E(29,50,15,15,a),E(29,50,11,11,dark),E(70,50,15,15,a),E(70,50,11,11,dark),R(40,69,20,4,2,metal)]);
   add('beachBag','accs',(a,b)=>[E(50,33,24,25,b),E(50,33,17,18,cream),P([[19,35],[81,35],[71,88],[29,88]],a),R(25,48,50,7,2,cream),R(30,66,40,6,2,b)]);
-  add('swimRing','toys',(a,b)=>[E(50,52,40,35,a),E(50,52,20,16,cream),R(44,17,12,17,4,b),R(44,70,12,17,4,b),R(10,45,20,12,4,b),R(70,45,20,12,4,b)]);
+  add('swimRing','sports',(a,b)=>[E(50,52,40,35,a),E(50,52,20,16,cream),R(44,17,12,17,4,b),R(44,70,12,17,4,b),R(10,45,20,12,4,b),R(70,45,20,12,4,b)]);
   add('iceCream','snacks',(a,b)=>[P([[27,45],[73,45],[50,93]],'#d9a05e'),E(50,33,26,25,a),E(40,24,9,7,cream),R(39,57,22,4,2,b),R(44,69,12,4,2,b)]);
   add('pizza','snacks',(a,b)=>[P([[14,15],[86,15],[50,90]],'#d6a062'),P([[21,23],[79,23],[50,82]],'#f6d36b'),...[[38,35],[62,35],[50,56]].map(([x,y])=>E(x,y,7,7,'#dc7862'))]);
   add('rice','snacks',(a,b)=>[E(50,37,34,22,cream),P([[12,40],[88,40],[69,80],[31,80]],a),E(50,40,37,14,'#fff8e7'),R(27,61,46,6,2,b)]);
-  add('yogurt','cups',(a,b)=>[P([[26,25],[74,25],[65,85],[35,85]],cream),E(50,25,28,8,a),R(34,43,32,26,4,a),E(50,55,8,8,b)]);
-  add('teaBox','homeware',box);
+  add('yogurt','snacks',(a,b)=>[P([[26,25],[74,25],[65,85],[35,85]],cream),E(50,25,28,8,a),R(34,43,32,26,4,a),E(50,55,8,8,b)]);
+  add('teaBox','drinks',box);
   add('flashlight','tools',(a,b)=>[R(32,37,36,50,7,a),P([[24,18],[76,18],[68,40],[32,40]],b),E(50,18,26,8,metal),R(42,48,16,11,3,cream)]);
   add('paperStack','stationery',(a,b)=>[R(25,19,54,67,3,b),R(20,14,54,67,3,cream),...Array.from({length:6},(_,i)=>R(29,28+i*7,35,2,1,a))]);
   add('marker','stationery',(a,b)=>[R(38,22,24,66,6,a),R(37,9,26,26,4,b),R(41,55,18,15,3,cream)]);
@@ -124,8 +124,8 @@
   add('broccoli','vegetables',(a,b)=>[R(43,45,16,42,5,green),E(50,36,24,26,green),E(28,40,18,20,'#6db760'),E(72,40,18,20,'#6db760')]);
   add('corn','vegetables',(a,b)=>[E(50,44,19,35,'#edcb63'),P([[20,39],[48,58],[60,91],[35,74]],green),P([[78,32],[55,58],[48,90],[72,68]],'#97bc61')]);
   add('birthdayCake','snacks',(a,b)=>[R(14,43,72,38,8,a),E(50,43,36,13,cream),R(46,15,8,27,3,b),E(50,12,5,9,'#ffd565'),R(18,66,64,6,2,b)]);
-  add('cookingOil','homeware',(a,b)=>bottle('#e6c567',green));
-  add('pepper','homeware',(a,b)=>jar('#b98563',metal));
+  add('cookingOil','food',(a,b)=>bottle('#e6c567',green));
+  add('pepper','food',(a,b)=>jar('#b98563',metal));
   add('sausage','food',(a,b)=>[E(50,53,37,15,'#cf8a6f'),P([[13,53],[5,42],[5,64]],'#b97259'),P([[87,53],[95,42],[95,64]],'#b97259')]);
   add('hairBow','accs',(a,b)=>[P([[50,44],[14,20],[13,71],[50,54]],a),P([[50,44],[86,20],[87,71],[50,54]],a),E(50,49,11,13,b)]);
   add('earrings','accs',(a,b)=>[E(28,28,6,7,a),E(72,28,6,7,a),E(28,55,16,23,a),E(72,55,16,23,a),E(28,55,10,16,cream),E(72,55,10,16,cream)]);
@@ -137,7 +137,7 @@
   add('unicorn','toys',(a,b)=>[E(47,66,30,21,cream),E(66,36,21,23,cream),P([[59,18],[67,2],[73,21]],a),E(79,40,9,11,a),R(24,72,10,19,4,a),R(61,72,10,19,4,a),E(69,31,3,4,dark)]);
   add('pancakes','food',(a,b)=>[E(50,77,40,11,cream),R(20,45,60,30,10,'#e8b779'),E(50,46,30,10,'#f5d296'),R(41,35,18,13,3,'#f7dc7e')]);
   add('strawberryTart','snacks',(a,b)=>[E(50,70,37,18,'#dca477'),R(16,44,68,24,8,pink),E(50,44,34,13,cream),E(50,32,11,13,'#df887d'),P([[42,22],[50,16],[58,22]],green)]);
-  add('picnicBasket','accs',(a,b)=>[E(50,34,24,25,b),E(50,34,17,18,cream),R(15,38,70,48,12,a),R(20,49,60,7,2,b),R(20,66,60,7,2,b)]);
+  add('picnicBasket','homeware',(a,b)=>[E(50,34,24,25,b),E(50,34,17,18,cream),R(15,38,70,48,12,a),R(20,49,60,7,2,b),R(20,66,60,7,2,b)]);
   add('campThermos','cups',(a,b)=>[R(31,18,38,70,10,metal),R(31,10,38,19,5,b),R(33,40,34,29,5,a)]);
   add('badmintonRacket','sports',(a,b)=>[R(46,52,8,37,4,b),E(50,30,23,27,a),E(50,30,17,21,cream),R(36,28,28,3,1,b),R(48,12,3,36,1,b)]);
   add('baseballGlove','sports',(a,b)=>[E(50,58,32,28,a),R(24,15,12,43,6,b),R(39,9,12,46,6,a),R(54,14,12,43,6,b),R(69,25,12,38,6,a),E(50,62,16,13,b)]);
@@ -148,7 +148,7 @@
   add('sewingTin','homeware',(a,b)=>[R(16,35,68,39,10,a),E(50,35,34,15,b),E(50,30,19,7,cream)]);
   add('pruningShears','tools',(a,b)=>[P([[42,47],[30,8],[43,9],[55,43]],metal),P([[55,46],[73,11],[80,16],[65,52]],metal),E(33,72,16,19,a),E(67,72,16,19,b),E(33,72,8,11,cream),E(67,72,8,11,cream)]);
   const additions={
-    espressoCup:['cups','bowl'],coffeeGrinder:['homeware','spiceJar'],coffeeBeans:['snacks','teaBox'],macaron:['snacks','birthdayCake'],
+    espressoCup:['cups','bowl'],coffeeGrinder:['homeware','spiceJar'],coffeeBeans:['drinks','teaBox'],macaron:['snacks','birthdayCake'],
     fruitTea:['drinks','glass'],toast:['food','rice'],sewingMachine:['homeware','microwave'],threadSpool:['tools','fabricRoll'],
     pinCushion:['tools','sewingTin'],fabricScissors:['tools','pruningShears'],measuringTape:['tools','scarf'],thimble:['tools','bucket'],
     watercolorBox:['stationery','giftBox'],sketchbook:['books','paperStack'],paintPalette:['stationery','cuttingBoard'],easel:['stationery','table'],
@@ -157,7 +157,7 @@
     fishBowl:['animals','waterJug'],shell:['accs','ribbon'],coral:['plants','lavenderPot'],fishNet:['tools','badmintonRacket'],
     croissantSandwich:['food','pancakes'],waffle:['snacks','pancakes'],berryJam:['food','spiceJar'],honeyJar:['food','spiceJar'],
     violin:['music','guitar'],trumpet:['music','flute'],tambourine:['music','drum'],musicBook:['books','paperStack'],
-    readingLamp:['furniture','candle'],bookmark:['books','ribbon'],binoculars:['gadgets','camcorder'],compass:['tools','sewingTin'],
+    readingLamp:['furniture','candle'],bookmark:['books','ribbon'],binoculars:['tools','camcorder'],compass:['tools','sewingTin'],
     sleepingBag:['linens','fabricRoll'],campStove:['homeware','cooktop'],winterCoat:['clothes','scarf'],sunDress:['clothes','skirt'],
     travelSuitcase:['accs','picnicBasket'],hairStraightener:['care','hairCurler'],faceCream:['care','perfume'],laundryPeg:['homeware','hairClip']
   };
@@ -166,7 +166,7 @@
     sports:['soccer','basketball','dumbbell'],
     vegetables:['carrot','tomato','mushroom'],
     food:['cheese','sushi','fish','shrimp','steak','pizza','rice'],
-    drinks:['milk','soda','yogurt'],
+    drinks:['milk','soda'],
     music:['guitar','drum','flute'],
   })) for(const name of names) catalog[name].cat=category;
 })(typeof window!=='undefined'?window:globalThis);

@@ -220,10 +220,10 @@
     const width=family.width||2000;
     family.surfaces.push(plane('foreground floor',[[160,1420],[width-160,1420],[width-130,1470],[130,1470]],140));
   }
-  const groups={home:['study','bedroom','studio'],wardrobe:['wardrobe'],library:['library'],musicroom:['musicroom'],
+  const groups={home:['livingroom'],wardrobe:['wardrobe'],library:['library'],musicroom:['musicroom'],
     kitchen:['kitchen'],bakery:['bakery'],toyroom:['playroom','petroom'],
-    bathroom:['bathroom','laundry'],garden:['garden','greenhouse','market'],
-    workshop:['garage','workshop'],campsite:['campsite'],beach:['beach'],cafe:['cafe'],sewingroom:['sewingroom'],artroom:['artroom'],
+    bathroom:['bathroom','laundry'],garden:['garden'],
+    workshop:['workshop'],campsite:['campsite'],beach:['beach'],cafe:['cafe'],sewingroom:['sewingroom'],artroom:['artroom'],
     florist:['florist'],sportsroom:['sportsroom'],aquarium:['aquarium']};
   SN.sceneAssets={};
   for(const [family,kinds] of Object.entries(groups))for(const kind of kinds)SN.sceneAssets[kind]=families[family];

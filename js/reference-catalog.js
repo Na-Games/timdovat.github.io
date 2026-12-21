@@ -3,22 +3,22 @@
   'use strict';
   const SN=root.SN=root.SN||{};
   const sheets=[
-    {file:"assets/objects-reference-1.webp",cols:6,rows:4,items:[
+    {file:"assets/objects-reference-1.png",cols:6,rows:4,items:[
       ["riceCookerFloral","homeware","microwave",1.08],
       ["saucepanMint","homeware","saucepan",1.03],
       ["stockpotIvory","homeware","saucepan",1.05],
       ["colanderSky","homeware","bowl",1],
       ["bakingTray","homeware","saucepan",1.1],
-      ["ovenMittGingham","linens","gloves",0.95],
+      ["ovenMittGingham","homeware","gloves",0.95],
       ["floralApron","clothes","skirt",1.05],
-      ["dishclothLeaf","linens","fabricRoll",1],
+      ["dishclothLeaf","homeware","fabricRoll",1],
       ["chopstickRest","homeware","spoon",0.92],
       ["woodenSpatula","homeware","spoon",1.08],
       ["dragonFruitSlice","fruit","tomato",0.94],
       ["dumplingBasket","food","bowl",1.06],
       ["popcornTub","snacks","teaBox",1],
-      ["ticketPair","stationery","paperStack",0.9],
-      ["movieReel","gadgets","camcorder",1],
+      ["ticketPair","accs","paperStack",0.9],
+      ["movieReel","photos","camcorder",1],
       ["sodaCupLid","drinks","soda",1.03],
       ["cinemaGlasses","accs","picnicBasket",1],
       ["candyCarton","snacks","teaBox",0.96],
@@ -29,12 +29,12 @@
       ["vinylRecord","music","drum",0.98],
       ["harmonica","music","flute",1]
     ]},
-    {file:"assets/objects-reference-2.webp",cols:6,rows:4,items:[
-      ["petCarrierBlue","accs","travelSuitcase",1.12],
-      ["petCarrierPink","accs","travelSuitcase",1.12],
-      ["pawFoodBag","homeware","teaBox",1.02],
+    {file:"assets/objects-reference-2.png",cols:6,rows:4,items:[
+      ["petCarrierBlue","homeware","travelSuitcase",1.12],
+      ["petCarrierPink","homeware","travelSuitcase",1.12],
+      ["pawFoodBag","food","teaBox",1.02],
       ["catFoodTin","food","spiceJar",0.92],
-      ["petBowlPaw","cups","bowl",0.94],
+      ["petBowlPaw","homeware","bowl",0.94],
       ["petBrushWood","care","handWash",1],
       ["groomingBottle","care","handWash",1.02],
       ["featherWand","toys","flute",1.13],
@@ -51,11 +51,11 @@
       ["giftRibbonSpool","accs","ribbon",0.94],
       ["giftBagStar","accs","picnicBasket",1.05],
       ["snowGlobe","toys","waterJug",1.05],
-      ["holidayStocking","linens","fabricRoll",1.04],
+      ["holidayStocking","accs","fabricRoll",1.04],
       ["gingerbreadHouse","snacks","birthdayCake",1.08],
       ["bellOrnament","accs","earrings",0.96]
     ]},
-    {file:"assets/objects-reference-3.webp",cols:6,rows:4,items:[
+    {file:"assets/objects-reference-3.png",cols:6,rows:4,items:[
       ["daisyJournal","books","paperStack",1.02],
       ["planetNotebook","books","paperStack",1.02],
       ["bookStackRibbon","books","paperStack",1.08],
@@ -68,11 +68,11 @@
       ["ankleSockPair","clothes","skirt",1],
       ["flowerSlippers","shoes","rainBoots",1.03],
       ["sunhatRibbon","hats","ballCap",1.07],
-      ["laundryHamperWicker","linens","fabricRoll",1.1],
-      ["detergentPouch","care","handWash",1.02],
+      ["laundryHamperWicker","homeware","fabricRoll",1.1],
+      ["detergentPouch","homeware","handWash",1.02],
       ["ironSteam","homeware","hairCurler",1.03],
-      ["lintRoller","care","handWash",1.05],
-      ["sprayBottleMint","care","plantSprayer",1.03],
+      ["lintRoller","homeware","handWash",1.05],
+      ["sprayBottleMint","homeware","plantSprayer",1.03],
       ["towelStackPastel","linens","fabricRoll",1.08],
       ["miniDeskFan","gadgets","camcorder",1.06],
       ["alarmClockCat","homeware","readingLamp",1.01],
@@ -80,10 +80,28 @@
       ["perfumeBow","care","perfume",1],
       ["lipBalmTube","care","lipstick",0.97],
       ["hairClawDaisy","accs","hairClip",1]
+    ]},
+    {file:"assets/objects-12.png",cols:4,rows:4,items:[
+      ["terrariumJar","plants","plantPot",1.06],
+      ["ceramicMister","tools","plantSprayer",1.02],
+      ["harvestBasket","homeware","picnicBasket",1.08],
+      ["jadeBonsai","plants","plantPot",1.06],
+      ["redToolbox","tools","medicineBox",1.1],
+      ["bikeHelmet","hats","ballCap",1.04],
+      ["brassPadlock","tools","flashlight",0.94],
+      ["bikeAirPump","tools","flashlight",1.12],
+      ["marketScale","homeware","readingLamp",1.08],
+      ["marketTote","accs","picnicBasket",1.06],
+      ["goudaWheel","food","cheese",1.02],
+      ["appleCrate","fruit","picnicBasket",1.08],
+      ["instantCamera","gadgets","camcorder",1.05],
+      ["ringLight","gadgets","readingLamp",1.12],
+      ["swatchFan","stationery","paperStack",1],
+      ["markerCup","stationery","marker",1.02]
     ]}
   ];
   const preferences={
-    "study":["daisyJournal","planetNotebook","bookStackRibbon","pencilCaseFloral","stickyNotePad","glueStickBlue","miniDeskFan","alarmClockCat","foldedCardigan"],
+    "study":["daisyJournal","planetNotebook","bookStackRibbon","pencilCaseFloral","stickyNotePad","glueStickBlue","miniDeskFan","alarmClockCat","foldedCardigan","markerCup","swatchFan"],
     "bedroom":["foldedCardigan","pleatedSkirtLilac","pajamaSet","ankleSockPair","flowerSlippers","sunhatRibbon","jewelryBoxVelvet","perfumeBow","lipBalmTube","hairClawDaisy","towelStackPastel"],
     "laundry":["laundryHamperWicker","detergentPouch","ironSteam","lintRoller","sprayBottleMint","towelStackPastel","foldedCardigan","pajamaSet","ankleSockPair","floralApron","dishclothLeaf"],
     "petroom":["petCarrierBlue","petCarrierPink","pawFoodBag","catFoodTin","petBowlPaw","petBrushWood","groomingBottle","featherWand","yarnBallPastel","toyMouse","petTreatJar","pawTote"],
@@ -94,7 +112,12 @@
     "breakfast":["riceCookerFloral","saucepanMint","stockpotIvory","colanderSky","bakingTray","ovenMittGingham","floralApron","dishclothLeaf","chopstickRest","woodenSpatula","dragonFruitSlice","dumplingBasket"],
     "kitchen":["riceCookerFloral","saucepanMint","stockpotIvory","colanderSky","bakingTray","ovenMittGingham","floralApron","dishclothLeaf","chopstickRest","woodenSpatula","dragonFruitSlice","dumplingBasket"],
     "musicroom":["electricGuitar","miniKeyboard","headphoneCase","metronome","vinylRecord","harmonica","planetNotebook","bookStackRibbon","frogPlush","whalePlush"],
-    "playroom":["whalePlush","frogPlush","elephantPlush","stackingRings","toyRobot","woodenBlocks","toyMouse","yarnBallPastel","giftBagStar","snowGlobe"]
+    "playroom":["whalePlush","frogPlush","elephantPlush","stackingRings","toyRobot","woodenBlocks","toyMouse","yarnBallPastel","giftBagStar","snowGlobe"],
+    "greenhouse":["terrariumJar","ceramicMister","harvestBasket","jadeBonsai","sunhatRibbon","sprayBottleMint"],
+    "garage":["redToolbox","bikeHelmet","brassPadlock","bikeAirPump","miniDeskFan"],
+    "market":["marketScale","marketTote","goudaWheel","appleCrate","harvestBasket","dragonFruitSlice"],
+    "studio":["instantCamera","ringLight","swatchFan","markerCup","daisyJournal","pencilCaseFloral","headphoneCase"],
+    "livingroom":["bookStackRibbon","terrariumJar","jadeBonsai","alarmClockCat","foldedCardigan","towelStackPastel","instantCamera"]
   };
   SN.referenceItems={};
   for(const sheet of sheets){

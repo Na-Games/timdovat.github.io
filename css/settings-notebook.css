@@ -61,3 +61,115 @@
 @keyframes notebook-open{from{opacity:.5;translate:0 3cqw;rotate:-1deg}to{opacity:1;translate:0 0;rotate:0deg}}
 .calm .settings .m-card,.calm .settings .sw,.calm .settings .sw>i,.calm .settings .tg i{animation:none;transition:none}
 @media(prefers-reduced-motion:reduce){.settings.on .m-card,.settings .sw,.settings .sw>i,.settings .tg i{animation:none;transition:none}}
+
+/* ---------- Hộp thoại Cách chơi (Visual Storybook Guide) ---------- */
+.howto{
+  --how-cover:color-mix(in srgb,var(--head) 75%,var(--paper));
+  --how-edge:color-mix(in srgb,var(--head) 50%,#7f5639);
+  --how-shadow:color-mix(in srgb,var(--how-edge) 70%,#4f3124);
+}
+.howto .m-card{
+  width:91cqw;max-height:92%;overflow:visible;
+  padding:2cqw;
+  border:.48cqw solid var(--how-edge);border-radius:6.2cqw;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--how-cover) 76%,#fff),var(--how-cover) 55%,color-mix(in srgb,var(--how-cover) 85%,var(--how-edge)));
+  box-shadow:inset 0 .5cqw 0 #fff9,0 1.2cqw 0 var(--how-shadow),0 4cqw 9cqw #281b2f66;
+}
+.howto .m-card::before{
+  content:"";position:absolute;inset:.95cqw;
+  border:.22cqw dashed color-mix(in srgb,var(--paper) 90%,#fff);
+  border-radius:5.2cqw;pointer-events:none;z-index:2;opacity:.85;
+}
+.howto .m-head{
+  padding:4.8cqw 11cqw 3.2cqw;
+  border:.28cqw solid color-mix(in srgb,var(--how-edge) 45%,transparent);border-bottom:0;
+  border-radius:4.3cqw 4.3cqw 0 0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--head) 68%,#fff),var(--head));
+  box-shadow:inset 0 .4cqw 0 #fff7;
+}
+.howto .m-head .ttl{font-size:6.8cqw}
+.howto .m-x{
+  right:2.8cqw;width:7.4cqw;height:7.4cqw;
+  display:grid;place-items:center;
+  border:.32cqw solid var(--how-edge);border-radius:50%;
+  background:linear-gradient(var(--paper),var(--paper2));
+  color:var(--ink);font-size:4.4cqw;filter:none;
+  box-shadow:inset 0 0 0 .35cqw var(--paper),0 .45cqw 0 #0003;
+}
+.howto .m-body{
+  position:relative;
+  padding:3cqw 3.2cqw 3.6cqw;
+  border:.28cqw solid color-mix(in srgb,var(--how-edge) 45%,transparent);border-top:0;
+  border-radius:0 0 4.3cqw 4.3cqw;
+  background:linear-gradient(180deg,#fffdf6,var(--paper));
+  scrollbar-width:thin;scrollbar-color:var(--how-edge) transparent;
+}
+.howto-cat{
+  position:absolute;left:50%;top:-7.4cqw;width:15.5cqw;height:10.5cqw;
+  transform:translateX(-50%);z-index:5;pointer-events:none;
+  background:url('../assets/hud-cat-peek.png') center bottom/contain no-repeat;
+  filter:drop-shadow(0 .35cqw .25cqw #4b281038);
+}
+.how-cards{
+  list-style:none;margin:0;padding:0;
+  display:flex;flex-direction:column;gap:2.2cqw;
+  text-align:left;
+}
+.how-card{
+  display:flex;align-items:center;gap:3cqw;
+  padding:2.2cqw 2.8cqw 2.2cqw 2.2cqw;
+  border:.32cqw solid color-mix(in srgb,var(--how-edge) 42%,var(--paper2));
+  border-radius:3.6cqw;
+  background:linear-gradient(155deg,#ffffff,color-mix(in srgb,var(--paper) 88%,var(--head)));
+  box-shadow:inset 0 .35cqw 0 #fff,0 .5cqw 0 color-mix(in srgb,var(--how-edge) 26%,transparent),0 .8cqw 1.4cqw #4f311c14;
+  animation:how-pop .32s cubic-bezier(.22,1.25,.42,1) backwards;
+  animation-delay:calc(var(--hi,0) * 45ms);
+}
+.how-vis{
+  position:relative;flex:none;
+  width:15.5cqw;height:14.2cqw;
+  display:grid;place-items:center;
+  padding:1.4cqw;
+  border:.3cqw solid color-mix(in srgb,var(--how-edge) 40%,var(--paper2));
+  border-radius:2.8cqw;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--head) 22%,#fff),color-mix(in srgb,var(--sec) 18%,var(--paper)));
+  box-shadow:inset 0 .3cqw 0 #fff9;
+}
+.how-vis>svg{width:100%;height:100%;display:block}
+.how-num{
+  position:absolute;left:-1.5cqw;top:-1.5cqw;
+  width:5.4cqw;height:5.4cqw;
+  display:grid;place-items:center;
+  border:.35cqw solid var(--ink);border-radius:50%;
+  background:linear-gradient(180deg,#ffea96,#ffc84d);
+  color:#4f2c15;font-style:normal;font-size:3cqw;font-weight:900;line-height:1;
+  box-shadow:0 .3cqw 0 #0002;
+}
+.how-boost-icons{
+  display:grid;grid-template-columns:1fr 1fr;gap:.8cqw;
+  width:100%;height:100%;place-items:center;
+}
+.how-boost-icons span{
+  width:5.4cqw;height:5.4cqw;padding:.75cqw;
+  display:grid;place-items:center;
+  border:.26cqw solid #a97336;border-radius:50%;
+  background:linear-gradient(#fff8df,#f6cf84);
+  box-shadow:0 .22cqw 0 #8a562455;
+}
+.how-boost-icons span:last-child{grid-column:1/-1;margin-top:-.6cqw}
+.how-boost-icons .ic{width:100%;height:100%}
+.how-txt{flex:1;min-width:0}
+.how-txt p{margin:0;font-size:3.55cqw;font-weight:700;line-height:1.35;color:var(--ink)}
+.how-tags{display:flex;flex-wrap:wrap;gap:1.1cqw;margin-top:1.3cqw}
+.how-tags span{
+  padding:.35cqw 1.6cqw;
+  border:.22cqw solid color-mix(in srgb,var(--how-edge) 45%,transparent);
+  border-radius:999px;
+  background:color-mix(in srgb,var(--sec) 35%,var(--paper));
+  font-size:2.65cqw;font-weight:800;color:var(--ink);
+}
+.how-foot{margin-top:3.2cqw;padding-bottom:.8cqw}
+.how-foot .btn{min-height:12.2cqw}
+@keyframes how-pop{from{opacity:0;transform:translateY(2.2cqw) scale(.96)}to{opacity:1;transform:none}}
+.calm .how-card{animation:none}
+@media(prefers-reduced-motion:reduce){.how-card{animation:none}}

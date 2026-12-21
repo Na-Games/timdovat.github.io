@@ -216,8 +216,8 @@
     },
   };
   function room(kind, pal) {
-    if (SN.panorama) return playRoom(kind, pal).svg.replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
-    return `<svg viewBox="0 0 1000 1500" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">${ROOMS[kind](PALS[pal % PALS.length])}</svg>`;
+    if (SN.sceneAssets?.[kind]) return playRoom(kind, pal).svg.replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
+    return `<svg viewBox="0 0 1000 1500" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">${(ROOMS[kind] || ROOMS.study)(PALS[pal % PALS.length])}</svg>`;
   }
 
   const SCENE_COLORS = [
@@ -254,7 +254,7 @@
     }
     const [wall, wall2, wood, acc, acc2, sky] = SCENE_COLORS[pal % SCENE_COLORS.length];
     const palette = { wall, wall2, wood, acc, acc2, sky, wood2: '#99684d', floor: '#bf9876', floor2: '#a78162' };
-    const illustration = SN.panorama(kind, palette);
+    const illustration = SN.panorama ? SN.panorama(kind, palette) : (ROOMS[kind] || ROOMS.study)(PALS[pal % PALS.length]);
     const colors = [...new Set([...illustration.matchAll(/fill="(#[a-f\d]{6})"/gi)].map(match => match[1]))];
     const id = `room-${++roomSeq}`;
     const fills = new Map(colors.map((color, i) => [color, `${id}-${i}`]));

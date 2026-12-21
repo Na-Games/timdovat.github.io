@@ -383,8 +383,9 @@
     for (let i = 0; i < PER_AL; i++) {
       const n = p * PER_AL + i + 1, rec = store.d.levels[n], rot = ((n * 53) % 7) - 3;
       if (n > TOTAL) break;
-      if (rec) h += `<button class="ph" data-photo="${n}" style="rotate:${rot * 0.7}deg"><span class="ph-img">${art.room(kindOf(n), palOf(n))}</span><em>${n} · ${stars(rec.stars)}</em></button>`;
-      else h += `<button class="ph lock" data-photo="${n}" style="rotate:${rot * 0.7}deg"><span class="ph-img"><span>${ic('lock')}${t('locked')}</span></span><em>${n}</em></button>`;
+      const roomName = t('r_' + kindOf(n));
+      if (rec) h += `<button class="ph" data-photo="${n}" style="rotate:${rot * 0.7}deg"><span class="ph-img">${art.room(kindOf(n), palOf(n))}</span><span class="ph-cap"><b class="ph-name">${roomName}</b><em>${n} · ${stars(rec.stars)}</em></span></button>`;
+      else h += `<button class="ph lock" data-photo="${n}" style="rotate:${rot * 0.7}deg"><span class="ph-img"><span>${ic('lock')}${t('locked')}</span></span><span class="ph-cap"><b class="ph-name">${roomName}</b><em>${n}</em></span></button>`;
     }
     return h + '</div></div>';
   }
@@ -510,7 +511,35 @@
     return m;
   };
   function howModal() {
-    A.modal({ titleKey: 'howTo', html: `<ol class="how">${[1, 2, 3, 4, 5, 6].map((i) => `<li>${t('how' + i)}</li>`).join('')}</ol><div class="m-col"><button class="btn pri" data-close>${t('ok')}</button></div>` });
+    const HOW_ART = [
+      // 1. Chạm món đồ -> bay vào rương cùng loại
+      `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="31" y="28" width="27" height="24" rx="5" fill="#e5a65e" stroke="#6c4020" stroke-width="2.4"/><path d="M35 28c0-6 4-8 6-3m12 3c0-6-4-8-6-3" fill="#f6cf93" stroke="#6c4020" stroke-width="2.2" stroke-linejoin="round"/><rect x="35" y="34" width="19" height="8" rx="3" fill="#fffaf0" stroke="#6c4020" stroke-width="1.6"/><circle cx="15" cy="40" r="9.5" fill="#ef7e70" stroke="#6c4020" stroke-width="2.3"/><path d="M15 30c1-3 4-4 6-3" fill="none" stroke="#6db874" stroke-width="2.4" stroke-linecap="round"/><path d="M19 26q11-14 23-6" fill="none" stroke="#ff8f7a" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="4 3"/><path d="M39 14l5 6-7 1" fill="none" stroke="#ff8f7a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      // 2. Lấy đồ phía trên trước (trên sáng, dưới mờ bị đè)
+      `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="28" width="28" height="24" rx="6" fill="#c9c2d4" stroke="#7a6f8a" stroke-width="2.2" opacity=".75"/><circle cx="24" cy="40" r="5" fill="#fff8" /><rect x="24" y="12" width="28" height="24" rx="6" fill="#ffd56b" stroke="#6c4020" stroke-width="2.4"/><path d="M32 24l4 4 8-8" fill="none" stroke="#3c9460" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="50" r="6.5" fill="#ef7067" stroke="#6c4020" stroke-width="2"/><path d="M13.5 47.5l5 5m0-5l-5 5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      // 3. Khay chờ đầy là thua
+      `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="28" width="54" height="24" rx="7" fill="#df9f57" stroke="#6c4020" stroke-width="2.4"/><rect x="9" y="33" width="10" height="14" rx="3" fill="#fffaf0" stroke="#8b5629" stroke-width="1.6"/><rect x="21" y="33" width="10" height="14" rx="3" fill="#fffaf0" stroke="#8b5629" stroke-width="1.6"/><rect x="33" y="33" width="10" height="14" rx="3" fill="#fffaf0" stroke="#8b5629" stroke-width="1.6"/><rect x="45" y="33" width="10" height="14" rx="3" fill="#ffd6d2" stroke="#d14c45" stroke-width="1.8"/><circle cx="14" cy="40" r="3.4" fill="#7fb4e8"/><circle cx="26" cy="40" r="3.4" fill="#f4a3bd"/><circle cx="38" cy="40" r="3.4" fill="#84c98b"/><circle cx="50" cy="18" r="9.5" fill="#ff6b63" stroke="#6c4020" stroke-width="2.2"/><path d="M50 13.5v5.5" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="50" cy="22.8" r="1.6" fill="#fff"/></svg>`,
+      // 4. Đầy hộp -> tự hút & dọn bớt 1 món khỏi khay
+      `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="20" width="26" height="22" rx="5" fill="#84c98b" stroke="#37634f" stroke-width="2.3"/><path d="M16 31l4.5 4.5 9-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 12l1.8 4 4 1.8-4 1.8-1.8 4-1.8-4-4-1.8 4-1.8z" fill="#ffd56b"/><rect x="34" y="42" width="24" height="12" rx="4" fill="#df9f57" stroke="#6c4020" stroke-width="2"/><circle cx="46" cy="48" r="3.8" fill="#ffe08a" stroke="#6c4020" stroke-width="1.5"/><path d="M46 42q0-14-8-14" fill="none" stroke="#5bb884" stroke-width="2.6" stroke-linecap="round"/><path d="M41 24l-5 4 5 4" fill="none" stroke="#5bb884" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      // 5. 3 nút trợ giúp thật
+      `<div class="how-boost-icons"><span>${ic('search', true)}</span><span>${ic('magnet', true)}</span><span>${ic('undo', true)}</span></div>`,
+      // 6. Chụm / kéo thu phóng
+      `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="29" cy="29" r="16" fill="#d9f2f7" stroke="#6c4020" stroke-width="2.6"/><path d="M41 41l12 12" stroke="#6c4020" stroke-width="5.5" stroke-linecap="round"/><path d="M41 41l12 12" stroke="#df9f57" stroke-width="2.6" stroke-linecap="round"/><path d="M22 29h14M29 22v14" stroke="#3f8f82" stroke-width="3" stroke-linecap="round"/><path d="M12 12l5 5m-5-5h5m-5 0v5M52 14l-5 5m5-5h-5m5 0v5" fill="none" stroke="#f0943c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    ];
+    const cards = [1, 2, 3, 4, 5, 6].map((i) => (
+      `<li class="how-card" style="--hi:${i - 1}">` +
+      `<div class="how-vis"><em class="how-num">${i}</em>${HOW_ART[i - 1]}</div>` +
+      `<div class="how-txt"><p>${t('how' + i)}</p>${i === 5 ? `<div class="how-tags"><span>${t('hint')}</span><span>${t('magnet')}</span><span>${t('undo')}</span></div>` : ''}</div>` +
+      `</li>`
+    )).join('');
+    const m = A.modal({
+      titleKey: 'howTo',
+      cls: 'howto',
+      html: `<ol class="how-cards">${cards}</ol><div class="m-col how-foot"><button class="btn pri" data-close>${t('ok')}</button></div>`,
+    });
+    const cat = document.createElement('div');
+    cat.className = 'howto-cat';
+    cat.setAttribute('aria-hidden', 'true');
+    $('.m-card', m).appendChild(cat);
   }
   // đổi ngôn ngữ: vẽ lại những chỗ chữ được ghép bằng mã
   A.refresh = function () {

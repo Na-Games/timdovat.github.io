@@ -133,6 +133,11 @@
     },
   };
 
-  if (N) document.documentElement.classList.add('native-ads');
+  // banner đè lên đáy màn hình: vỏ Android báo chiều cao (px), các nút ở đáy nâng lên đúng chừng đó
+  A._bannerH = (h) => document.documentElement.style.setProperty('--ad-h', (Math.max(0, +h) || 0) + 'px');
+  if (N) {
+    document.documentElement.classList.add('native-ads');
+    try { if (N.bannerHeight) A._bannerH(N.bannerHeight()); } catch (e) { /* vỏ cũ chưa có hàm này */ }
+  }
   SN.ads = A;
 })();

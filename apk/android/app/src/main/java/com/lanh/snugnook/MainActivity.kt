@@ -12,7 +12,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
-import android.widget.LinearLayout
+import android.view.Gravity
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
@@ -37,16 +37,13 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         web = WebView(this)
-        // Game o tren, banner quang cao o day (an cho toi khi banner tai xong)
-        val bannerHost = FrameLayout(this).apply {
+        // Game phu kin man hinh; banner nam de len day man hinh, nen trong suot (hai ben thay nen game).
+        // Chieu cao banner bao vao CSS (--ad-h) de cac nut o day tu nang len tranh banner.
+        val bannerHost = FrameLayout(this).apply { visibility = View.GONE }
+        val root = FrameLayout(this).apply {
             setBackgroundColor(0xFF231C2D.toInt())
-            visibility = View.GONE
-        }
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFF231C2D.toInt())
-            addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-            addView(bannerHost, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            addView(bannerHost, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         }
         setContentView(root)
         hideSystemBars()
@@ -86,6 +83,13 @@ class MainActivity : AppCompatActivity() {
         ads = AdsBridge(this, bannerHost, ::runJs, billing.adFree)
         web.addJavascriptInterface(ads, "SNAds")
         web.addJavascriptInterface(billing, "SNBilling")
+        // Cai ban moi: xoa cache WebView, khong thi WebView van dung css/js cu da luu (cung ten file)
+        val installed = packageManager.getPackageInfo(packageName, 0).lastUpdateTime
+        val prefs = getSharedPreferences("app", MODE_PRIVATE)
+        if (prefs.getLong("installed", 0L) != installed) {
+            web.clearCache(true)
+            prefs.edit().putLong("installed", installed).apply()
+        }
         web.loadUrl("https://$ASSET_HOST/assets/index.html")
         ads.start()
         billing.start()

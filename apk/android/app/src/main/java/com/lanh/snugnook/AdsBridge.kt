@@ -107,6 +107,7 @@ class AdsBridge(
         bannerLoaded = false; bannerLoading = false; bannerRetry = 0
         bannerHost.removeAllViews()
         bannerHost.visibility = View.GONE
+        reportBannerHeight()
     }
 
     /** Bao ket qua ve game dung mot lan cho moi lan hien. */
@@ -148,7 +149,29 @@ class AdsBridge(
 
     private fun showBanner() {
         bannerHost.visibility = if (bannerLoaded) View.VISIBLE else View.GONE
+        bannerHost.post { reportBannerHeight() }
     }
+
+    // Chieu cao banner (dp = px cua CSS) bao cho game qua bien CSS --ad-h; an banner thi 0.
+    @Volatile private var bannerDp = 0
+    private var heightWatch = false
+
+    private fun reportBannerHeight() {
+        if (!heightWatch) {
+            heightWatch = true
+            bannerHost.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+                if (bottom - top != oldBottom - oldTop) reportBannerHeight()
+            }
+        }
+        val dp = if (bannerHost.visibility == View.VISIBLE)
+            Math.round(bannerHost.height / activity.resources.displayMetrics.density) else 0
+        if (dp == bannerDp) return
+        bannerDp = dp
+        sendJs("window.SN&&SN.ads&&SN.ads._bannerH($dp)")
+    }
+
+    @JavascriptInterface
+    fun bannerHeight(): Int = bannerDp
 
     private fun setupBanner() {
         banner?.let { bannerHost.removeView(it); it.destroy() }
@@ -156,6 +179,7 @@ class AdsBridge(
         val size = LevelPlayAdSize.createAdaptiveAdSize(activity) ?: LevelPlayAdSize.BANNER
         cfg.setAdSize(size)
         val view = LevelPlayBannerAdView(activity, BANNER_ID, cfg.build())
+        view.setBackgroundColor(android.graphics.Color.TRANSPARENT) // hai ben quang cao thay nen game
         view.setBannerListener(object : LevelPlayBannerAdViewListener {
             override fun onAdLoaded(adInfo: LevelPlayAdInfo) {
                 Log.d(TAG, "banner loaded")

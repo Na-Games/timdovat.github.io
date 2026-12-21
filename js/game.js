@@ -28,7 +28,7 @@
     els = {
       scr: $('#scr-game'), vp: $('#viewport'), world: $('#world'), room: $('#room'), items: $('#items'),
       boxes: $('#boxes'), tray: $('#tray'), boost: $('#boosters'), praise: $('#praise'), tut: $('#tut'),
-      name: $('#g-name'), time: $('#g-time'), timer: $('#g-timer'), track: $('#pan-track'),
+      name: $('#g-name'), time: $('#g-time'), timer: $('#g-timer'),
     };
     els.boxes.innerHTML = '<div class="bslot"></div>'.repeat(4);
     const vp = els.vp;
@@ -57,7 +57,7 @@
     showTime(0); tutStep = 0; tutHide();
     resetCameraAnim();
     metrics.vpW = 0; metrics.vpH = 0; metrics.worldW = 0; metrics.worldH = 0;
-    lastTransform = ''; lastTrackOp = ''; lastTrackVis = ''; lastTrackPos = '';
+    lastTransform = '';
     view.s = 1; view.x = 0; view.y = 0;
     ptrs.clear(); pinch = null;
     const room = art.playRoom(lv.sceneKind, lv.scenePal);
@@ -108,7 +108,7 @@
     d.dataset.id = it.id;
     d.dataset.cat = it.cat;
     d.title = SN.t('c_' + it.cat);
-    d.style.cssText = `left:${it.x / lv.worldWidth * 100}%;top:${it.y / lv.worldHeight * 100}%;width:${it.size / lv.worldWidth * 100}%;--r:${it.rot}deg;z-index:${it.z};--d:${delay || 0}ms`;
+    d.style.cssText = `left:${it.x / lv.worldWidth * 100}%;top:${it.y / lv.worldHeight * 100}%;width:${it.size / lv.worldWidth * 100}%;--r:${it.rot}deg;--sx:${it.sx ?? 50}%;--sy:${it.sy ?? 86}%;z-index:${it.z};--d:${delay || 0}ms`;
     d.style.setProperty('--c', core.CATS[it.cat].color);
     d.innerHTML = art.item(it.type, it.col) + catBadge(it.cat);
     return d;
@@ -468,7 +468,7 @@
   const metrics = { vpW: 0, vpH: 0, vpLeft: 0, vpTop: 0, worldW: 0, worldH: 0 };
   let viewRaf = 0, resizeRaf = 0, zoomSettleTimer = 0;
   let wheelAnim = null;
-  let lastTransform = '', lastTrackOp = '', lastTrackVis = '', lastTrackPos = '';
+  let lastTransform = '';
   let lastBlurScale = 1;
 
   function resetCameraAnim() {
@@ -544,21 +544,6 @@
     if (tf !== lastTransform) {
       lastTransform = tf;
       els.world.style.transform = tf;
-    }
-    const track = els.track;
-    const scrollable = spanPx > W + 8;
-    const op = scrollable ? '1' : '0';
-    if (op !== lastTrackOp) {
-      lastTrackOp = op;
-      track.style.opacity = op;
-    }
-    if (scrollable) {
-      const visible = Math.min(1, W / spanPx);
-      const pos = core.clamp((-view.x - spanLeftPx) / spanPx, 0, 1 - visible);
-      const visStr = `${(visible * 100).toFixed(2)}%`;
-      const posStr = `${(pos * 100).toFixed(2)}%`;
-      if (visStr !== lastTrackVis) { lastTrackVis = visStr; track.style.setProperty('--visible', visStr); }
-      if (posStr !== lastTrackPos) { lastTrackPos = posStr; track.style.setProperty('--position', posStr); }
     }
   }
   function scheduleView() {

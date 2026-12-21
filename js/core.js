@@ -126,8 +126,24 @@
     sportsroom: { cats: ['sports', 'shoes', 'clothes', 'drinks', 'gadgets', 'toys'] },
     aquarium: { cats: ['animals', 'plants', 'tools', 'accs', 'books', 'cups'] },
     livingroom: { cats: ['books', 'linens', 'cups', 'photos', 'plants', 'snacks', 'gadgets', 'accs'] },
+    chalet: { cats: ['clothes', 'linens', 'cups', 'books', 'snacks', 'hats', 'toys', 'homeware'] },
+    pottery: { cats: ['homeware', 'plants', 'tools', 'cups', 'stationery', 'accs', 'books'] },
+    icecream: { cats: ['snacks', 'drinks', 'fruit', 'cups', 'hats', 'toys', 'accs'] },
+    attic: { cats: ['toys', 'books', 'clothes', 'accs', 'gadgets', 'linens', 'photos', 'stationery'] },
+    teahouse: { cats: ['snacks', 'cups', 'food', 'drinks', 'fruit', 'homeware', 'books', 'plants'] },
   };
-  const PLAY_ROOM_ORDER = ['study', 'wardrobe', 'bakery', 'greenhouse', 'garage', 'petroom', 'library', 'workshop', 'studio', 'laundry', 'market', 'campsite', 'bedroom', 'kitchen', 'playroom', 'garden', 'bathroom', 'beach', 'musicroom', 'cafe', 'sewingroom', 'artroom', 'florist', 'sportsroom', 'aquarium', 'musicden', 'toyshop', 'cinema', 'giftroom', 'breakfast', 'livingroom'];
+  // Sắp xếp 36 phòng thành 6 trang Album theo chủ đề gắn kết (6 màn/trang) và mở rộng dần độ rộng phòng:
+  // Trang 1 (1–6): Góc nhà ấm áp (4:3) | Trang 2 (7–12): Thiên nhiên, rừng, biển & nhà tắm (4:3)
+  // Trang 3 (13–18): Cửa hàng, chợ, xưởng & nhà gỗ tuyết (16:9) | Trang 4 (19–24): Gác mái, trà bánh & tiệm đồ chơi (16:9–2:1)
+  // Trang 5 (25–30): Tổ ấm & phòng riêng (2:1) | Trang 6 (31–36): Bếp, xưởng & đại sảnh toàn cảnh (2.4:1–3:1)
+  const PLAY_ROOM_ORDER = [
+    'playroom', 'wardrobe', 'bakery', 'cafe', 'library', 'garden',
+    'artroom', 'florist', 'campsite', 'musicroom', 'bathroom', 'beach',
+    'chalet', 'icecream', 'pottery', 'greenhouse', 'market', 'studio',
+    'garage', 'cinema', 'attic', 'teahouse', 'study', 'toyshop',
+    'petroom', 'bedroom', 'breakfast', 'musicden', 'laundry', 'giftroom',
+    'sewingroom', 'kitchen', 'sportsroom', 'workshop', 'aquarium', 'livingroom',
+  ];
   const TOTAL_LEVELS = 2000;
   const CLASSIC_LEVELS = 48; // mốc chuyển từ đường cong làm quen sang các đợt 10 màn
   const CELL = 6;
@@ -163,23 +179,23 @@
     return arr;
   }
 
-  // Thông số độ khó của một màn: số đồ, số nhóm, độ đa dạng mẫu, độ rộng bản đồ (tỉ lệ theo chiều cao 1500),
-  // số lần thử rải và sức chứa hộp. Các màn đầu (1–12) gọn gàng, bản đồ hẹp vừa tầm mắt, ít mẫu vật hơn
-  // để người chơi mới dễ làm quen; từ màn 13 trở đi mở toàn cảnh và tăng dần mật độ đến màn 2000.
+  // Thông số độ khó của một màn: số đồ, số nhóm, số mẫu tối đa mỗi nhóm, số lần thử rải và sức chứa hộp.
+  // Không cắt xén chiều ngang ảnh nền (maxW = 9999) để mỗi màn luôn hiện trọn vẹn cả căn phòng;
+  // các màn đầu (1–10) dùng sẵn các phòng 4:3 gọn đẹp, rồi tăng dần sang phòng rộng 16:9 → 2:1 → 3:1.
   const EARLY_PLAN = [
     null,
-    { total: 48,  nc: 4, maxModels: 3, tries: 8, cap: 4, maxW: 1500 },
-    { total: 58,  nc: 4, maxModels: 4, tries: 7, cap: 4, maxW: 1680 },
-    { total: 68,  nc: 5, maxModels: 4, tries: 7, cap: 4, maxW: 1850 },
-    { total: 78,  nc: 5, maxModels: 4, tries: 6, cap: 4, maxW: 2000 },
-    { total: 88,  nc: 5, maxModels: 5, tries: 6, cap: 4, maxW: 2150 },
-    { total: 98,  nc: 6, maxModels: 5, tries: 5, cap: 4, maxW: 2300 },
-    { total: 108, nc: 6, maxModels: 5, tries: 5, cap: 4, maxW: 2450 },
-    { total: 118, nc: 6, maxModels: 6, tries: 5, cap: 4, maxW: 2600 },
-    { total: 128, nc: 6, maxModels: 6, tries: 4, cap: 4, maxW: 2750 },
-    { total: 136, nc: 6, maxModels: 6, tries: 4, cap: 4, maxW: 2900 },
-    { total: 144, nc: 6, maxModels: 7, tries: 4, cap: 4, maxW: 9999 },
-    { total: 150, nc: 6, maxModels: 7, tries: 4, cap: 4, maxW: 9999 },
+    { total: 48,  nc: 4, maxModels: 4, tries: 8, cap: 4, maxW: 9999 },
+    { total: 58,  nc: 4, maxModels: 5, tries: 7, cap: 4, maxW: 9999 },
+    { total: 68,  nc: 5, maxModels: 6, tries: 7, cap: 4, maxW: 9999 },
+    { total: 78,  nc: 5, maxModels: 6, tries: 6, cap: 4, maxW: 9999 },
+    { total: 88,  nc: 5, maxModels: 7, tries: 6, cap: 4, maxW: 9999 },
+    { total: 98,  nc: 6, maxModels: 7, tries: 5, cap: 4, maxW: 9999 },
+    { total: 108, nc: 6, maxModels: 8, tries: 5, cap: 4, maxW: 9999 },
+    { total: 118, nc: 6, maxModels: 8, tries: 5, cap: 4, maxW: 9999 },
+    { total: 128, nc: 6, maxModels: 9, tries: 4, cap: 4, maxW: 9999 },
+    { total: 136, nc: 6, maxModels: 9, tries: 4, cap: 4, maxW: 9999 },
+    { total: 144, nc: 6, maxModels: 10, tries: 4, cap: 4, maxW: 9999 },
+    { total: 150, nc: 6, maxModels: 10, tries: 4, cap: 4, maxW: 9999 },
   ];
   function plan(n) {
     if (n >= 1 && n < EARLY_PLAN.length) {
@@ -235,7 +251,7 @@
         ? Math.min(orderedPool.length, P.maxModels)
         : Math.max(3, Math.min(orderedPool.length, Math.round(orderedPool.length * varietyScale)));
       const samplePool = orderedPool.slice(0, distinctCap);
-      const featuredQuota = featured.length && !P.maxModels ? Math.ceil(counts[ci] * 0.34) : 0;
+      const featuredQuota = featured.length && n > 1 ? Math.ceil(counts[ci] * 0.34) : 0;
       for (let k = 0; k < counts[ci]; k++) {
         let type;
         if (k < featuredQuota) {
@@ -257,8 +273,8 @@
     const focusCenter = (asset.focusX ?? 0.5) * fullW;
     const xMin = spanW < fullW ? clamp(Math.round(focusCenter - spanW / 2), 0, fullW - spanW) : 0;
     const xMax = spanW < fullW ? xMin + spanW : fullW;
-    const yMinSafe = n <= 8 ? 380 : 300;
-    const yMaxSafe = n <= 8 ? 1320 : WORLD_H - 60;
+    const yMinSafe = 320;
+    const yMaxSafe = WORLD_H - 35;
     const padX = 56;
     const clipSurface = (surface) => {
       if (spanW >= fullW) return surface;
@@ -281,37 +297,54 @@
       const [cfl, cfr] = clipEdge(fl, fr);
       return { ...surface, points: [cbl, cbr, cfr, cfl] };
     };
-    const rawSurfaces = asset.surfaces.filter((s) => Math.min(...s.points.map((pt) => pt[1])) >= 300);
+    // Chỉ giữ các bề mặt nằm gọn trong vùng an toàn (không kéo lệch vật ra khỏi mặt kệ/sàn sau khi đặt).
+    const rawSurfaces = asset.surfaces.filter((s) => {
+      const ys = s.points.map((pt) => pt[1]);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      if (minY < 300 || maxY < 360) return false;
+      if (n <= 8 && s.name === 'foreground floor') return false;
+      return true;
+    });
     const clipped = rawSurfaces.map(clipSurface).filter(Boolean);
-    const surfaces = clipped.length >= 2 ? clipped : rawSurfaces;
+    const surfaces = clipped.length >= 2 ? clipped : asset.surfaces.filter((s) => Math.max(...s.points.map((pt) => pt[1])) >= 340);
     const regions = shuffle(surfaces.map((_, index) => index), r);
     const maxTilt = n <= 4 ? 14 : n <= 10 ? 22 : 32;
     items.forEach((it, i) => {
       const region = regions[i % regions.length];
       const surface = surfaces[region];
-      it.size = Math.min(it.size, surface.maxSize);
-      it.rot = Math.round(r() * maxTilt - maxTilt / 2);
-      const offset = contactOffset(it.type, it.rot);
       const [backLeft, backRight, frontRight, frontLeft] = surface.points;
       const width = Math.max(40, Math.min(Math.hypot(backRight[0]-backLeft[0], backRight[1]-backLeft[1]), Math.hypot(frontRight[0]-frontLeft[0], frontRight[1]-frontLeft[1])));
-      const inset = Math.min(.42, it.size * .42 / width);
+      const depth = Math.max(10, (Math.hypot(frontLeft[0]-backLeft[0], frontLeft[1]-backLeft[1]) + Math.hypot(frontRight[0]-backRight[0], frontRight[1]-backRight[1])) / 2);
+      const isShelf = depth < 68;
+      // Co tỉ lệ phối cảnh tự nhiên theo chiều sâu Y (kệ xa phía sau gọn hơn, bàn/thảm gần phía trước lớn hơn).
+      const surfMidY = (backLeft[1] + backRight[1] + frontRight[1] + frontLeft[1]) / 4;
+      const depthScale = 0.80 + 0.25 * clamp((surfMidY - 340) / 1060, 0, 1);
+      it.size = Math.round(Math.min(it.size * depthScale, surface.maxSize));
+      it.rot = Math.round(r() * maxTilt - maxTilt / 2);
+      const offset = contactOffset(it.type, it.rot);
+      // Đặt trọng tâm đế vật bám chắc vào mặt phẳng 3/4 thay vì chênh vênh ở 1px đáy cùng.
+      const footY = Math.max(0.16, offset.y - (isShelf ? 0.055 : 0.075));
+      const inset = Math.min(.42, it.size * .40 / width);
       let best = null, bestD = -1;
       for (let t = 0; t < P.tries; t++) {
-        const u = inset + r() * (1 - 2 * inset), v = .14 + r() * .72;
+        const u = inset + r() * (1 - 2 * inset);
+        const v = isShelf ? (.36 + r() * .42) : (.20 + r() * .62);
         const backX = backLeft[0] + u * (backRight[0] - backLeft[0]);
         const backY = backLeft[1] + u * (backRight[1] - backLeft[1]);
         const frontX = frontLeft[0] + u * (frontRight[0] - frontLeft[0]);
         const frontY = frontLeft[1] + u * (frontRight[1] - frontLeft[1]);
         const contactX = backX + v * (frontX - backX);
         const contactY = backY + v * (frontY - backY);
-        const x = clamp(contactX - offset.x * it.size, xMin + it.size * 0.45, xMax - it.size * 0.45);
-        const y = clamp(contactY - offset.y * it.size, yMinSafe, yMaxSafe);
+        const x = clamp(contactX - offset.x * it.size, xMin + it.size * 0.42, xMax - it.size * 0.42);
+        const y = clamp(contactY - footY * it.size, 240, yMaxSafe);
         let md = 1e9;
         for (let j = 0; j < i; j++) md = Math.min(md, Math.hypot(items[j].x - x, items[j].y - y));
         if (md > bestD) { bestD = md; best = [x, y, contactY, contactX]; }
       }
       it.id = i; it.z = i + 1;
       it.x = Math.round(best[0]); it.y = Math.round(best[1]);
+      it.sx = Math.round((0.5 + offset.x) * 1000) / 10;
+      it.sy = Math.round((0.5 + footY) * 1000) / 10;
       it.support = { surface: region, x: best[3], y: best[2] };
       it.ox = it.x; it.oy = it.y; it.oz = it.z;
     });

@@ -434,8 +434,6 @@ button.ph:active{scale:.96}
 .box.locked{background:linear-gradient(#eec986,#ce924b);color:#fff5d7;border-color:#d1903d}
 #boosters{background:linear-gradient(#fff2ce,#efbf79);border-color:#d99b49;bottom:calc(3cqw + env(safe-area-inset-bottom))}
 .win-pic svg{object-fit:cover}
-#pan-track{position:absolute;z-index:3;left:34%;right:34%;bottom:1.4cqw;height:1.25cqw;border-radius:2cqw;background:#70452b59;box-shadow:0 .25cqw .3cqw #fff5;pointer-events:none}
-#pan-track::after{content:"";position:absolute;top:0;bottom:0;left:var(--position,0%);width:var(--visible,50%);border-radius:2cqw;background:#fff0c9;box-shadow:0 .15cqw .2cqw #7f562c77}
 #scr-game .ic{filter:drop-shadow(0 .18cqw .12cqw #7b542e45)}
 
 /* Illustrated collection interface. */
@@ -475,7 +473,6 @@ button.ph:active{scale:.96}
 .boost{min-width:16cqw;min-height:16cqw;border-radius:50%;background:linear-gradient(#fff7dc,#f5cd83);border:.6cqw solid #e0a33c;box-shadow:inset 0 0 0 .6cqw #fff5d0,0 .8cqw 0 #aa713bcc;font-size:6.4cqw}
 .boost span{font-size:2.7cqw}
 .boost em{background:#bf843a;border-color:#ffe8b6;font-size:2.9cqw;right:-1cqw;top:-1cqw}
-#pan-track{bottom:22cqw}
 .assist .item.blk{filter:blur(var(--covered-blur,.56px)) drop-shadow(.2cqw .35cqw .25cqw #7f532c44);opacity:var(--covered-opacity,.93)}
 
 /* Keep game status on the screen edges above the collection cards. */
@@ -541,6 +538,8 @@ button.ph:active{scale:.96}
 #scene{filter:none}
 #room{background:transparent;filter:var(--scene-filter)}
 .item{filter:none;transition:opacity .18s}
+.item::before{content:"";position:absolute;left:var(--sx,50%);top:var(--sy,86%);width:74%;height:20%;transform:translate(-50%,-50%) rotate(calc(-1 * var(--r)));border-radius:50%;background:radial-gradient(ellipse at 50% 50%,#3b210d6e 0%,#3b210d30 50%,transparent 76%);pointer-events:none;z-index:0}
+.item>svg{position:relative;z-index:1}
 .item>svg,.item image{image-rendering:auto;shape-rendering:geometricPrecision}
 .assist .item.blk{filter:blur(calc(var(--covered-blur,.56px) / var(--view-scale,1)));opacity:var(--covered-opacity,.93)}
 #scr-game{background:var(--scene-image) center/cover no-repeat}

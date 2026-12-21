@@ -117,7 +117,12 @@
     "garage":["redToolbox","bikeHelmet","brassPadlock","bikeAirPump","miniDeskFan"],
     "market":["marketScale","marketTote","goudaWheel","appleCrate","harvestBasket","dragonFruitSlice"],
     "studio":["instantCamera","ringLight","swatchFan","markerCup","daisyJournal","pencilCaseFloral","headphoneCase"],
-    "livingroom":["bookStackRibbon","terrariumJar","jadeBonsai","alarmClockCat","foldedCardigan","towelStackPastel","instantCamera"]
+    "livingroom":["bookStackRibbon","terrariumJar","jadeBonsai","alarmClockCat","foldedCardigan","towelStackPastel","instantCamera"],
+    "chalet":["foldedCardigan","pajamaSet","ankleSockPair","holidayStocking","snowGlobe","gingerbreadHouse","bookStackRibbon","towelStackPastel","bellOrnament"],
+    "pottery":["terrariumJar","ceramicMister","jadeBonsai","harvestBasket","colanderSky","saucepanMint","swatchFan","markerCup","dishclothLeaf"],
+    "icecream":["sodaCupLid","candyCarton","dragonFruitSlice","sunhatRibbon","whalePlush","snowGlobe","giftBagStar","popcornTub"],
+    "attic":["whalePlush","frogPlush","planetNotebook","bookStackRibbon","foldedCardigan","alarmClockCat","snowGlobe","instantCamera","daisyJournal","headphoneCase"],
+    "teahouse":["dumplingBasket","dragonFruitSlice","gingerbreadHouse","sodaCupLid","candyCarton","bakingTray","ovenMittGingham","harvestBasket","bookStackRibbon","jadeBonsai"]
   };
   SN.referenceItems={};
   for(const sheet of sheets){

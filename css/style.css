@@ -18,8 +18,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 p,h1,h2{margin:0}
 .ic{width:1em;height:1em;display:block;flex:none}
 
-:root{--ad-h:56px}/* dải đáy dành cho banner quảng cáo; đổi số này để chỉnh chiều cao */
-#stage{position:relative;height:calc(100vh - var(--ad-h));height:calc(100dvh - var(--ad-h));width:min(100vw,calc(60vh - var(--ad-h)*.6));width:min(100vw,calc(60dvh - var(--ad-h)*.6));margin:0 auto;overflow:hidden;container-type:size;background:var(--bg);box-shadow:0 0 90px #000c}
+:root{--ad-h:56px}/* chừa chỗ đáy cho banner: chỉ nâng 3 nút Gợi ý / Hoàn tác / Nam châm */
+#stage{position:relative;height:100vh;height:100dvh;width:min(100vw,60vh);width:min(100vw,60dvh);margin:0 auto;overflow:hidden;container-type:size;background:var(--bg);box-shadow:0 0 90px #000c}
 #app{position:absolute;inset:0;font-size:4cqw;line-height:1.2}
 .screen{position:absolute;inset:0;display:none;overflow:hidden}
 .screen.on{display:block}
@@ -471,7 +471,7 @@ button.ph:active{scale:.96}
 #viewport{bottom:0;background:#f5c998}
 .item .cat-badge,.assist .item .cat-badge{display:none}
 .item{filter:drop-shadow(.25cqw .55cqw .3cqw #7f532c66)}
-#boosters{left:17cqw;right:17cqw;bottom:calc(2.5cqw + env(safe-area-inset-bottom));border:0;background:none;box-shadow:none;gap:4cqw;padding:0}
+#boosters{left:17cqw;right:17cqw;bottom:calc(2.5cqw + var(--ad-h) + env(safe-area-inset-bottom));border:0;background:none;box-shadow:none;gap:4cqw;padding:0}
 .boost{min-width:16cqw;min-height:16cqw;border-radius:50%;background:linear-gradient(#fff7dc,#f5cd83);border:.6cqw solid #e0a33c;box-shadow:inset 0 0 0 .6cqw #fff5d0,0 .8cqw 0 #aa713bcc;font-size:6.4cqw}
 .boost span{font-size:2.7cqw}
 .boost em{background:#bf843a;border-color:#ffe8b6;font-size:2.9cqw;right:-1cqw;top:-1cqw}

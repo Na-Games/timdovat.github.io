@@ -71,6 +71,7 @@ dependencies {
     // Quang cao: LevelPlay (ironSource) + adapter Unity Ads (da kem Unity Ads SDK)
     implementation(libs.levelplay.sdk)
     implementation(libs.levelplay.unityads.adapter)
+    implementation(libs.levelplay.admob.adapter)
     implementation(libs.play.services.appset)
     implementation(libs.play.services.ads.identifier)
     implementation(libs.play.services.basement)

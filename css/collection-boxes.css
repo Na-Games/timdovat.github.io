@@ -403,7 +403,7 @@
 /* ---------- Hàng 3 nút trợ giúp (Gợi ý / Hoàn tác / Nam châm) ---------- */
 #boosters{
   left:17cqw;right:17cqw;
-  bottom:calc(2.2cqw + env(safe-area-inset-bottom));
+  bottom:calc(2.2cqw + var(--ad-h,56px) + env(safe-area-inset-bottom));/* chừa dải đáy cho banner */
   gap:4.2cqw;
 }
 #boosters .boost{

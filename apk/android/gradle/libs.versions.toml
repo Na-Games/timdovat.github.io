@@ -5,6 +5,7 @@ appcompat = "1.6.1"
 webkit = "1.12.1"
 levelplay = "9.8.0"
 unityadsAdapter = "5.17.0"
+admobAdapter = "5.17.0"
 billing = "9.2.1"
 
 [libraries]
@@ -14,6 +15,7 @@ androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "w
 
 levelplay-sdk = { group = "com.unity3d.ads-mediation", name = "mediation-sdk", version.ref = "levelplay" }
 levelplay-unityads-adapter = { group = "com.unity3d.ads-mediation", name = "unityads-adapter", version.ref = "unityadsAdapter" }
+levelplay-admob-adapter = { group = "com.unity3d.ads-mediation", name = "admob-adapter", version.ref = "admobAdapter" }
 play-services-appset = { group = "com.google.android.gms", name = "play-services-appset", version = "16.0.0" }
 play-services-ads-identifier = { group = "com.google.android.gms", name = "play-services-ads-identifier", version = "18.1.0" }
 play-services-basement = { group = "com.google.android.gms", name = "play-services-basement", version = "18.1.0" }

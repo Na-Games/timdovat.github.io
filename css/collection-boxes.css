@@ -26,7 +26,7 @@
   --box-edge:var(--wood-edge);
   --box-shadow:var(--wood-shadow);
   --cat-ears-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 42' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23d4f3df'/%3E%3Cstop offset='55%25' stop-color='%2390d2b0'/%3E%3Cstop offset='100%25' stop-color='%236ab38e'/%3E%3C/linearGradient%3E%3ClinearGradient id='i' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffd2c7'/%3E%3Cstop offset='100%25' stop-color='%23f59d8d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 40C13 20 20 5 30 4 42 3 56 17 65 40Z' fill='url(%23w)' stroke='%2337634f' stroke-width='5.2' stroke-linejoin='round'/%3E%3Cpath d='M25 36C24 23 28 14 33 13 40 13 48 22 53 36Z' fill='url(%23i)' stroke='%23b96c5f' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M164 40C167 20 160 5 150 4 138 3 124 17 115 40Z' fill='url(%23w)' stroke='%2337634f' stroke-width='5.2' stroke-linejoin='round'/%3E%3Cpath d='M155 36C156 23 152 14 147 13 140 13 132 22 127 36Z' fill='url(%23i)' stroke='%23b96c5f' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E");
-  padding-top:calc(10.8cqw + env(safe-area-inset-top));
+  padding-top:calc(11.3cqw + env(safe-area-inset-top));
 }
 
 /* Chủ đề Mật ong (honey) — gỗ sồi mật ong ấm áp */
@@ -107,253 +107,253 @@
   --cat-ears-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 42' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%239990d6'/%3E%3Cstop offset='55%25' stop-color='%2363589f'/%3E%3Cstop offset='100%25' stop-color='%2349407f'/%3E%3C/linearGradient%3E%3ClinearGradient id='i' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffe6b3'/%3E%3Cstop offset='100%25' stop-color='%23f2b96d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 40C13 20 20 5 30 4 42 3 56 17 65 40Z' fill='url(%23w)' stroke='%232a2250' stroke-width='5.2' stroke-linejoin='round'/%3E%3Cpath d='M25 36C24 23 28 14 33 13 40 13 48 22 53 36Z' fill='url(%23i)' stroke='%23785d96' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M164 40C167 20 160 5 150 4 138 3 124 17 115 40Z' fill='url(%23w)' stroke='%232a2250' stroke-width='5.2' stroke-linejoin='round'/%3E%3Cpath d='M155 36C156 23 152 14 147 13 140 13 132 22 127 36Z' fill='url(%23i)' stroke='%23785d96' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
-/* ---------- 4 Rương Tai Mèo (thu gọn tối ưu vùng nhìn) ---------- */
-#boxes{height:16.6cqw;gap:1.25cqw;margin:0 7.5cqw;align-items:stretch}
-#boxes .bslot{width:19.6cqw;height:16.6cqw;position:relative}
-#boxes .box{isolation:isolate;perspective:60cqw}
+/* ---------- 4 Rương Tai Mèo ---------- */
+#boxes{height:18.8cqw;gap:1.4cqw;margin:0 3.6cqw;align-items:stretch}
+#boxes .bslot{width:22.1cqw;height:18.8cqw;position:relative}
+#boxes .box{isolation:isolate;perspective:68cqw}
 
 /* Nắp gỗ mở phía sau có tai mèo nhô lên + khuy đồng nhỏ */
 #boxes .b-lid{
   display:block;
-  left:.25cqw;right:.25cqw;top:1.6cqw;height:3.6cqw;z-index:1;opacity:1;
-  border:.36cqw solid var(--wood-edge);
-  border-radius:1.4cqw 1.4cqw .6cqw .6cqw;
+  left:.28cqw;right:.28cqw;top:1.8cqw;height:4.1cqw;z-index:1;opacity:1;
+  border:.4cqw solid var(--wood-edge);
+  border-radius:1.6cqw 1.6cqw .7cqw .7cqw;
   background:
-    repeating-linear-gradient(90deg,transparent 0 3.6cqw,var(--wood-grain) 3.6cqw 3.85cqw),
+    repeating-linear-gradient(90deg,transparent 0 4cqw,var(--wood-grain) 4cqw 4.28cqw),
     linear-gradient(180deg,var(--wood-hi) 0%,var(--wood-mid) 58%,var(--wood-lo) 100%);
-  box-shadow:inset 0 .35cqw 0 var(--wood-gloss),inset 0 -.45cqw 0 color-mix(in srgb,var(--wood-shadow) 32%,transparent),0 .25cqw .4cqw #00000028;
+  box-shadow:inset 0 .4cqw 0 var(--wood-gloss),inset 0 -.5cqw 0 color-mix(in srgb,var(--wood-shadow) 32%,transparent),0 .28cqw .45cqw #00000028;
   transform-origin:50% 100%;
-  transform:perspective(42cqw) rotateX(-24deg);
+  transform:perspective(46cqw) rotateX(-24deg);
   transition:top .44s cubic-bezier(.3,.7,.3,1),height .44s cubic-bezier(.3,.7,.3,1),transform .44s cubic-bezier(.3,.7,.3,1),box-shadow .44s;
 }
 /* Đôi tai mèo đổi màu theo chủ đề gắn trên đỉnh nắp */
 #boxes .b-lid::before{
-  content:"";position:absolute;left:-.15cqw;right:-.15cqw;top:-2cqw;height:2.55cqw;
+  content:"";position:absolute;left:-.18cqw;right:-.18cqw;top:-2.25cqw;height:2.9cqw;
   background-image:var(--cat-ears-img);
   background-position:center bottom;background-size:contain;background-repeat:no-repeat;
-  filter:drop-shadow(0 .1cqw .1cqw #00000024);
+  filter:drop-shadow(0 .12cqw .12cqw #00000024);
   pointer-events:none;
 }
 /* Miếng đồng vàng nhỏ giữa nắp */
 #boxes .b-lid::after{
-  content:"";position:absolute;left:50%;right:auto;top:auto;bottom:.38cqw;width:2.7cqw;height:1.05cqw;
+  content:"";position:absolute;left:50%;right:auto;top:auto;bottom:.42cqw;width:3.05cqw;height:1.18cqw;
   transform:translateX(-50%);
-  border:.2cqw solid var(--wood-edge);border-radius:.5cqw;
+  border:.22cqw solid var(--wood-edge);border-radius:.56cqw;
   background:linear-gradient(180deg,#fff3a8,#f0b849);
-  box-shadow:inset 0 .15cqw 0 #fffce0;
+  box-shadow:inset 0 .16cqw 0 #fffce0;
   opacity:1;
 }
 
 /* Lòng rương sâu ấm bên trong */
 #boxes .b-in{
-  display:block;left:.75cqw;right:.75cqw;top:3.7cqw;height:3cqw;opacity:1;z-index:2;
-  border:.28cqw solid var(--wood-edge);border-radius:.85cqw;
+  display:block;left:.85cqw;right:.85cqw;top:4.2cqw;height:3.4cqw;opacity:1;z-index:2;
+  border:.32cqw solid var(--wood-edge);border-radius:.95cqw;
   background:linear-gradient(180deg,var(--in-top),var(--in-mid) 65%,var(--in-bot));
-  box-shadow:inset 0 .65cqw .95cqw #0000004d;
-  transform:perspective(36cqw) rotateX(18deg);
+  box-shadow:inset 0 .72cqw 1.05cqw #0000004d;
+  transform:perspective(40cqw) rotateX(18deg);
   transition:opacity .2s;
 }
 #boxes .b-in::before,#boxes .b-in::after{display:none}
 
 /* Đồ vật ló đầu lên từ trong rương */
 #boxes .b-peek{
-  display:flex;left:.6cqw;right:.6cqw;top:1.9cqw;height:4.5cqw;z-index:3;opacity:1;
+  display:flex;left:.7cqw;right:.7cqw;top:2.15cqw;height:5.1cqw;z-index:3;opacity:1;
   justify-content:center;align-items:flex-end;
   transition:opacity .18s,translate .22s;
 }
 #boxes .b-peek i{
-  flex:none;width:4.4cqw;height:4.4cqw;margin:0 -.6cqw;
-  filter:drop-shadow(0 .18cqw .18cqw #00000038);
+  flex:none;width:5cqw;height:5cqw;margin:0 -.68cqw;
+  filter:drop-shadow(0 .2cqw .2cqw #00000038);
 }
 
 /* Thân rương đổi màu theo chủ đề */
 #boxes .b-body{
-  inset:5.5cqw 0 .6cqw;z-index:4;overflow:visible;display:block;padding:0;outline:none;
-  border:.36cqw solid var(--wood-edge);
-  border-radius:1.15cqw 1.15cqw 2cqw 2cqw;
+  inset:6.2cqw 0 .7cqw;z-index:4;overflow:visible;display:block;padding:0;outline:none;
+  border:.4cqw solid var(--wood-edge);
+  border-radius:1.3cqw 1.3cqw 2.25cqw 2.25cqw;
   background:
-    repeating-linear-gradient(90deg,transparent 0 3.5cqw,var(--wood-grain) 3.5cqw 3.75cqw),
+    repeating-linear-gradient(90deg,transparent 0 4cqw,var(--wood-grain) 4cqw 4.28cqw),
     linear-gradient(180deg,var(--wood-hi) 0%,var(--wood-mid) 34%,var(--wood-lo) 100%);
   box-shadow:
-    inset 0 .38cqw 0 var(--wood-gloss),
-    inset .35cqw 0 0 color-mix(in srgb,var(--wood-gloss) 45%,transparent),
-    inset -.35cqw 0 0 color-mix(in srgb,var(--wood-shadow) 22%,transparent),
-    inset 0 -.65cqw 0 color-mix(in srgb,var(--wood-shadow) 34%,transparent),
-    0 .52cqw 0 var(--wood-shadow),
-    0 .95cqw 1.3cqw #00000034;
+    inset 0 .42cqw 0 var(--wood-gloss),
+    inset .4cqw 0 0 color-mix(in srgb,var(--wood-gloss) 45%,transparent),
+    inset -.4cqw 0 0 color-mix(in srgb,var(--wood-shadow) 22%,transparent),
+    inset 0 -.72cqw 0 color-mix(in srgb,var(--wood-shadow) 34%,transparent),
+    0 .58cqw 0 var(--wood-shadow),
+    0 1.05cqw 1.45cqw #00000034;
 }
 #boxes .b-body::before,#boxes .b-body::after{display:none}
 #boxes .b-glint{display:none}
 
 /* Dải ruy-băng ngang + huy chương hoa tròn theo màu nhóm (--c) */
 #boxes .b-ribbon{
-  position:absolute;left:-.35cqw;right:-.35cqw;top:.5cqw;height:1.25cqw;z-index:2;
-  border-top:.24cqw solid color-mix(in srgb,var(--c) 45%,var(--wood-edge));
-  border-bottom:.24cqw solid color-mix(in srgb,var(--c) 45%,var(--wood-edge));
-  border-inline:.3cqw solid var(--wood-edge);
-  border-radius:.48cqw;
+  position:absolute;left:-.4cqw;right:-.4cqw;top:.56cqw;height:1.4cqw;z-index:2;
+  border-top:.27cqw solid color-mix(in srgb,var(--c) 45%,var(--wood-edge));
+  border-bottom:.27cqw solid color-mix(in srgb,var(--c) 45%,var(--wood-edge));
+  border-inline:.34cqw solid var(--wood-edge);
+  border-radius:.54cqw;
   background:linear-gradient(180deg,color-mix(in srgb,var(--c) 58%,#fff),var(--c) 58%,color-mix(in srgb,var(--c) 82%,var(--wood-edge)));
-  box-shadow:inset 0 .18cqw 0 #fff7,0 .25cqw .3cqw #00000024;
+  box-shadow:inset 0 .2cqw 0 #fff7,0 .28cqw .34cqw #00000024;
   pointer-events:none;
 }
 #boxes .b-rosette{
-  position:absolute;left:50%;top:50%;width:2.4cqw;height:2.4cqw;
+  position:absolute;left:50%;top:50%;width:2.7cqw;height:2.7cqw;
   transform:translate(-50%,-50%);
-  border:.24cqw solid color-mix(in srgb,var(--c) 42%,var(--wood-edge));
+  border:.27cqw solid color-mix(in srgb,var(--c) 42%,var(--wood-edge));
   border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#fff9,color-mix(in srgb,var(--c) 60%,#fff) 36%,var(--c) 100%);
-  box-shadow:0 .2cqw .25cqw #0000002d;
+  box-shadow:0 .22cqw .28cqw #0000002d;
 }
 #boxes .b-rosette::before{
-  content:"";position:absolute;inset:.38cqw;border-radius:50%;
-  border:.18cqw solid #fff9;
+  content:"";position:absolute;inset:.42cqw;border-radius:50%;
+  border:.2cqw solid #fff9;
   background:color-mix(in srgb,var(--c) 85%,#fff);
 }
 
 /* Tấm bảng tên màu kem — xếp ngang gọn icon + chữ rõ nét */
 #boxes .b-row{
-  position:absolute;left:.65cqw;right:.65cqw;top:2.15cqw;height:4.1cqw;z-index:3;
+  position:absolute;left:.72cqw;right:.72cqw;top:2.42cqw;height:4.65cqw;z-index:3;
   width:auto;max-width:none;min-height:0;
-  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:.4cqw;
-  padding:0 .45cqw;
-  border:.24cqw solid var(--plate-edge);
-  border-radius:1.05cqw;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:.45cqw;
+  padding:0 .5cqw;
+  border:.27cqw solid var(--plate-edge);
+  border-radius:1.18cqw;
   background:linear-gradient(180deg,var(--plate-bg),var(--plate-bg2));
-  box-shadow:inset 0 .2cqw 0 #fff,0 .24cqw 0 color-mix(in srgb,var(--wood-shadow) 28%,transparent);
+  box-shadow:inset 0 .22cqw 0 #fff,0 .27cqw 0 color-mix(in srgb,var(--wood-shadow) 28%,transparent);
   transition:opacity .15s;
 }
 #boxes .b-row .cat-badge{
-  position:static;flex:none;width:2.75cqw;height:2.75cqw;
-  border:0;border-radius:.6cqw;padding:0;background:none;box-shadow:none;transform:none;
-  filter:drop-shadow(0 .12cqw .12cqw #00000022);
+  position:static;flex:none;width:3.1cqw;height:3.1cqw;
+  border:0;border-radius:.65cqw;padding:0;background:none;box-shadow:none;transform:none;
+  filter:drop-shadow(0 .14cqw .14cqw #00000022);
 }
 #boxes .b-name,#boxes .b-name.l2{
   display:block;min-width:0;
-  font-size:2.4cqw;line-height:1.04;font-weight:900;text-align:center;
+  font-size:2.72cqw;line-height:1.04;font-weight:900;text-align:center;
   color:var(--plate-ink);text-shadow:none;overflow-wrap:anywhere;
 }
-#boxes .b-name.l3{font-size:2.05cqw}
+#boxes .b-name.l3{font-size:2.32cqw}
 
 /* Thanh tiến độ dạng viên thuốc có chữ 1 / 4 nằm giữa */
 #boxes .b-cnt{
-  position:absolute;top:auto;bottom:.65cqw;left:.9cqw;right:.9cqw;height:2.55cqw;z-index:3;
+  position:absolute;top:auto;bottom:.72cqw;left:1cqw;right:1cqw;height:2.9cqw;z-index:3;
   display:flex;align-items:center;justify-content:center;
-  padding:0 .3cqw;
-  font-size:2.1cqw;font-weight:900;line-height:1;
+  padding:0 .35cqw;
+  font-size:2.38cqw;font-weight:900;line-height:1;
   color:var(--plate-ink);
-  text-shadow:0 0 .45cqw #fff,0 .08cqw 0 #fffc;
-  border:.24cqw solid var(--plate-edge);border-radius:999px;
+  text-shadow:0 0 .5cqw #fff,0 .09cqw 0 #fffc;
+  border:.27cqw solid var(--plate-edge);border-radius:999px;
   background-color:var(--cnt-track);
   background-image:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 82%,var(--wood-edge)) 100%);
   background-size:var(--progress,0%) 100%;
   background-repeat:no-repeat;
-  box-shadow:inset 0 .25cqw .35cqw #00000022,0 .18cqw 0 color-mix(in srgb,var(--wood-gloss) 50%,transparent);
+  box-shadow:inset 0 .28cqw .4cqw #00000022,0 .2cqw 0 color-mix(in srgb,var(--wood-gloss) 50%,transparent);
   transition:background-size .32s cubic-bezier(.25,.9,.35,1),opacity .15s;
 }
 
 /* Đóng nắp rương khi đầy */
 #boxes .box.sealing .b-lid{
-  top:4cqw;height:2.7cqw;z-index:6;
-  transform:perspective(42cqw) rotateX(0deg);
-  box-shadow:inset 0 .35cqw 0 var(--wood-gloss),inset 0 -.35cqw 0 color-mix(in srgb,var(--wood-shadow) 34%,transparent),0 .42cqw .5cqw #00000033;
+  top:4.5cqw;height:3.05cqw;z-index:6;
+  transform:perspective(46cqw) rotateX(0deg);
+  box-shadow:inset 0 .4cqw 0 var(--wood-gloss),inset 0 -.4cqw 0 color-mix(in srgb,var(--wood-shadow) 34%,transparent),0 .46cqw .55cqw #00000033;
 }
-#boxes .box.sealing .b-peek{opacity:0;translate:0 1.3cqw}
+#boxes .box.sealing .b-peek{opacity:0;translate:0 1.45cqw}
 #boxes .box.sealing .b-in{opacity:0}
 #boxes .box.done .b-body{
   border-color:var(--wood-edge);
-  box-shadow:inset 0 .38cqw 0 var(--wood-gloss),0 .52cqw 0 var(--wood-shadow),0 0 1.9cqw #ffe07bcc;
+  box-shadow:inset 0 .42cqw 0 var(--wood-gloss),0 .58cqw 0 var(--wood-shadow),0 0 2.1cqw #ffe07bcc;
 }
 #boxes .box.done .b-row,#boxes .box.done .b-cnt,#boxes .box.done .b-ribbon{opacity:0}
 #boxes .b-ok{
-  z-index:7;left:50%;top:10.8cqw;width:4.9cqw;height:4.9cqw;font-size:3cqw;
-  border:.3cqw solid var(--wood-edge);
+  z-index:7;left:50%;top:12.2cqw;width:5.55cqw;height:5.55cqw;font-size:3.4cqw;
+  border:.34cqw solid var(--wood-edge);
   background:linear-gradient(180deg,#a6e8a4,#65b86a);
-  box-shadow:inset 0 0 0 .25cqw #fff8,0 .35cqw .5cqw #00000033;
+  box-shadow:inset 0 0 0 .28cqw #fff8,0 .4cqw .55cqw #00000033;
   transition:scale .24s cubic-bezier(.2,1.4,.4,1) .05s;
 }
 
 /* Rương thứ 4 bị khóa — rương đóng kín đổi màu theo chủ đề + tai mèo + khóa chân mèo vàng + giá 80 */
 #boxes .box.locked{
-  inset:5.5cqw 0 .6cqw;z-index:4;
+  inset:6.2cqw 0 .7cqw;z-index:4;
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
-  padding:0 0 .9cqw;gap:0;
-  border:.36cqw solid var(--wood-edge);
-  border-radius:1.15cqw 1.15cqw 2cqw 2cqw;
+  padding:0 0 1cqw;gap:0;
+  border:.4cqw solid var(--wood-edge);
+  border-radius:1.3cqw 1.3cqw 2.25cqw 2.25cqw;
   background:
-    repeating-linear-gradient(90deg,transparent 0 3.5cqw,var(--wood-grain) 3.5cqw 3.75cqw),
+    repeating-linear-gradient(90deg,transparent 0 4cqw,var(--wood-grain) 4cqw 4.28cqw),
     linear-gradient(180deg,var(--wood-hi) 0%,var(--wood-mid) 38%,var(--wood-lo) 100%);
-  box-shadow:inset 0 .38cqw 0 var(--wood-gloss),inset 0 -.65cqw 0 color-mix(in srgb,var(--wood-shadow) 34%,transparent),0 .52cqw 0 var(--wood-shadow),0 .95cqw 1.3cqw #00000034;
+  box-shadow:inset 0 .42cqw 0 var(--wood-gloss),inset 0 -.72cqw 0 color-mix(in srgb,var(--wood-shadow) 34%,transparent),0 .58cqw 0 var(--wood-shadow),0 1.05cqw 1.45cqw #00000034;
   overflow:visible;
 }
 /* Nắp đóng kín của rương khóa */
 #boxes .box.locked::after{
-  content:"";position:absolute;left:-.42cqw;right:-.42cqw;top:-2.4cqw;height:2.95cqw;z-index:1;
-  border:.36cqw solid var(--wood-edge);
-  border-radius:1.35cqw 1.35cqw .78cqw .78cqw;
+  content:"";position:absolute;left:-.48cqw;right:-.48cqw;top:-2.7cqw;height:3.35cqw;z-index:1;
+  border:.4cqw solid var(--wood-edge);
+  border-radius:1.5cqw 1.5cqw .88cqw .88cqw;
   background:linear-gradient(180deg,var(--wood-lid-hi) 0%,var(--wood-hi) 42%,var(--wood-mid) 100%);
-  box-shadow:inset 0 .3cqw 0 var(--wood-gloss),0 .35cqw .4cqw #00000028;
+  box-shadow:inset 0 .34cqw 0 var(--wood-gloss),0 .4cqw .45cqw #00000028;
   pointer-events:none;
 }
 /* Đôi tai mèo trên rương khóa */
 #boxes .box.locked::before{
-  content:"";position:absolute;left:-.15cqw;right:-.15cqw;top:-4.35cqw;height:2.55cqw;width:auto;z-index:0;
+  content:"";position:absolute;left:-.18cqw;right:-.18cqw;top:-4.9cqw;height:2.9cqw;width:auto;z-index:0;
   background-image:var(--cat-ears-img);
   background-position:center bottom;background-size:contain;background-repeat:no-repeat;
-  transform:none;filter:drop-shadow(0 .1cqw .1cqw #00000024);
+  transform:none;filter:drop-shadow(0 .12cqw .12cqw #00000024);
   pointer-events:none;
 }
 /* Khóa chân mèo vàng nằm chính giữa nắp rương */
 #boxes .b-paw-clasp{
-  position:absolute;left:50%;top:-1.35cqw;width:4.65cqw;height:5.1cqw;z-index:3;
+  position:absolute;left:50%;top:-1.52cqw;width:5.25cqw;height:5.75cqw;z-index:3;
   transform:translateX(-50%);
   background:url('../assets/hud-paw-clasp.png') center/contain no-repeat;
-  filter:drop-shadow(0 .25cqw .22cqw #0000003d);
+  filter:drop-shadow(0 .28cqw .24cqw #0000003d);
   pointer-events:none;
 }
 #boxes .b-lock-price{
   position:relative;z-index:3;
-  display:inline-flex;align-items:center;justify-content:center;gap:.38cqw;
-  padding:.22cqw 1.15cqw;
-  border:.26cqw solid #7a481c;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;gap:.42cqw;
+  padding:.26cqw 1.3cqw;
+  border:.29cqw solid #7a481c;border-radius:999px;
   background:linear-gradient(180deg,#fff3a8,#f3be49);
-  color:#583014;font-size:2.1cqw;font-weight:900;line-height:1;
-  box-shadow:inset 0 .18cqw 0 #fffde0,0 .25cqw 0 #00000033;
+  color:#583014;font-size:2.38cqw;font-weight:900;line-height:1;
+  box-shadow:inset 0 .2cqw 0 #fffde0,0 .28cqw 0 #00000033;
 }
-#boxes .b-lock-price .ic{font-size:2.35cqw}
+#boxes .b-lock-price .ic{font-size:2.65cqw}
 
-/* ---------- Kệ Mèo Con (Khay chờ 7 ô thu gọn theo chủ đề) ---------- */
+/* ---------- Kệ Mèo Con (Khay chờ 7 ô theo chủ đề) ---------- */
 #tray{
   position:relative;
-  width:79cqw;
-  margin:2.5cqw auto .7cqw;
-  padding:1.05cqw 1.2cqw 1.15cqw;
-  gap:.72cqw;
-  border:.42cqw solid var(--wood-edge);
-  border-radius:2.4cqw;
+  width:89cqw;
+  margin:2.8cqw auto .8cqw;
+  padding:1.2cqw 1.35cqw 1.3cqw;
+  gap:.82cqw;
+  border:.46cqw solid var(--wood-edge);
+  border-radius:2.7cqw;
   background:
-    repeating-linear-gradient(90deg,transparent 0 6.2cqw,var(--wood-grain) 6.2cqw 6.45cqw),
+    repeating-linear-gradient(90deg,transparent 0 7cqw,var(--wood-grain) 7cqw 7.28cqw),
     linear-gradient(180deg,var(--wood-hi) 0%,var(--wood-mid) 38%,var(--wood-lo) 88%,color-mix(in srgb,var(--wood-lo) 84%,var(--wood-shadow)) 100%);
   box-shadow:
-    inset 0 .38cqw 0 var(--wood-gloss),
-    inset 0 -.5cqw 0 color-mix(in srgb,var(--wood-shadow) 36%,transparent),
-    0 .55cqw 0 var(--wood-shadow),
-    0 1.1cqw 1.7cqw #00000036;
+    inset 0 .42cqw 0 var(--wood-gloss),
+    inset 0 -.56cqw 0 color-mix(in srgb,var(--wood-shadow) 36%,transparent),
+    0 .62cqw 0 var(--wood-shadow),
+    0 1.2cqw 1.9cqw #00000036;
   overflow:visible;
 }
 /* Chú mèo cam ló đầu cười gọn gàng trên góc trái khay */
 #tray::before{
-  content:"";position:absolute;left:1.8cqw;top:-4.15cqw;width:8cqw;height:5.4cqw;z-index:8;
+  content:"";position:absolute;left:2cqw;top:-4.7cqw;width:9.1cqw;height:6.1cqw;z-index:8;
   background:url('../assets/hud-cat-peek.png') center bottom/contain no-repeat;
-  filter:drop-shadow(0 .25cqw .2cqw #00000033);
+  filter:drop-shadow(0 .28cqw .22cqw #00000033);
   transform:none;
   pointer-events:none;
   animation:cat-peek-idle 4.8s ease-in-out infinite;
 }
 /* Chuông vàng nhỏ treo ở góc dưới phải khay */
 #tray::after{
-  content:"";position:absolute;right:1cqw;bottom:-2.7cqw;top:auto;width:3.7cqw;height:3.9cqw;z-index:8;
+  content:"";position:absolute;right:1.1cqw;bottom:-3.05cqw;top:auto;width:4.2cqw;height:4.4cqw;z-index:8;
   background:url('../assets/hud-cat-bell.png') center top/contain no-repeat;
-  filter:drop-shadow(0 .22cqw .18cqw #00000038);
+  filter:drop-shadow(0 .24cqw .2cqw #00000038);
   transform-origin:50% 8%;
   animation:bell-sway 5.2s ease-in-out infinite;
   pointer-events:none;
@@ -362,63 +362,63 @@
 /* 7 ô lõm lót nệm kem nhung mềm theo chủ đề */
 #tray .slot{
   flex:1;width:auto;min-width:0;
-  height:7.2cqw;min-height:28px;position:relative;
-  border:.24cqw solid var(--plate-edge);
-  border-radius:1.45cqw;
+  height:8.3cqw;min-height:32px;position:relative;
+  border:.27cqw solid var(--plate-edge);
+  border-radius:1.65cqw;
   background:linear-gradient(180deg,var(--slot-top) 0%,var(--slot-mid) 30%,var(--slot-bot) 100%);
   box-shadow:
-    inset 0 .4cqw .6cqw color-mix(in srgb,var(--wood-shadow) 26%,transparent),
-    inset 0 -.18cqw 0 #fff,
-    0 .18cqw 0 color-mix(in srgb,var(--wood-gloss) 55%,transparent);
+    inset 0 .45cqw .68cqw color-mix(in srgb,var(--wood-shadow) 26%,transparent),
+    inset 0 -.2cqw 0 #fff,
+    0 .2cqw 0 color-mix(in srgb,var(--wood-gloss) 55%,transparent);
 }
 #tray .slot.filled{
   border-color:color-mix(in srgb,var(--c) 65%,var(--wood-edge));
   background:linear-gradient(180deg,color-mix(in srgb,var(--c) 24%,var(--plate-bg)),#fffdf8);
-  box-shadow:inset 0 .25cqw .42cqw #00000018,0 0 .85cqw color-mix(in srgb,var(--c) 55%,transparent);
+  box-shadow:inset 0 .28cqw .48cqw #00000018,0 0 .95cqw color-mix(in srgb,var(--c) 55%,transparent);
 }
 
 /* 2 ô chờ bị khóa — dấu chân mèo + vàng và giá 50 */
 #tray .slot.lock{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15cqw;
-  padding:.2cqw 0 .08cqw;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18cqw;
+  padding:.22cqw 0 .1cqw;
   border-style:solid;border-color:var(--plate-edge);
   background:linear-gradient(180deg,var(--lock-slot-top) 0%,var(--lock-slot-bot) 100%);
-  box-shadow:inset 0 .36cqw .55cqw color-mix(in srgb,var(--wood-shadow) 26%,transparent),0 .18cqw 0 color-mix(in srgb,var(--wood-gloss) 48%,transparent);
+  box-shadow:inset 0 .4cqw .62cqw color-mix(in srgb,var(--wood-shadow) 26%,transparent),0 .2cqw 0 color-mix(in srgb,var(--wood-gloss) 48%,transparent);
 }
 #tray .slot-paw{
-  display:block;width:3.9cqw;height:3.55cqw;
+  display:block;width:4.45cqw;height:4.05cqw;
   background:url('../assets/hud-paw-plus.png') center/contain no-repeat;
-  filter:drop-shadow(0 .18cqw .14cqw #00000033);
+  filter:drop-shadow(0 .2cqw .16cqw #00000033);
 }
 #tray .slot.lock b{
-  display:inline-flex;align-items:center;justify-content:center;gap:.18cqw;
-  padding:.1cqw .55cqw;
-  border:.2cqw solid #7a481c;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;gap:.2cqw;
+  padding:.12cqw .65cqw;
+  border:.22cqw solid #7a481c;border-radius:999px;
   background:linear-gradient(180deg,#fff3a8,#f3be49);
-  color:#583014;font-size:1.7cqw;font-weight:900;line-height:1;
-  box-shadow:0 .14cqw 0 #0000002d;
+  color:#583014;font-size:1.95cqw;font-weight:900;line-height:1;
+  box-shadow:0 .16cqw 0 #0000002d;
 }
-#tray .slot.lock b .ic{width:1.8cqw;height:1.8cqw;font-size:1.8cqw;margin:0;flex:none}
+#tray .slot.lock b .ic{width:2.05cqw;height:2.05cqw;font-size:2.05cqw;margin:0;flex:none}
 
-/* ---------- Hàng 3 nút trợ giúp (Gợi ý / Hoàn tác / Nam châm) thu gọn ---------- */
+/* ---------- Hàng 3 nút trợ giúp (Gợi ý / Hoàn tác / Nam châm) ---------- */
 #boosters{
-  left:22cqw;right:22cqw;
-  bottom:calc(2cqw + env(safe-area-inset-bottom));
-  gap:3.6cqw;
+  left:17cqw;right:17cqw;
+  bottom:calc(2.2cqw + env(safe-area-inset-bottom));
+  gap:4.2cqw;
 }
 #boosters .boost{
-  min-width:13.2cqw;min-height:13.2cqw;
-  padding:.8cqw .6cqw .6cqw;gap:.35cqw;
-  border-width:.48cqw;font-size:5cqw;
-  box-shadow:inset 0 0 0 .45cqw var(--paper),0 .6cqw 0 #0004;
+  min-width:15.6cqw;min-height:15.6cqw;
+  padding:.95cqw .75cqw .75cqw;gap:.4cqw;
+  border-width:.54cqw;font-size:5.9cqw;
+  box-shadow:inset 0 0 0 .52cqw var(--paper),0 .7cqw 0 #0004;
 }
-#boosters .boost span{font-size:2.25cqw}
+#boosters .boost span{font-size:2.6cqw}
 #boosters .boost em{
-  min-width:4.5cqw;height:4.5cqw;padding:0 .8cqw;
-  border-width:.32cqw;font-size:2.35cqw;
-  right:-.75cqw;top:-.75cqw;
+  min-width:5.2cqw;height:5.2cqw;padding:0 .95cqw;
+  border-width:.36cqw;font-size:2.75cqw;
+  right:-.85cqw;top:-.85cqw;
 }
-#pan-track{bottom:18cqw}
+#pan-track{bottom:20.6cqw}
 
 /* Hoạt ảnh phản hồi vui mắt */
 #boxes .box.enter{animation:collection-box-enter .36s ease-out backwards;animation-delay:var(--d)}

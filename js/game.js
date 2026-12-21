@@ -28,7 +28,7 @@
     els = {
       scr: $('#scr-game'), vp: $('#viewport'), world: $('#world'), room: $('#room'), items: $('#items'),
       boxes: $('#boxes'), tray: $('#tray'), boost: $('#boosters'), praise: $('#praise'), tut: $('#tut'),
-      name: $('#g-name'), time: $('#g-time'), timer: $('#g-timer'),
+      name: $('#g-name'), time: $('#g-time'), timer: $('#g-timer'), track: $('#pan-track'),
     };
     els.boxes.innerHTML = '<div class="bslot"></div>'.repeat(4);
     const vp = els.vp;
@@ -36,7 +36,7 @@
     vp.addEventListener('pointermove', onMove);
     vp.addEventListener('pointerup', onUp);
     vp.addEventListener('pointercancel', onUp);
-    vp.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, view.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: false });
+    vp.addEventListener('wheel', onWheel, { passive: false });
     els.boost.addEventListener('click', (e) => { const b = e.target.closest('[data-boost]'); if (b) useBoost(b.dataset.boost); });
     els.boxes.addEventListener('click', (e) => { if (e.target.closest('.box.locked')) unlockBox(); });
     els.tray.addEventListener('click', (e) => { if (e.target.closest('.slot.lock')) unlockSlot(); });
@@ -44,7 +44,7 @@
       if (e.target.closest('.tut-skip')) { audio.sfx('click'); finishIntro(); return; }
       if (els.tut.classList.contains('block')) tutNext();
     });
-    window.addEventListener('resize', applyView);
+    window.addEventListener('resize', onResize);
   }
 
   /* ---------- bắt đầu màn ---------- */
@@ -55,17 +55,25 @@
     over = false; paused = false; busy = 0; flights = 0; combo = 0; maxCombo = 0; lastHit = 0;
     inFlight.clear(); started = false; running = false; tAcc = 0; clearInterval(timerId);
     showTime(0); tutStep = 0; tutHide();
-    view.s = 1; view.x = 0; view.y = 0; applyView(true);
+    resetCameraAnim();
+    metrics.vpW = 0; metrics.vpH = 0; metrics.worldW = 0; metrics.worldH = 0;
+    lastTransform = ''; lastTrackOp = ''; lastTrackVis = ''; lastTrackPos = '';
+    view.s = 1; view.x = 0; view.y = 0;
     ptrs.clear(); pinch = null;
     const room = art.playRoom(lv.sceneKind, lv.scenePal);
     els.scr.style.setProperty('--wall', room.wall);
-    els.room.innerHTML = room.svg;
+    els.room.innerHTML = room.file
+      ? `<img class="room-img" src="${room.file}" alt="" decoding="async" draggable="false">`
+      : room.svg;
     els.items.innerHTML = '';
+    els.items.style.setProperty('--view-scale', '1');
+    lastBlurScale = 1;
     $('#fly').innerHTML = ''; els.praise.innerHTML = '';
     [...E.items.values()].sort((a, b) => a.z - b.z).forEach((it, i) => els.items.appendChild(mkItem(it, 250 + i * 18)));
     refreshBlocked();
     for (let s = 0; s < 4; s++) setSlot(s, E.boxes[s], true);
-    renderTray(); renderBoost(); G.relabel(); G.applySettings(); applyView(true);
+    renderTray(); renderBoost(); G.relabel(); G.applySettings();
+    measureView(); applyView(true);
     SN.app.updateCoins();
     SN.ads.newLevel();
     if (n === 1 && !store.d.tut.intro) {
@@ -402,7 +410,7 @@
   function resumeTimer() { if (started && !running && !over) { running = true; tStart = performance.now(); } }
   G.pause = function () { paused = true; pauseTimer(); };
   G.resume = function () { paused = false; resumeTimer(); };
-  G.stop = function () { over = true; pauseTimer(); clearInterval(timerId); timers.forEach(clearTimeout); timers.clear(); tutStep = 0; tutHide(); };
+  G.stop = function () { over = true; pauseTimer(); clearInterval(timerId); timers.forEach(clearTimeout); timers.clear(); tutStep = 0; tutHide(); resetCameraAnim(); };
   G.active = () => !!E && !over;
   G.paused = () => paused;
 
@@ -457,20 +465,64 @@
   /* ---------- kéo, phóng to, chạm ---------- */
   const ptrs = new Map();
   let moved = false, downT = 0, pinch = null;
+  const metrics = { vpW: 0, vpH: 0, vpLeft: 0, vpTop: 0, worldW: 0, worldH: 0 };
+  let viewRaf = 0, resizeRaf = 0, zoomSettleTimer = 0;
+  let wheelAnim = null;
+  let lastTransform = '', lastTrackOp = '', lastTrackVis = '', lastTrackPos = '';
+  let lastBlurScale = 1;
+
+  function resetCameraAnim() {
+    if (viewRaf) { cancelAnimationFrame(viewRaf); viewRaf = 0; }
+    if (resizeRaf) { cancelAnimationFrame(resizeRaf); resizeRaf = 0; }
+    clearTimeout(zoomSettleTimer); zoomSettleTimer = 0;
+    wheelAnim = null;
+    if (els) els.scr.classList.remove('is-zooming');
+  }
+  function measureView() {
+    if (!els || !lv) return false;
+    const r = els.vp.getBoundingClientRect();
+    const W = r.width, H = r.height;
+    if (!W || !H) return false;
+    const width = Math.max(W * 1.65, H * lv.worldWidth / lv.worldHeight);
+    const height = width * lv.worldHeight / lv.worldWidth;
+    metrics.vpW = W; metrics.vpH = H;
+    metrics.vpLeft = r.left; metrics.vpTop = r.top;
+    if (Math.abs(metrics.worldW - width) > 0.25 || Math.abs(metrics.worldH - height) > 0.25) {
+      metrics.worldW = width; metrics.worldH = height;
+      els.world.style.width = `${width}px`;
+      els.world.style.height = `${height}px`;
+    }
+    return true;
+  }
   function minZoom() {
-    const width = els.world.offsetWidth, height = els.world.offsetHeight;
-    if (!width || !height) return 1;
-    return Math.min(1, Math.max(els.vp.clientWidth / width, els.vp.clientHeight / height));
+    if (!metrics.worldW || !metrics.worldH) return 1;
+    return Math.min(1, Math.max(metrics.vpW / metrics.worldW, metrics.vpH / metrics.worldH));
+  }
+  function syncBlurScale() {
+    if (!els) return;
+    if (Math.abs(lastBlurScale - view.s) > 0.06) {
+      lastBlurScale = view.s;
+      els.items.style.setProperty('--view-scale', view.s.toFixed(3));
+    }
+  }
+  function markZooming() {
+    if (!els) return;
+    els.scr.classList.add('is-zooming');
+    clearTimeout(zoomSettleTimer);
+    zoomSettleTimer = setTimeout(() => {
+      zoomSettleTimer = 0;
+      if (pinch || wheelAnim) return;
+      syncBlurScale();
+      els.scr.classList.remove('is-zooming');
+    }, 180);
   }
   function applyView(centerInit) {
     if (!els || !lv) return;
-    els.vp.style.top = '0px';
-    const W = els.vp.clientWidth, H = els.vp.clientHeight;
-    if (!W || !H) return;
-    const width = Math.max(W * 1.65, H * lv.worldWidth / lv.worldHeight);
-    const height = width * lv.worldHeight / lv.worldWidth;
-    els.world.style.width = `${width}px`;
-    els.world.style.height = `${height}px`;
+    if (!metrics.vpW || !metrics.vpH || !metrics.worldW) {
+      if (!measureView()) return;
+    }
+    const W = metrics.vpW, H = metrics.vpH;
+    const width = metrics.worldW, height = metrics.worldH;
     view.s = core.clamp(view.s, minZoom(), 2.6);
     const scaledW = width * view.s;
     const scaledH = height * view.s;
@@ -488,39 +540,116 @@
       view.x = core.clamp(view.x, W - spanRightPx, -spanLeftPx);
     }
     view.y = core.clamp(view.y, H - scaledH, 0);
-    els.world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`;
-    els.scr.style.setProperty('--view-scale', view.s);
-    const track = $('#pan-track');
+    const tf = `translate3d(${view.x.toFixed(2)}px,${view.y.toFixed(2)}px,0) scale(${view.s.toFixed(4)})`;
+    if (tf !== lastTransform) {
+      lastTransform = tf;
+      els.world.style.transform = tf;
+    }
+    const track = els.track;
     const scrollable = spanPx > W + 8;
-    track.style.opacity = scrollable ? '1' : '0';
+    const op = scrollable ? '1' : '0';
+    if (op !== lastTrackOp) {
+      lastTrackOp = op;
+      track.style.opacity = op;
+    }
     if (scrollable) {
       const visible = Math.min(1, W / spanPx);
       const pos = core.clamp((-view.x - spanLeftPx) / spanPx, 0, 1 - visible);
-      track.style.setProperty('--visible', `${visible * 100}%`);
-      track.style.setProperty('--position', `${pos * 100}%`);
+      const visStr = `${(visible * 100).toFixed(2)}%`;
+      const posStr = `${(pos * 100).toFixed(2)}%`;
+      if (visStr !== lastTrackVis) { lastTrackVis = visStr; track.style.setProperty('--visible', visStr); }
+      if (posStr !== lastTrackPos) { lastTrackPos = posStr; track.style.setProperty('--position', posStr); }
     }
+  }
+  function scheduleView() {
+    if (viewRaf) return;
+    viewRaf = requestAnimationFrame(stepCamera);
+  }
+  function stepCamera(now) {
+    viewRaf = 0;
+    if (wheelAnim) {
+      const dt = Math.min(0.05, Math.max(0.004, (now - wheelAnim.lastT) / 1000));
+      wheelAnim.lastT = now;
+      const diff = wheelAnim.targetS - view.s;
+      if (Math.abs(diff) < 0.002 || quietEffects()) {
+        zoomAtRaw(wheelAnim.cx, wheelAnim.cy, wheelAnim.targetS);
+        wheelAnim = null;
+        markZooming();
+      } else {
+        const nextS = view.s + diff * (1 - Math.exp(-dt * 20));
+        zoomAtRaw(wheelAnim.cx, wheelAnim.cy, nextS);
+        markZooming();
+        viewRaf = requestAnimationFrame(stepCamera);
+      }
+    }
+    applyView();
+  }
+  function onResize() {
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      if (!els || !lv) return;
+      measureView();
+      applyView();
+      syncBlurScale();
+    });
   }
   function revealItem(it) {
     if (!it) return;
-    const height = els.world.offsetHeight;
+    wheelAnim = null;
+    if (!metrics.vpW || !metrics.worldH) measureView();
+    const height = metrics.worldH;
     const itemY = it.y / lv.worldHeight * height;
     const header = $('#hud').offsetHeight;
-    const footer = els.boost.offsetHeight + els.vp.clientWidth * .05;
+    const footer = els.boost.offsetHeight + metrics.vpW * .05;
     const topScale = (header + 36) / Math.max(1, itemY);
     const bottomScale = (footer + 36) / Math.max(1, height - itemY);
     view.s = core.clamp(Math.max(view.s, topScale, bottomScale), minZoom(), 2.6);
-    view.x = els.vp.clientWidth / 2 - it.x / lv.worldWidth * els.world.offsetWidth * view.s;
-    view.y = (header + els.vp.clientHeight - footer) / 2 - itemY * view.s;
+    view.x = metrics.vpW / 2 - it.x / lv.worldWidth * metrics.worldW * view.s;
+    view.y = (header + metrics.vpH - footer) / 2 - itemY * view.s;
     applyView();
+    syncBlurScale();
   }
-  function zoomAt(cx, cy, ns) {
-    const r = els.vp.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
+  function zoomAtRaw(cx, cy, ns) {
+    const px = cx - metrics.vpLeft, py = cy - metrics.vpTop;
     const wx = (px - view.x) / view.s, wy = (py - view.y) / view.s;
-    view.s = core.clamp(ns, minZoom(), 2.6);
-    view.x = px - wx * view.s; view.y = py - wy * view.s;
-    applyView();
+    const clamped = core.clamp(ns, minZoom(), 2.6);
+    if (clamped === view.s) return;
+    view.s = clamped;
+    view.x = px - wx * view.s;
+    view.y = py - wy * view.s;
+  }
+  function onWheel(e) {
+    e.preventDefault();
+    if (!els || !lv) return;
+    if (!metrics.vpW) measureView();
+    const modeScale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+    const dy = core.clamp(e.deltaY * modeScale, -140, 140);
+    if (!dy) return;
+    const factor = Math.exp(-dy * 0.0018);
+    const baseS = wheelAnim ? wheelAnim.targetS : view.s;
+    const targetS = core.clamp(baseS * factor, minZoom(), 2.6);
+    if (Math.abs(targetS - view.s) < 0.0005 && !wheelAnim) return;
+    markZooming();
+    if (quietEffects()) {
+      wheelAnim = null;
+      zoomAtRaw(e.clientX, e.clientY, targetS);
+    } else if (wheelAnim) {
+      wheelAnim.targetS = targetS;
+      wheelAnim.cx = e.clientX;
+      wheelAnim.cy = e.clientY;
+    } else {
+      wheelAnim = { targetS, cx: e.clientX, cy: e.clientY, lastT: performance.now() };
+    }
+    scheduleView();
   }
   function onDown(e) {
+    wheelAnim = null;
+    if (!metrics.vpW) measureView();
+    else {
+      const r = els.vp.getBoundingClientRect();
+      metrics.vpLeft = r.left; metrics.vpTop = r.top;
+    }
     try { els.vp.setPointerCapture(e.pointerId); } catch (err) { /* con trỏ đã mất */ }
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
     if (ptrs.size === 1) { moved = false; downT = performance.now(); }
@@ -528,6 +657,7 @@
       moved = true;
       const [a, b] = [...ptrs.values()];
       pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: view.s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+      markZooming();
     }
   }
   function onMove(e) {
@@ -537,18 +667,23 @@
     p.x = e.clientX; p.y = e.clientY;
     if (ptrs.size === 1) {
       if (Math.hypot(p.x - p.sx, p.y - p.sy) > 9) moved = true;
-      if (moved) { view.x += dx; view.y += dy; applyView(); }
+      if (moved) { view.x += dx; view.y += dy; scheduleView(); }
     } else if (ptrs.size === 2 && pinch) {
       const [a, b] = [...ptrs.values()];
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       view.x += mx - pinch.mx; view.y += my - pinch.my; pinch.mx = mx; pinch.my = my;
-      zoomAt(mx, my, (pinch.s * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.d);
+      zoomAtRaw(mx, my, (pinch.s * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.d);
+      markZooming();
+      scheduleView();
     }
   }
   function onUp(e) {
     if (!ptrs.has(e.pointerId)) return;
     ptrs.delete(e.pointerId);
-    if (ptrs.size < 2) pinch = null;
+    if (ptrs.size < 2 && pinch) {
+      pinch = null;
+      markZooming();
+    }
     if (e.type === 'pointerup' && !moved && ptrs.size === 0 && performance.now() - downT < 600) hitTest(e.clientX, e.clientY);
   }
   // Chỉ nhận hình được vẽ ngay dưới điểm chạm. SVG tự ưu tiên món ở lớp trên.

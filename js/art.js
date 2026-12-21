@@ -250,7 +250,7 @@
     const scene = SN.sceneAssets?.[kind];
     if (scene) {
       const width = scene.width || 2000;
-      return { wall: scene.wall, accent: scene.accent, svg: `<svg viewBox="0 0 ${width} 1500" xmlns="http://www.w3.org/2000/svg"><image href="${scene.file}" width="${width}" height="1500" preserveAspectRatio="none"/></svg>` };
+      return { wall: scene.wall, accent: scene.accent, file: scene.file, svg: `<svg viewBox="0 0 ${width} 1500" xmlns="http://www.w3.org/2000/svg"><image href="${scene.file}" width="${width}" height="1500" preserveAspectRatio="none"/></svg>` };
     }
     const [wall, wall2, wood, acc, acc2, sky] = SCENE_COLORS[pal % SCENE_COLORS.length];
     const palette = { wall, wall2, wood, acc, acc2, sky, wood2: '#99684d', floor: '#bf9876', floor2: '#a78162' };

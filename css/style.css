@@ -196,7 +196,8 @@ button.ph:active{scale:.96}
 #viewport{position:absolute;inset:0;overflow:hidden;touch-action:none}
 #world{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 #scene{position:absolute;inset:auto 0 var(--scene-lift);aspect-ratio:2/3}
-#room,#room svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#room,#room svg,#room img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#room img{object-fit:fill;pointer-events:none;user-select:none;-webkit-user-drag:none}
 #room{background:var(--bg)}
 #room svg{opacity:var(--room-opacity)}
 #room::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--room-wall),transparent) top/100% 18cqw no-repeat}
@@ -532,7 +533,10 @@ button.ph:active{scale:.96}
 [data-theme=night] .btn.pri,[data-theme=night] .btn.sec{color:#302d48}
 
 /* Keep sprite rendering at native resolution while the camera zooms. */
-#world{will-change:auto}
+#viewport{contain:layout style paint}
+#world{will-change:auto;backface-visibility:hidden;-webkit-backface-visibility:hidden;contain:layout style}
+.is-zooming #world{will-change:transform}
+.is-zooming .rays{animation-play-state:paused}
 #scene{filter:none}
 #room{background:transparent;filter:var(--scene-filter)}
 .item{filter:none;transition:opacity .18s}

@@ -5,7 +5,7 @@ appcompat = "1.6.1"
 webkit = "1.12.1"
 levelplay = "9.8.0"
 unityadsAdapter = "5.17.0"
-admobAdapter = "5.17.0"
+admobAdapter = "5.18.0"
 billing = "9.2.1"
 
 [libraries]
@@ -21,7 +21,6 @@ play-services-ads-identifier = { group = "com.google.android.gms", name = "play-
 play-services-basement = { group = "com.google.android.gms", name = "play-services-basement", version = "18.1.0" }
 
 billing = { group = "com.android.billingclient", name = "billing", version.ref = "billing" }
-play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version = "25.5.0" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

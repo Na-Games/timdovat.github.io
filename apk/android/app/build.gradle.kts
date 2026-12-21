@@ -71,12 +71,12 @@ dependencies {
     // Quang cao: LevelPlay (ironSource) + adapter Unity Ads (da kem Unity Ads SDK)
     implementation(libs.levelplay.sdk)
     implementation(libs.levelplay.unityads.adapter)
+    // AdMob chay qua LevelPlay. admob-adapter 5.18.0 da kem Google Mobile Ads Next-Gen SDK (ads-mobile-sdk);
+    // KHONG them play-services-ads (hai SDK AdMob khong chay chung duoc).
     implementation(libs.levelplay.admob.adapter)
     implementation(libs.play.services.appset)
     implementation(libs.play.services.ads.identifier)
     implementation(libs.play.services.basement)
-    // Google AdMob: banner du phong khi LevelPlay khong co quang cao
-    implementation(libs.play.services.ads)
     // Google Play Billing: mua "Xoa quang cao"
     implementation(libs.billing)
 }

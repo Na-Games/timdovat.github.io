@@ -565,8 +565,10 @@ button.ph:active{scale:.96}
 #scene{filter:none}
 #room{background:transparent;filter:var(--scene-filter)}
 .item{filter:none;transition:opacity .18s}
-.item::before{content:"";position:absolute;left:var(--sx,50%);top:var(--sy,86%);width:66%;height:12%;transform:translate(-50%,-62%) rotate(calc(-1 * var(--r)));border-radius:50%;background:radial-gradient(ellipse at 50% 50%,#2e1808a6 0%,#3b210d59 38%,#3b210d1f 62%,transparent 74%);filter:blur(.12cqw);pointer-events:none;z-index:0}
-.item>svg{position:relative;z-index:1}
+.item::before{content:"";position:absolute;left:calc(var(--sx,50%) + 2%);top:calc(var(--sy,86%) + 1%);width:76%;height:17%;transform:translate(-50%,-50%) rotate(calc(-1 * var(--r)));border-radius:50%;background:radial-gradient(ellipse at 48% 50%,#241205cc 0%,#331b0a80 34%,#3b210d2e 64%,transparent 78%);filter:blur(.16cqw);pointer-events:none;z-index:0}
+.item>svg{position:relative;z-index:1;filter:drop-shadow(.14cqw .32cqw .24cqw #2f190844)}
+.item.hung::before{left:52%;top:55%;width:72%;height:74%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at 50% 50%,#2b170838 0%,#2b170818 52%,transparent 76%);filter:blur(.32cqw)}
+.item.hung::after{content:"";position:absolute;left:var(--sx,50%);top:calc(var(--sy,14%) - 10%);width:22%;height:15%;transform:translate(-50%,-40%) rotate(calc(-1 * var(--r)));border:.3cqw solid #7a5228;border-bottom:0;border-radius:50% 50% 0 0;box-shadow:inset 0 .18cqw 0 #f6d591;pointer-events:none;z-index:2}
 .item>svg,.item image{image-rendering:auto;shape-rendering:geometricPrecision}
 .assist .item.blk{filter:blur(calc(var(--covered-blur,.56px) / var(--view-scale,1)));opacity:var(--covered-opacity,.93)}
 #scr-game{background:var(--scene-image) center/cover no-repeat}

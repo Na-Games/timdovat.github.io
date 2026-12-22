@@ -131,7 +131,7 @@
     ));
     const defs = [...fills].map(([color, name]) => material(name, color)).join('');
     const category = SN.core?.TYPES[type]?.[0];
-    const fabric = ['clothes', 'linens', 'hats', 'shoes'].includes(category);
+    const fabric = ['clothes', 'menswear', 'womenswear', 'pants', 'skirts', 'scarves', 'socks', 'backpacks', 'bags', 'sewing', 'linens', 'hats', 'shoes'].includes(category);
     const finish = fabric
       ? '<path d="M12 20Q50 14 88 22M12 78Q50 86 88 78" stroke="#fff9e7" stroke-width="1.4" stroke-dasharray="2 3" fill="none" opacity=".8"/>'
       : '<path d="M13 38Q30 7 78 13L61 22Q30 21 19 43Z" fill="#fff9df" opacity=".27"/>';

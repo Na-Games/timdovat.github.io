@@ -172,7 +172,7 @@
   const catBadge = (cat) => `<i class="cat-badge" aria-hidden="true">${art.item(core.CATS[cat].icon, 0)}</i>`;
   function mkItem(it, delay) {
     const d = document.createElement('div');
-    d.className = 'item' + (delay !== undefined ? ' in' : '');
+    d.className = 'item' + (it.hung ? ' hung' : '') + (delay !== undefined ? ' in' : '');
     d.dataset.id = it.id;
     d.dataset.cat = it.cat;
     d.title = SN.t('c_' + it.cat);

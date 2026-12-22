@@ -54,6 +54,7 @@
     }, 380);
   };
   function applyTheme() {
+    if (!THEMES[store.d.theme]) store.d.theme = 'honey';
     document.documentElement.dataset.theme = store.d.theme;
     const m = $('meta[name=theme-color]'); if (m) m.content = THEMES[store.d.theme][0];
     $('#app').classList.toggle('calm', !!store.d.calm);
@@ -501,7 +502,7 @@
       }
       if (sw) {
         audio.sfx('click');
-        d.theme = sw.dataset.themePick; store.save(); applyTheme();
+        d.theme = sw.dataset.themePick; d.themeVer = 2; store.save(); applyTheme();
         $$('.sw', m).forEach((x) => {
           x.classList.toggle('on', x === sw);
           x.setAttribute('aria-pressed', String(x === sw));

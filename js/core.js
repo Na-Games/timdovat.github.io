@@ -387,7 +387,7 @@
         return [e.cx + u * Math.cos(a) - v * Math.sin(a), e.cy + u * Math.sin(a) + v * Math.cos(a)];
       }
       const [backLeft, backRight, frontRight, frontLeft] = surface.points;
-      const inset = Math.min(.42, size * .40 / g.width);
+      const inset = g.isShelf ? Math.min(.44, size * .46 / g.width) : Math.min(.42, size * .40 / g.width);
       let u, v;
       if (g.isHang) {
         u = inset + r() * (1 - 2 * inset);
@@ -398,7 +398,7 @@
         v = clamp(c.v + (r() - 0.5) * 0.36, 0.16, 0.84);
       } else {
         u = inset + r() * (1 - 2 * inset);
-        v = g.isShelf ? (.36 + r() * .42) : (.18 + r() * .66);
+        v = g.isShelf ? (.42 + r() * .34) : (.18 + r() * .66);
       }
       const backX = backLeft[0] + u * (backRight[0] - backLeft[0]);
       const backY = backLeft[1] + u * (backRight[1] - backLeft[1]);
@@ -406,21 +406,44 @@
       const frontY = frontLeft[1] + u * (frontRight[1] - frontLeft[1]);
       return [backX + v * (frontX - backX), backY + v * (frontY - backY)];
     };
-    // Ưu tiên bề mặt hợp lý theo loại đồ: giày/vali xuống sàn-thảm-kệ đáy; mũ/túi/mỹ phẩm lên bàn phấn-kệ; quần áo/tất/khăn lên kệ tủ-ghế.
+    // Ưu tiên bề mặt chuẩn thực tế theo loại đồ:
+    // - Giày dép: lên kệ tủ dưới/sàn tủ/thảm — tuyệt đối hạn chế nhảy lên ghế nệm hay bàn phấn!
+    // - Váy, quần áo, khăn, tất: lên kệ tủ gỗ, ghế nệm, bàn phấn, thanh treo — hạn chế rải xuống sàn!
+    // - Mũ, túi, mỹ phẩm, trang sức: lên bàn phấn, bệ cửa sổ, kệ tủ, ghế — hạn chế xuống sàn!
     const FLOOR_RE = /\b(floor|rug|mat|bottom|sand|paving|deck|cobble|tatami|carpet|aisle)\b/i;
-    const TABLE_RE = /\b(vanity|table|desk|counter|sill|bar|island|worktop|console|tray|boardwalk|bench|seat|chair|stool|ottoman|daybed|bed|blanket|towel|stump|rock|crate|chest)\b/i;
+    const BENCH_RE = /\b(bench|sofa|seat|bed|daybed|chair|stool|ottoman|cushion)\b/i;
+    const TABLE_RE = /\b(vanity|table|desk|counter|sill|bar|island|worktop|console|tray|boardwalk|stump|rock|crate|chest)\b/i;
     const SHELF_RE = /\b(shelf|rack|bookcase|cubby|hutch|pantry|showcase|display|niche|alcove|cabinet|wardrobe|mantel|ledge)\b/i;
-    const LOW_CATS = new Set(['shoes', 'suitcases', 'baskets', 'vehicles', 'tools']);
+    const SHOE_CATS = new Set(['shoes']);
+    const LOW_CATS = new Set(['suitcases', 'baskets', 'vehicles', 'tools']);
     const VANITY_CATS = new Set(['hats', 'bags', 'cosmetics', 'jewelry', 'haircare', 'accs', 'cups', 'bottles', 'pastries', 'cakes', 'bread', 'food', 'drinks', 'cutlery']);
     const WARDROBE_CATS = new Set(['menswear', 'womenswear', 'outerwear', 'pants', 'skirts', 'scarves', 'socks', 'towels', 'linens']);
     const surfaceBias = (cat, s) => {
       if (s.hang) return 0;
       const nm = s.name || '';
-      if (LOW_CATS.has(cat)) return FLOOR_RE.test(nm) ? 3.2 : (/\bbench\b/i.test(nm) ? 0.9 : 0.28);
-      if (VANITY_CATS.has(cat)) return FLOOR_RE.test(nm) ? 0.25 : (TABLE_RE.test(nm) || SHELF_RE.test(nm) ? 2.0 : 1.0);
-      if (WARDROBE_CATS.has(cat)) return FLOOR_RE.test(nm) ? 0.22 : (/\b(wardrobe|bench|bed|shelf|rack|vanity|table|blanket)\b/i.test(nm) ? 2.2 : 1.0);
+      if (SHOE_CATS.has(cat)) {
+        if (/\b(bottom|floor|rug|mat|sand|paving|deck|cobble)\b/i.test(nm)) return 5.0;
+        if (SHELF_RE.test(nm)) return 1.5;
+        if (BENCH_RE.test(nm) || TABLE_RE.test(nm)) return 0.06;
+        return 0.4;
+      }
+      if (LOW_CATS.has(cat)) return FLOOR_RE.test(nm) ? 3.5 : (BENCH_RE.test(nm) ? 0.6 : 0.25);
+      if (VANITY_CATS.has(cat)) return FLOOR_RE.test(nm) ? 0.08 : (TABLE_RE.test(nm) || SHELF_RE.test(nm) ? 2.4 : 1.0);
+      if (WARDROBE_CATS.has(cat)) {
+        if (/\b(floor|rug|mat)\b/i.test(nm) && !/\b(blanket|towel|sand)\b/i.test(nm)) return 0.06;
+        if (/\b(wardrobe|shelf|rack|bench|bed|sofa|vanity|table|blanket)\b/i.test(nm)) return 2.6;
+        return 0.9;
+      }
       return 1.0;
     };
+    // Sức chứa tự nhiên của mỗi bề mặt: kệ tủ hẹp giới hạn số món để đồ xếp ngay ngắn, không chồng đè quá tải.
+    const surfaceCount = new Int16Array(surfaces.length);
+    const surfaceCap = surfaces.map((s) => {
+      const g = geom(s);
+      if (g.isHang) return 6;
+      if (g.isShelf) return Math.max(3, Math.round(g.width / 82));
+      return Math.max(5, Math.round((g.width * Math.min(g.depth, 340)) / 9500));
+    });
     // sức chứa ~ bề ngang^0.8 × chiều sâu^0.2: mặt bàn nhận nhiều hơn, kệ mỏng vẫn có phần xứng đáng
     const baseWeights = surfaces.map((s) => { const g = geom(s); return g.isHang ? 0 : Math.pow(g.width, 0.8) * Math.pow(g.depth, 0.2); });
     let hungCount = 0;
@@ -429,22 +452,28 @@
       const wantHang = hangIndices.length > 0 && hungCount < maxHung && HANGABLE_CATS.has(it.cat) && r() < 0.45;
       const baseSize = it.size;
       let best = null, bestScore = -1e9, fallback = null;
-      const wList = regions.map((idx) => baseWeights[idx] * surfaceBias(it.cat, surfaces[idx]));
+      const crowdFactor = (idx) => {
+        const cap = surfaceCap[idx];
+        return surfaceCount[idx] >= cap ? 0.14 : (1 - 0.55 * (surfaceCount[idx] / cap));
+      };
+      const wList = regions.map((idx) => baseWeights[idx] * surfaceBias(it.cat, surfaces[idx]) * crowdFactor(idx));
       const wSum = wList.reduce((a, b) => a + b, 0) || 1;
       let pick = r() * wSum, first = 0;
       while (first < regions.length - 1 && (pick -= wList[first]) > 0) first++;
       let region = wantHang ? hangIndices[hungCount % hangIndices.length] : regions[first];
-      // Sắp thứ tự dự phòng theo độ hợp bề mặt (từ bề mặt chọn đầu, kế đến các bề mặt hợp nhất cho loại đồ này)
+      // Sắp thứ tự dự phòng theo độ hợp bề mặt × độ thoáng còn lại
       const orderedRegions = [regions[first]].concat(
-        regions.filter((_, ri) => ri !== first).sort((a, b) => surfaceBias(it.cat, surfaces[b]) - surfaceBias(it.cat, surfaces[a]))
+        regions.filter((_, ri) => ri !== first).sort((a, b) =>
+          (surfaceBias(it.cat, surfaces[b]) * crowdFactor(b)) - (surfaceBias(it.cat, surfaces[a]) * crowdFactor(a))
+        )
       );
       const tryList = wantHang ? hangIndices.concat(orderedRegions) : orderedRegions;
       for (let k = 0; k < tryList.length && !best; k++) {
         const idx = tryList[k];
         const surface = surfaces[idx], g = geom(surface);
         const isHang = g.isHang && HANGABLE_CATS.has(it.cat);
-        // Góc nghiêng thực tế theo loại đồ và bề mặt: đồ đứng vững ít nghiêng, đồ mềm/phẳng trên bàn/thảm/cát nghiêng lộn xộn tự nhiên.
-        const tiltRange = isHang ? 7 : g.isShelf ? 10 : UPRIGHT_CATS.has(it.cat) ? 10 : 34;
+        // Góc nghiêng thực tế theo loại đồ và bề mặt: trên kệ tủ xếp ngay ngắn (±4°), đồ đứng ít nghiêng, đồ mềm trên bàn/ghế/thảm nghiêng tự nhiên.
+        const tiltRange = isHang ? 6 : g.isShelf ? 7 : UPRIGHT_CATS.has(it.cat) ? 9 : 26;
         const rot = Math.round((r() - 0.5) * tiltRange);
         const offset = contactOffset(it.type, rot, isHang);
         const depthScale = isHang ? 0.96 : (0.80 + 0.25 * clamp((g.midY - 340) / 1060, 0, 1));
@@ -461,10 +490,10 @@
           const visible = (isHang ? (y + size * 0.44 <= safeBottom && contactY >= safeTop) : (contactY <= safeBottom && y - size * 0.42 >= safeTop)) &&
             x - size * 0.42 >= xMin && x + size * 0.42 <= xMax;
           if (!visible) { if (!fallback) fallback = cand; continue; }
-          // Trên mặt bàn/thảm/cát rộng: ưu tiên khoảng cách lộn xộn tự nhiên (chồng nhẹ 0.36..0.85 cỡ vật) thay vì tách đều chằn chặn!
+          // Trên kệ tủ: ưu tiên xếp thoáng theo hàng ngang; trên bàn/ghế/thảm rộng: gom cụm lộn xộn tự nhiên.
           const score = messySurface
-            ? (md < size * 0.18 ? md - 1000 : (md <= size * 0.85 ? 200 - Math.abs(md - size * 0.52) : 140 - md * 0.12))
-            : md;
+            ? (md < size * 0.22 ? md - 1000 : (md <= size * 0.88 ? 200 - Math.abs(md - size * 0.54) : 140 - md * 0.12))
+            : (md < size * 0.34 ? md - 800 : md);
           if (score > bestScore) { bestScore = score; best = cand; }
         }
         if (best) region = idx;
@@ -477,6 +506,7 @@
         region = idx;
       }
       const [x, y, contactY, contactX, size, footY, , rot, ox, isHang] = best;
+      surfaceCount[region]++;
       if (isHang) hungCount++;
       it.rot = rot;
       it.hung = !!isHang;

@@ -9,7 +9,7 @@
   const iconTypes = ['gear','coin','clock','search','undo','magnet','crate','slotOpen','close','check','plus','heart','star','home','retry','play'];
   SN.paintedSheets.forEach(sheet => sheet.types.forEach((type,index) => entries.set(type,{sheet,index})));
   const iconSheet = {file:'assets/interface-icons.png',cols:4,rows:4,types:iconTypes};
-  const ASSET_VER = '?v=7';
+  const ASSET_VER = '?v=8';
   function sprite(sheet,index,cssClass='') {
     const cellWidth = sheet.width / sheet.cols;
     const cellHeight = sheet.height / sheet.rows;

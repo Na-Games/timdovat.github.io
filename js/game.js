@@ -172,13 +172,13 @@
   const catBadge = (cat) => `<i class="cat-badge" aria-hidden="true">${art.item(core.CATS[cat].icon, 0)}</i>`;
   function mkItem(it, delay) {
     const d = document.createElement('div');
-    d.className = 'item' + (it.hung ? ' hung' : '') + (delay !== undefined ? ' in' : '');
+    d.className = 'item' + (it.hung ? ' hung' : '') + (it.inShelf ? ' on-shelf' : '') + (delay !== undefined ? ' in' : '');
     d.dataset.id = it.id;
     d.dataset.cat = it.cat;
     d.title = SN.t('c_' + it.cat);
     // Neo tại điểm chạm bề mặt: (sx, sy) là chân món trong khung vuông → (left, top) = điểm chạm thật.
     const ax = it.x + ((it.sx ?? 50) / 100 - 0.5) * it.size, ay = it.y + ((it.sy ?? 86) / 100 - 0.5) * it.size;
-    d.style.cssText = `left:${ax / lv.worldWidth * 100}%;top:${ay / lv.worldHeight * 100}%;width:${it.size / lv.worldWidth * 100}%;--r:${it.rot}deg;--sx:${it.sx ?? 50}%;--sy:${it.sy ?? 86}%;z-index:${it.z};--d:${delay || 0}ms`;
+    d.style.cssText = `left:${ax / lv.worldWidth * 100}%;top:${ay / lv.worldHeight * 100}%;width:${it.size / lv.worldWidth * 100}%;--r:${it.rot}deg;--slope:${it.slope ?? 0}deg;--flat:${it.flat ?? 1};--sx:${it.sx ?? 50}%;--sy:${it.sy ?? 86}%;z-index:${it.z};--d:${delay || 0}ms`;
     d.style.setProperty('--c', core.CATS[it.cat].color);
     d.innerHTML = art.item(it.type, it.col) + catBadge(it.cat);
     return d;

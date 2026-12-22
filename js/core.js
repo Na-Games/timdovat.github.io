@@ -33,10 +33,10 @@
     phone: ['gadgets', 0.22, 0.42, 0.95], headphones: ['audio', 0.38, 0.38, 1.05], gamepad: ['gadgets', 0.45, 0.26, 1],
     pencil: ['stationery', 0.45, 0.11, 1], ruler: ['stationery', 0.45, 0.14, 1.1], scissors: ['stationery', 0.3, 0.42, 0.95],
     pot: ['plants', 0.3, 0.42, 1.05], cactus: ['plants', 0.26, 0.42, 1], flower: ['flowers', 0.24, 0.44, 1.05],
-    mug: ['cups', 0.36, 0.29, 0.9], teapot: ['bottles', 0.44, 0.3, 1.05], bottle: ['bottles', 0.17, 0.45, 1],
+    mug: ['cups', 0.36, 0.29, 0.9], teapot: ['teapots', 0.44, 0.3, 1.05], bottle: ['bottles', 0.17, 0.45, 1],
     polaroid: ['photos', 0.32, 0.4, 0.95], frame: ['photos', 0.36, 0.4, 1.05], film: ['cinema', 0.2, 0.46, 1],
     cap: ['hats', 0.42, 0.26, 1], sunhat: ['hats', 0.46, 0.26, 1.15], beanie: ['hats', 0.34, 0.36, 0.95],
-    glasses: ['accs', 0.44, 0.16, 0.95], keys: ['accs', 0.26, 0.42, 0.9], bag: ['bags', 0.37, 0.42, 1.1],
+    glasses: ['eyewear', 0.44, 0.16, 0.95], keys: ['accs', 0.26, 0.42, 0.9], bag: ['bags', 0.37, 0.42, 1.1],
     apple: ['fruit', 0.33, 0.35, 0.8], banana: ['fruit', 0.42, 0.22, 0.95], berry: ['fruit', 0.31, 0.36, 0.8],
   };
   const CATS = {
@@ -45,7 +45,7 @@
     gadgets: { color: '#9aa7d8', icon: 'phone' }, stationery: { color: '#7fd6c2', icon: 'pencil' },
     plants: { color: '#84c98b', icon: 'pot' }, cups: { color: '#d9a98a', icon: 'mug' },
     photos: { color: '#c3a6ef', icon: 'polaroid' }, hats: { color: '#f29c8c', icon: 'cap' },
-    accs: { color: '#a8c7d8', icon: 'glasses' }, fruit: { color: '#ef8f8f', icon: 'apple' },
+    accs: { color: '#a8c7d8', icon: 'wallet' }, fruit: { color: '#ef8f8f', icon: 'apple' },
   };
   const INTRO_CATS = Object.keys(CATS);
   Object.assign(CATS, {
@@ -70,12 +70,15 @@
     artsupplies: { color: '#e8a882', icon: 'paintPalette' },
     condiments: { color: '#e8b674', icon: 'honeyJar' }, dairy: { color: '#f5dc93', icon: 'cheese' },
     bread: { color: '#e2ae74', icon: 'frenchBaguette' }, candies: { color: '#f29bc0', icon: 'lollipop' },
-    bottles: { color: '#8cc4cf', icon: 'teapot' }, appliances: { color: '#9eb8c9', icon: 'toaster' },
+    bottles: { color: '#8cc4cf', icon: 'bottle' }, appliances: { color: '#9eb8c9', icon: 'toaster' },
     outerwear: { color: '#8ca9c9', icon: 'jacket' }, towels: { color: '#9ed4cc', icon: 'towel' },
     baskets: { color: '#d9b17e', icon: 'picnicBasket' }, lighting: { color: '#f5cf78', icon: 'lamp' },
     haircare: { color: '#e8a5c8', icon: 'hairDryer' }, plushies: { color: '#efb48a', icon: 'teddy' },
     audio: { color: '#99a8db', icon: 'headphones' }, cinema: { color: '#d48aa0', icon: 'filmClapperboard' },
     notebooks: { color: '#86c4db', icon: 'notebook' }, flowers: { color: '#f09db5', icon: 'flower' },
+    tableware: { color: '#f0c4a8', icon: 'bowl' }, bakingtools: { color: '#e8b682', icon: 'cuttingBoard' },
+    teapots: { color: '#99c9bd', icon: 'teapot' }, medical: { color: '#f09999', icon: 'firstAid' },
+    eyewear: { color: '#9ab9d9', icon: 'glasses' }, decor: { color: '#e5b89e', icon: 'alarmClockCat' },
   });
   const CAT_TYPES = {};
   for (const t in TYPES) (CAT_TYPES[TYPES[t][0]] = CAT_TYPES[TYPES[t][0]] || []).push(t);
@@ -105,7 +108,9 @@
     towels: { towel: 1.02 },
     furniture: { bed: 1.14, dresser: 1.05, chair: 1.04 },
     lighting: { lamp: 1.02 },
-    kitchenware: { kettle: 1.06, pan: 1.12, plate: .95 },
+    kitchenware: { pan: 1.12 },
+    tableware: { plate: .95 },
+    teapots: { kettle: 1.06 },
     appliances: { toaster: 1.05 },
     laundry: { vacuum: 1.1, detergent: 1 },
     baskets: { laundryBasket: 1.06 },
@@ -128,54 +133,54 @@
 
   // phòng: nhóm đồ ĐẶC TRƯNG (cats) + nhóm mở rộng vẫn HỢP BỐI CẢNH ảnh nền (extra) để mọi màn 1–2000 không bao giờ xuất hiện đồ lạc quẻ.
   const ROOMS = {
-    study: { cats: ['books', 'notebooks', 'stationery', 'gadgets', 'backpacks', 'cups', 'lighting'], extra: ['artsupplies', 'photos', 'audio', 'homeware', 'furniture'] },
-    bedroom: { cats: ['linens', 'plushies', 'womenswear', 'outerwear', 'cosmetics', 'jewelry', 'lighting'], extra: ['menswear', 'socks', 'scarves', 'towels', 'haircare', 'notebooks', 'homeware'] },
-    kitchen: { cats: ['kitchenware', 'appliances', 'cutlery', 'food', 'condiments', 'dairy', 'vegetables'], extra: ['bread', 'towels', 'bottles', 'cups', 'fruit'] },
-    playroom: { cats: ['plushies', 'toys', 'books', 'sports', 'music', 'candies', 'backpacks'], extra: ['artsupplies', 'snacks', 'stationery', 'hats', 'animals', 'homeware'] },
-    garden: { cats: ['flowers', 'plants', 'gardening', 'baskets', 'fruit', 'bread', 'bottles'], extra: ['pastries', 'drinks', 'cups', 'hats', 'bags', 'linens'] },
+    study: { cats: ['books', 'notebooks', 'stationery', 'gadgets', 'backpacks', 'cups', 'lighting'], extra: ['artsupplies', 'photos', 'audio', 'decor', 'eyewear', 'homeware', 'furniture'] },
+    bedroom: { cats: ['linens', 'plushies', 'womenswear', 'outerwear', 'cosmetics', 'jewelry', 'lighting'], extra: ['menswear', 'socks', 'scarves', 'towels', 'haircare', 'notebooks', 'decor', 'eyewear', 'medical', 'homeware'] },
+    kitchen: { cats: ['kitchenware', 'tableware', 'bakingtools', 'teapots', 'appliances', 'cutlery', 'food'], extra: ['condiments', 'dairy', 'vegetables', 'bread', 'towels', 'bottles', 'cups', 'fruit'] },
+    playroom: { cats: ['plushies', 'toys', 'books', 'sports', 'music', 'candies', 'backpacks'], extra: ['artsupplies', 'snacks', 'stationery', 'hats', 'animals', 'decor', 'homeware'] },
+    garden: { cats: ['flowers', 'plants', 'gardening', 'baskets', 'fruit', 'bread', 'bottles'], extra: ['teapots', 'pastries', 'drinks', 'cups', 'hats', 'bags', 'linens'] },
   };
   const ROOM_ORDER = ['study', 'bedroom', 'kitchen', 'playroom', 'garden'];
   const PLAY_ROOMS = {
-    musicden: { cats: ['music', 'audio', 'gadgets', 'books', 'cups', 'lighting', 'photos'], extra: ['notebooks', 'snacks', 'homeware', 'drinks', 'linens', 'furniture'] },
-    toyshop: { cats: ['plushies', 'toys', 'homeware', 'candies', 'backpacks', 'artsupplies', 'music'], extra: ['books', 'snacks', 'stationery', 'hats', 'bags'] },
-    cinema: { cats: ['cinema', 'snacks', 'candies', 'drinks', 'icecream', 'audio', 'gadgets'], extra: ['photos', 'pastries', 'cups', 'bags', 'accs'] },
-    giftroom: { cats: ['homeware', 'plushies', 'jewelry', 'cosmetics', 'candies', 'cakes', 'flowers'], extra: ['scarves', 'bags', 'lighting', 'pastries', 'socks'] },
-    breakfast: { cats: ['appliances', 'kitchenware', 'bread', 'dairy', 'condiments', 'cutlery', 'cups'], extra: ['pastries', 'snacks', 'fruit', 'drinks', 'towels', 'food'] },
-    wardrobe: { cats: ['shoes', 'hats', 'socks', 'womenswear', 'menswear', 'skirts', 'bags', 'scarves'], extra: ['pants', 'outerwear', 'jewelry', 'cosmetics', 'haircare', 'suitcases'] },
-    bakery: { cats: ['bread', 'pastries', 'cakes', 'dairy', 'kitchenware', 'appliances', 'condiments'], extra: ['cutlery', 'cups', 'drinks', 'fruit', 'towels', 'snacks'] },
+    musicden: { cats: ['music', 'audio', 'gadgets', 'books', 'cups', 'lighting', 'photos'], extra: ['notebooks', 'snacks', 'decor', 'homeware', 'drinks', 'linens', 'furniture'] },
+    toyshop: { cats: ['plushies', 'toys', 'homeware', 'candies', 'backpacks', 'artsupplies', 'music'], extra: ['books', 'snacks', 'stationery', 'hats', 'bags', 'decor'] },
+    cinema: { cats: ['cinema', 'snacks', 'candies', 'drinks', 'icecream', 'audio', 'gadgets'], extra: ['eyewear', 'photos', 'pastries', 'cups', 'bags', 'accs'] },
+    giftroom: { cats: ['homeware', 'decor', 'plushies', 'jewelry', 'cosmetics', 'candies', 'cakes'], extra: ['flowers', 'scarves', 'bags', 'lighting', 'pastries', 'socks'] },
+    breakfast: { cats: ['appliances', 'kitchenware', 'tableware', 'bakingtools', 'bread', 'dairy', 'condiments'], extra: ['teapots', 'cutlery', 'cups', 'pastries', 'snacks', 'fruit', 'drinks', 'towels', 'food'] },
+    wardrobe: { cats: ['shoes', 'hats', 'socks', 'womenswear', 'menswear', 'skirts', 'bags', 'scarves'], extra: ['pants', 'outerwear', 'jewelry', 'cosmetics', 'haircare', 'eyewear', 'decor', 'suitcases'] },
+    bakery: { cats: ['bread', 'pastries', 'cakes', 'bakingtools', 'tableware', 'dairy', 'appliances'], extra: ['teapots', 'kitchenware', 'condiments', 'cutlery', 'cups', 'drinks', 'fruit', 'towels', 'snacks'] },
     greenhouse: { cats: ['plants', 'flowers', 'gardening', 'baskets', 'pottery', 'fruit', 'vegetables'], extra: ['hats', 'bags', 'bottles', 'artsupplies', 'books'] },
     garage: { cats: ['vehicles', 'tools', 'camping', 'suitcases', 'backpacks', 'gadgets', 'sports'], extra: ['lighting', 'shoes', 'hats', 'laundry', 'accs', 'baskets'] },
-    library: { cats: ['books', 'notebooks', 'stationery', 'lighting', 'cups', 'furniture', 'photos'], extra: ['bottles', 'artsupplies', 'backpacks', 'audio', 'homeware', 'plants'] },
-    petroom: { cats: ['petcare', 'animals', 'plushies', 'toys', 'baskets', 'towels', 'linens'], extra: ['bags', 'cups', 'plants', 'homeware', 'care'] },
-    workshop: { cats: ['tools', 'artsupplies', 'sewing', 'pottery', 'stationery', 'lighting', 'furniture'], extra: ['baskets', 'gadgets', 'notebooks', 'bags', 'homeware'] },
+    library: { cats: ['books', 'notebooks', 'stationery', 'lighting', 'cups', 'furniture', 'photos'], extra: ['teapots', 'decor', 'eyewear', 'bottles', 'artsupplies', 'backpacks', 'audio', 'homeware', 'plants'] },
+    petroom: { cats: ['petcare', 'animals', 'plushies', 'toys', 'baskets', 'towels', 'linens'], extra: ['medical', 'bags', 'cups', 'plants', 'homeware', 'care'] },
+    workshop: { cats: ['tools', 'artsupplies', 'sewing', 'pottery', 'stationery', 'lighting', 'furniture'], extra: ['decor', 'baskets', 'gadgets', 'notebooks', 'bags', 'homeware'] },
     studio: { cats: ['photos', 'artsupplies', 'cinema', 'audio', 'gadgets', 'notebooks', 'stationery'], extra: ['lighting', 'books', 'cups', 'pottery', 'bags'] },
     laundry: { cats: ['laundry', 'towels', 'baskets', 'linens', 'socks', 'pants', 'womenswear'], extra: ['menswear', 'outerwear', 'skirts', 'scarves', 'care'] },
-    market: { cats: ['fruit', 'vegetables', 'baskets', 'dairy', 'bread', 'condiments', 'flowers'], extra: ['food', 'pastries', 'snacks', 'bags', 'drinks', 'kitchenware'] },
-    campsite: { cats: ['camping', 'bottles', 'lighting', 'backpacks', 'animals', 'hats', 'bread'], extra: ['candies', 'cups', 'drinks', 'shoes', 'sports', 'suitcases', 'plants', 'linens'] },
-    bathroom: { cats: ['care', 'towels', 'haircare', 'cosmetics', 'laundry', 'baskets', 'plants'], extra: ['jewelry', 'socks', 'cups', 'lighting', 'homeware'] },
-    beach: { cats: ['marine', 'icecream', 'drinks', 'towels', 'hats', 'shoes', 'sports'], extra: ['cosmetics', 'accs', 'bags', 'fruit', 'baskets', 'lighting'] },
+    market: { cats: ['fruit', 'vegetables', 'baskets', 'dairy', 'bread', 'condiments', 'flowers'], extra: ['bakingtools', 'food', 'pastries', 'snacks', 'bags', 'drinks', 'kitchenware'] },
+    campsite: { cats: ['camping', 'bottles', 'lighting', 'backpacks', 'animals', 'hats', 'bread'], extra: ['medical', 'candies', 'cups', 'drinks', 'shoes', 'sports', 'suitcases', 'plants', 'linens'] },
+    bathroom: { cats: ['care', 'medical', 'towels', 'haircare', 'cosmetics', 'laundry', 'baskets'], extra: ['decor', 'plants', 'jewelry', 'socks', 'cups', 'lighting', 'homeware'] },
+    beach: { cats: ['marine', 'icecream', 'drinks', 'towels', 'hats', 'shoes', 'eyewear'], extra: ['sports', 'bottles', 'cosmetics', 'accs', 'bags', 'fruit', 'baskets', 'lighting'] },
     musicroom: { cats: ['music', 'audio', 'books', 'notebooks', 'gadgets', 'photos', 'lighting'], extra: ['cups', 'artsupplies', 'stationery', 'furniture', 'homeware'] },
-    cafe: { cats: ['cups', 'bottles', 'drinks', 'pastries', 'cakes', 'bread', 'appliances'], extra: ['cutlery', 'dairy', 'condiments', 'books', 'pottery', 'snacks'] },
-    sewingroom: { cats: ['sewing', 'skirts', 'womenswear', 'outerwear', 'pants', 'scarves', 'jewelry'], extra: ['menswear', 'baskets', 'bags', 'towels', 'hats', 'artsupplies'] },
-    artroom: { cats: ['artsupplies', 'notebooks', 'stationery', 'books', 'photos', 'pottery', 'flowers'], extra: ['plants', 'cups', 'lighting', 'furniture', 'bags'] },
-    florist: { cats: ['flowers', 'plants', 'gardening', 'baskets', 'pottery', 'bags', 'homeware'], extra: ['jewelry', 'artsupplies', 'fruit', 'hats', 'bottles'] },
-    sportsroom: { cats: ['sports', 'shoes', 'bottles', 'backpacks', 'menswear', 'outerwear', 'pants'], extra: ['towels', 'socks', 'hats', 'drinks', 'audio'] },
+    cafe: { cats: ['cups', 'teapots', 'drinks', 'pastries', 'cakes', 'tableware', 'bread'], extra: ['appliances', 'bottles', 'cutlery', 'dairy', 'condiments', 'books', 'pottery', 'snacks'] },
+    sewingroom: { cats: ['sewing', 'skirts', 'womenswear', 'outerwear', 'pants', 'scarves', 'jewelry'], extra: ['decor', 'menswear', 'baskets', 'bags', 'towels', 'hats', 'artsupplies'] },
+    artroom: { cats: ['artsupplies', 'notebooks', 'stationery', 'books', 'photos', 'pottery', 'flowers'], extra: ['decor', 'plants', 'cups', 'lighting', 'furniture', 'bags'] },
+    florist: { cats: ['flowers', 'plants', 'gardening', 'baskets', 'pottery', 'bags', 'decor'], extra: ['homeware', 'jewelry', 'artsupplies', 'fruit', 'hats', 'bottles'] },
+    sportsroom: { cats: ['sports', 'shoes', 'bottles', 'backpacks', 'menswear', 'outerwear', 'pants'], extra: ['medical', 'towels', 'socks', 'hats', 'drinks', 'audio'] },
     aquarium: { cats: ['marine', 'plants', 'pottery', 'lighting', 'books', 'photos', 'cups'], extra: ['artsupplies', 'notebooks', 'gadgets', 'homeware', 'drinks'] },
-    livingroom: { cats: ['linens', 'lighting', 'books', 'homeware', 'flowers', 'plants', 'cups'], extra: ['pottery', 'bottles', 'towels', 'audio', 'photos', 'pastries', 'furniture'] },
-    chalet: { cats: ['outerwear', 'scarves', 'socks', 'menswear', 'womenswear', 'bottles', 'lighting'], extra: ['camping', 'suitcases', 'linens', 'cakes', 'pastries'] },
-    pottery: { cats: ['pottery', 'cups', 'bottles', 'artsupplies', 'flowers', 'plants', 'kitchenware'], extra: ['baskets', 'cutlery', 'homeware', 'notebooks', 'gardening'] },
+    livingroom: { cats: ['linens', 'decor', 'lighting', 'books', 'homeware', 'flowers', 'plants'], extra: ['teapots', 'tableware', 'cups', 'pottery', 'bottles', 'towels', 'audio', 'photos', 'pastries', 'furniture'] },
+    chalet: { cats: ['outerwear', 'scarves', 'socks', 'menswear', 'womenswear', 'teapots', 'lighting'], extra: ['decor', 'bottles', 'camping', 'suitcases', 'linens', 'cakes', 'pastries'] },
+    pottery: { cats: ['pottery', 'tableware', 'cups', 'teapots', 'artsupplies', 'flowers', 'plants'], extra: ['decor', 'bottles', 'kitchenware', 'baskets', 'cutlery', 'homeware', 'notebooks', 'gardening'] },
     icecream: { cats: ['icecream', 'cakes', 'pastries', 'candies', 'drinks', 'dairy', 'fruit'], extra: ['cups', 'snacks', 'cutlery', 'marine', 'hats'] },
-    attic: { cats: ['suitcases', 'plushies', 'toys', 'homeware', 'lighting', 'photos', 'cinema'], extra: ['books', 'notebooks', 'pottery', 'backpacks', 'sewing', 'music', 'jewelry'] },
-    teahouse: { cats: ['bottles', 'cups', 'drinks', 'pastries', 'cakes', 'pottery', 'cutlery'], extra: ['flowers', 'plants', 'condiments', 'bread', 'food', 'snacks', 'books'] },
+    attic: { cats: ['suitcases', 'plushies', 'toys', 'decor', 'homeware', 'lighting', 'photos'], extra: ['cinema', 'books', 'notebooks', 'pottery', 'backpacks', 'sewing', 'music', 'jewelry'] },
+    teahouse: { cats: ['teapots', 'cups', 'tableware', 'drinks', 'pastries', 'cakes', 'pottery'], extra: ['cutlery', 'bottles', 'flowers', 'plants', 'condiments', 'bread', 'food', 'snacks', 'books'] },
     treehouse: { cats: ['camping', 'plushies', 'backpacks', 'books', 'notebooks', 'animals', 'plants'], extra: ['toys', 'lighting', 'bottles', 'cups', 'flowers', 'gardening', 'hats', 'candies', 'scarves', 'artsupplies'] },
-    supermarket: { cats: ['food', 'dairy', 'condiments', 'bread', 'fruit', 'vegetables', 'drinks'], extra: ['snacks', 'candies', 'pastries', 'icecream', 'baskets', 'kitchenware', 'laundry', 'care', 'bags'] },
-    ryokan: { cats: ['pottery', 'bottles', 'cups', 'cutlery', 'pastries', 'food', 'towels'], extra: ['cakes', 'appliances', 'linens', 'flowers', 'plants', 'drinks', 'suitcases'] },
-    boutique: { cats: ['shoes', 'bags', 'hats', 'womenswear', 'skirts', 'socks', 'scarves', 'menswear'], extra: ['outerwear', 'pants', 'jewelry', 'cosmetics', 'haircare', 'suitcases'] },
-    travelshop: { cats: ['suitcases', 'backpacks', 'bags', 'outerwear', 'hats', 'scarves', 'accs'], extra: ['camping', 'photos', 'bottles', 'shoes', 'gadgets'] },
-    patisserie: { cats: ['cakes', 'pastries', 'bread', 'icecream', 'candies', 'drinks', 'cups'], extra: ['dairy', 'condiments', 'cutlery', 'fruit', 'bottles', 'snacks'] },
-    forest: { cats: ['camping', 'bottles', 'lighting', 'backpacks', 'plants', 'animals', 'bread'], extra: ['candies', 'pastries', 'drinks', 'cups', 'linens', 'hats', 'baskets', 'snacks'] },
-    picnic: { cats: ['baskets', 'bread', 'pastries', 'fruit', 'drinks', 'bottles', 'linens'], extra: ['dairy', 'condiments', 'cups', 'cutlery', 'flowers', 'snacks', 'candies', 'hats', 'accs', 'bags'] },
-    seaside: { cats: ['marine', 'towels', 'icecream', 'drinks', 'hats', 'shoes', 'sports'], extra: ['cosmetics', 'accs', 'bags', 'lighting', 'fruit', 'baskets', 'linens'] },
+    supermarket: { cats: ['food', 'dairy', 'condiments', 'bread', 'fruit', 'vegetables', 'drinks'], extra: ['bakingtools', 'tableware', 'medical', 'snacks', 'candies', 'pastries', 'icecream', 'baskets', 'kitchenware', 'laundry', 'care', 'bags'] },
+    ryokan: { cats: ['pottery', 'teapots', 'tableware', 'cups', 'cutlery', 'pastries', 'food'], extra: ['decor', 'towels', 'bottles', 'cakes', 'appliances', 'linens', 'flowers', 'plants', 'drinks', 'suitcases'] },
+    boutique: { cats: ['shoes', 'bags', 'hats', 'womenswear', 'skirts', 'socks', 'scarves', 'menswear'], extra: ['eyewear', 'decor', 'outerwear', 'pants', 'jewelry', 'cosmetics', 'haircare', 'suitcases'] },
+    travelshop: { cats: ['suitcases', 'backpacks', 'bags', 'outerwear', 'hats', 'scarves', 'eyewear'], extra: ['medical', 'bottles', 'accs', 'camping', 'photos', 'shoes', 'gadgets'] },
+    patisserie: { cats: ['cakes', 'pastries', 'bread', 'tableware', 'bakingtools', 'icecream', 'candies'], extra: ['teapots', 'drinks', 'cups', 'dairy', 'condiments', 'cutlery', 'fruit', 'bottles', 'snacks'] },
+    forest: { cats: ['camping', 'bottles', 'lighting', 'backpacks', 'plants', 'animals', 'bread'], extra: ['medical', 'candies', 'pastries', 'drinks', 'cups', 'linens', 'hats', 'baskets', 'snacks'] },
+    picnic: { cats: ['baskets', 'bread', 'pastries', 'fruit', 'drinks', 'bottles', 'linens'], extra: ['teapots', 'tableware', 'eyewear', 'dairy', 'condiments', 'cups', 'cutlery', 'flowers', 'snacks', 'candies', 'hats', 'accs', 'bags'] },
+    seaside: { cats: ['marine', 'towels', 'icecream', 'drinks', 'hats', 'shoes', 'eyewear'], extra: ['sports', 'bottles', 'cosmetics', 'accs', 'bags', 'lighting', 'fruit', 'baskets', 'linens'] },
   };
   // Sắp xếp 45 phòng theo chủ đề gắn kết và mở rộng dần độ rộng phòng:
   // Trang 1 (1–6): Góc nhà & cửa hàng ấm áp (4:3) | Trang 2 (7–12): Ngoài trời, rừng, dã ngoại, bờ biển & sáng tạo
@@ -357,15 +362,32 @@
     const hangIndices = surfaces.map((s, idx) => (s.hang ? idx : -1)).filter((idx) => idx >= 0);
     const flatIndices = surfaces.map((s, idx) => (s.hang ? -1 : idx)).filter((idx) => idx >= 0);
     const regions = shuffle(flatIndices.length ? flatIndices : surfaces.map((_, index) => index), r);
-    // Phân biệt đồ đứng vững (ly, bình, bánh, vali...) vs đồ mềm/phẳng (quần áo gấp, tất, sách, đũa, đồ ăn vặt, vỏ sò...)
-    const UPRIGHT_CATS = new Set(['cups', 'bottles', 'drinks', 'pottery', 'cakes', 'plants', 'flowers', 'furniture', 'kitchenware', 'appliances', 'baskets', 'lighting', 'suitcases', 'backpacks', 'animals', 'plushies', 'vehicles', 'homeware', 'petcare', 'condiments', 'dairy', 'audio']);
+    // Phân biệt đồ đứng vững (ly, bình, bánh, vali...) vs đồ nằm phẳng 3/4 (quần áo gấp, váy, khăn, tất, sách...)
+    const UPRIGHT_CATS = new Set(['cups', 'bottles', 'teapots', 'drinks', 'pottery', 'cakes', 'plants', 'flowers', 'furniture', 'kitchenware', 'tableware', 'appliances', 'baskets', 'lighting', 'suitcases', 'backpacks', 'animals', 'plushies', 'vehicles', 'homeware', 'decor', 'medical', 'petcare', 'condiments', 'dairy', 'audio']);
+    const FLAT_LAY_CATS = new Set(['menswear', 'womenswear', 'outerwear', 'pants', 'skirts', 'scarves', 'socks', 'towels', 'linens', 'books', 'notebooks', 'cutlery', 'bakingtools', 'eyewear']);
+    const STANDING_BOOK_TYPES = new Set(['openbook', 'musicBook']);
     const HANGABLE_CATS = new Set(['menswear', 'womenswear', 'outerwear', 'pants', 'skirts', 'scarves']);
+    // Bù góc xoay cho các mẫu vật vốn vẽ chéo 30°–55° để tự động nằm ngang phẳng phiu trên mặt kệ/mặt bàn, không chống mũi lơ lửng.
+    const REST_ROT = {
+      pencil: 48, ruler: 42, scissors: 42, pen: 46, paintbrush: 48, marker: 46, bookmark: 62, calculator: 26,
+      toothbrush: 44, hairCurler: 40, comb: 45, seashellBrush: 45, lintRoller: 42, hairStraightener: 28,
+      hammer: -48, wrench: -42, screwdriver: 48, trowel: 46, woodPlank: 34, swissPocketKnife: 30, pruningShears: 42, laundryPeg: 40, fabricScissors: 44,
+      spoon: 44, knife: 40, chopsticks: 42, fork: 46, bambooCutlerySet: 46, butterKnife: -44, cakeServer: 45, chopstickRest: 28,
+      carrot: 44, candy: 22, chocolate: 26, badmintonRacket: 46, harmonica: 25, flute: 44, remote: 44, fishNet: 44,
+      stripedCrewSocks: 24, winterWoolSocks: 32,
+      rollingPinWood: 24, medicalThermometer: 24,
+    };
     const geom = (surface) => {
       const [backLeft, backRight, frontRight, frontLeft] = surface.points;
       const width = surface.ellipse ? surface.ellipse.rx * 2 : Math.max(40, Math.min(Math.hypot(backRight[0]-backLeft[0], backRight[1]-backLeft[1]), Math.hypot(frontRight[0]-frontLeft[0], frontRight[1]-frontLeft[1])));
       const depth = surface.ellipse ? surface.ellipse.ry * 2 : Math.max(10, (Math.hypot(frontLeft[0]-backLeft[0], frontLeft[1]-backLeft[1]) + Math.hypot(frontRight[0]-backRight[0], frontRight[1]-backRight[1])) / 2);
       const midY = surface.points.reduce((sum, pt) => sum + pt[1], 0) / 4;
-      return { width, depth, isShelf: !surface.hang && depth < 68, isHang: !!surface.hang, midY };
+      const slopeRad = surface.ellipse
+        ? (surface.ellipse.deg || 0) * Math.PI / 180
+        : Math.atan2(((frontRight[1] - frontLeft[1]) + (backRight[1] - backLeft[1])) / 2, ((frontRight[0] - frontLeft[0]) + (backRight[0] - backLeft[0])) / 2);
+      const slopeDeg = clamp(slopeRad * 180 / Math.PI, -14, 14);
+      const inShelf = !surface.hang && /\b(shelf|bookcase|cubby|hutch|pantry|showcase|niche|alcove|wardrobe)\b/i.test(surface.name || '') && !/\b(floor|top)\b/i.test(surface.name || '');
+      return { width, depth, isShelf: !surface.hang && depth < 68, isHang: !!surface.hang, midY, slopeDeg, inShelf };
     };
     // Cụm lộn xộn tự nhiên trên từng bề mặt rộng (mặt bàn, ghế, thảm, cỏ, cát): tạo đống đồ có chỗ dày chỗ thoáng như thực tế.
     const clusters = surfaces.map((s) => {
@@ -377,28 +399,42 @@
         v: clamp(0.28 + r() * 0.44, 0.22, 0.78),
       }));
     });
-    // Một điểm chạm ngẫu nhiên nằm trong lòng bề mặt (chừa mép theo bề ngang món đồ; mặt rộng gom cụm tự nhiên).
-    const sampleContact = (surface, size, g, sIdx, messy) => {
+    // Sức chứa tự nhiên của mỗi bề mặt: kệ tủ hẹp giới hạn số món để đồ xếp ngay ngắn, không chồng đè quá tải.
+    const surfaceCount = new Int16Array(surfaces.length);
+    const surfaceCap = surfaces.map((s) => {
+      const g = geom(s);
+      if (g.isHang) return 6;
+      if (g.isShelf) return Math.max(2, Math.min(5, Math.round(g.width / 92)));
+      return Math.max(4, Math.round((g.width * Math.min(g.depth, 340)) / 10800));
+    });
+    // Một điểm chạm ngẫu nhiên nằm trong lòng bề mặt (kệ hẹp chia đều theo slot gọn gàng; mặt rộng gom cụm tự nhiên).
+    const sampleContact = (surface, size, g, sIdx, messy, tryIdx) => {
       if (surface.ellipse) {
         const e = surface.ellipse, a = e.deg * Math.PI / 180;
-        const rx = Math.max(6, e.rx - size * 0.42), ry = Math.max(6, e.ry * 0.8);
+        const rx = Math.max(6, e.rx - size * 0.44), ry = Math.max(6, e.ry * 0.78);
         const t = r() * Math.PI * 2, d = Math.sqrt(r());
         const u = Math.cos(t) * d * rx, v = Math.sin(t) * d * ry;
         return [e.cx + u * Math.cos(a) - v * Math.sin(a), e.cy + u * Math.sin(a) + v * Math.cos(a)];
       }
       const [backLeft, backRight, frontRight, frontLeft] = surface.points;
-      const inset = g.isShelf ? Math.min(.44, size * .46 / g.width) : Math.min(.42, size * .40 / g.width);
+      const inset = g.isShelf ? Math.min(.46, size * .50 / g.width) : Math.min(.44, size * .46 / g.width);
       let u, v;
       if (g.isHang) {
         u = inset + r() * (1 - 2 * inset);
         v = 0.25 + r() * 0.35;
-      } else if (messy && clusters[sIdx] && clusters[sIdx].length && r() < 0.58) {
+      } else if (g.isShelf) {
+        const slots = Math.max(2, surfaceCap[sIdx]);
+        const slot = (surfaceCount[sIdx] + tryIdx) % slots;
+        const baseU = inset + ((slot + 0.5) / slots) * (1 - 2 * inset);
+        u = clamp(baseU + (r() - 0.5) * (0.24 / slots), inset, 1 - inset);
+        v = 0.52 + r() * 0.26;
+      } else if (messy && clusters[sIdx] && clusters[sIdx].length && r() < 0.45) {
         const c = clusters[sIdx][Math.floor(r() * clusters[sIdx].length)];
         u = clamp(c.u + (r() - 0.5) * 0.34, inset, 1 - inset);
-        v = clamp(c.v + (r() - 0.5) * 0.36, 0.16, 0.84);
+        v = clamp(c.v + (r() - 0.5) * 0.32, 0.26, 0.78);
       } else {
         u = inset + r() * (1 - 2 * inset);
-        v = g.isShelf ? (.42 + r() * .34) : (.18 + r() * .66);
+        v = 0.28 + r() * 0.50;
       }
       const backX = backLeft[0] + u * (backRight[0] - backLeft[0]);
       const backY = backLeft[1] + u * (backRight[1] - backLeft[1]);
@@ -407,43 +443,38 @@
       return [backX + v * (frontX - backX), backY + v * (frontY - backY)];
     };
     // Ưu tiên bề mặt chuẩn thực tế theo loại đồ:
-    // - Giày dép: lên kệ tủ dưới/sàn tủ/thảm — tuyệt đối hạn chế nhảy lên ghế nệm hay bàn phấn!
-    // - Váy, quần áo, khăn, tất: lên kệ tủ gỗ, ghế nệm, bàn phấn, thanh treo — hạn chế rải xuống sàn!
+    // - Giày dép: lên đáy tủ (bottom), sàn tủ (floor), thảm (rug) — KHÔNG nhảy lên ghế nệm, bàn phấn hay kệ khăn!
+    // - Váy, quần áo, khăn, tất: lên kệ tủ trên/giữa, ghế nệm, bàn phấn, thanh treo — nhường đáy tủ & sàn cho giày!
     // - Mũ, túi, mỹ phẩm, trang sức: lên bàn phấn, bệ cửa sổ, kệ tủ, ghế — hạn chế xuống sàn!
     const FLOOR_RE = /\b(floor|rug|mat|bottom|sand|paving|deck|cobble|tatami|carpet|aisle)\b/i;
     const BENCH_RE = /\b(bench|sofa|seat|bed|daybed|chair|stool|ottoman|cushion)\b/i;
     const TABLE_RE = /\b(vanity|table|desk|counter|sill|bar|island|worktop|console|tray|boardwalk|stump|rock|crate|chest)\b/i;
     const SHELF_RE = /\b(shelf|rack|bookcase|cubby|hutch|pantry|showcase|display|niche|alcove|cabinet|wardrobe|mantel|ledge)\b/i;
+    const hasLowSurface = surfaces.some((s) => !s.hang && FLOOR_RE.test(s.name || ''));
     const SHOE_CATS = new Set(['shoes']);
     const LOW_CATS = new Set(['suitcases', 'baskets', 'vehicles', 'tools']);
-    const VANITY_CATS = new Set(['hats', 'bags', 'cosmetics', 'jewelry', 'haircare', 'accs', 'cups', 'bottles', 'pastries', 'cakes', 'bread', 'food', 'drinks', 'cutlery']);
+    const VANITY_CATS = new Set(['hats', 'bags', 'cosmetics', 'jewelry', 'haircare', 'accs', 'eyewear', 'decor', 'medical', 'cups', 'bottles', 'teapots', 'tableware', 'bakingtools', 'pastries', 'cakes', 'bread', 'food', 'drinks', 'cutlery']);
+    const BOOK_CATS = new Set(['books', 'notebooks', 'stationery']);
     const WARDROBE_CATS = new Set(['menswear', 'womenswear', 'outerwear', 'pants', 'skirts', 'scarves', 'socks', 'towels', 'linens']);
     const surfaceBias = (cat, s) => {
       if (s.hang) return 0;
       const nm = s.name || '';
       if (SHOE_CATS.has(cat)) {
-        if (/\b(bottom|floor|rug|mat|sand|paving|deck|cobble)\b/i.test(nm)) return 5.0;
-        if (SHELF_RE.test(nm)) return 1.5;
-        if (BENCH_RE.test(nm) || TABLE_RE.test(nm)) return 0.06;
-        return 0.4;
+        if (/\b(bottom|floor|rug|mat|sand|paving|deck|cobble)\b/i.test(nm)) return 6.0;
+        if (SHELF_RE.test(nm)) return hasLowSurface ? 0.14 : 1.4;
+        if (BENCH_RE.test(nm) || TABLE_RE.test(nm)) return 0.04;
+        return 0.3;
       }
       if (LOW_CATS.has(cat)) return FLOOR_RE.test(nm) ? 3.5 : (BENCH_RE.test(nm) ? 0.6 : 0.25);
+      if (BOOK_CATS.has(cat)) return FLOOR_RE.test(nm) ? 0.12 : (SHELF_RE.test(nm) ? 3.2 : (TABLE_RE.test(nm) ? 2.4 : 0.9));
       if (VANITY_CATS.has(cat)) return FLOOR_RE.test(nm) ? 0.08 : (TABLE_RE.test(nm) || SHELF_RE.test(nm) ? 2.4 : 1.0);
       if (WARDROBE_CATS.has(cat)) {
-        if (/\b(floor|rug|mat)\b/i.test(nm) && !/\b(blanket|towel|sand)\b/i.test(nm)) return 0.06;
-        if (/\b(wardrobe|shelf|rack|bench|bed|sofa|vanity|table|blanket)\b/i.test(nm)) return 2.6;
+        if (/\b(bottom|floor|rug|mat)\b/i.test(nm) && !/\b(blanket|towel|sand)\b/i.test(nm)) return 0.08;
+        if (/\b(wardrobe|shelf|rack|bench|bed|sofa|vanity|table|blanket)\b/i.test(nm)) return 2.8;
         return 0.9;
       }
       return 1.0;
     };
-    // Sức chứa tự nhiên của mỗi bề mặt: kệ tủ hẹp giới hạn số món để đồ xếp ngay ngắn, không chồng đè quá tải.
-    const surfaceCount = new Int16Array(surfaces.length);
-    const surfaceCap = surfaces.map((s) => {
-      const g = geom(s);
-      if (g.isHang) return 6;
-      if (g.isShelf) return Math.max(3, Math.round(g.width / 82));
-      return Math.max(5, Math.round((g.width * Math.min(g.depth, 340)) / 9500));
-    });
     // sức chứa ~ bề ngang^0.8 × chiều sâu^0.2: mặt bàn nhận nhiều hơn, kệ mỏng vẫn có phần xứng đáng
     const baseWeights = surfaces.map((s) => { const g = geom(s); return g.isHang ? 0 : Math.pow(g.width, 0.8) * Math.pow(g.depth, 0.2); });
     let hungCount = 0;
@@ -454,7 +485,7 @@
       let best = null, bestScore = -1e9, fallback = null;
       const crowdFactor = (idx) => {
         const cap = surfaceCap[idx];
-        return surfaceCount[idx] >= cap ? 0.14 : (1 - 0.55 * (surfaceCount[idx] / cap));
+        return surfaceCount[idx] >= cap ? 0.10 : (1 - 0.62 * (surfaceCount[idx] / cap));
       };
       const wList = regions.map((idx) => baseWeights[idx] * surfaceBias(it.cat, surfaces[idx]) * crowdFactor(idx));
       const wSum = wList.reduce((a, b) => a + b, 0) || 1;
@@ -472,44 +503,64 @@
         const idx = tryList[k];
         const surface = surfaces[idx], g = geom(surface);
         const isHang = g.isHang && HANGABLE_CATS.has(it.cat);
-        // Góc nghiêng thực tế theo loại đồ và bề mặt: trên kệ tủ xếp ngay ngắn (±4°), đồ đứng ít nghiêng, đồ mềm trên bàn/ghế/thảm nghiêng tự nhiên.
-        const tiltRange = isHang ? 6 : g.isShelf ? 7 : UPRIGHT_CATS.has(it.cat) ? 9 : 26;
-        const rot = Math.round((r() - 0.5) * tiltRange);
+        const isStandingBook = STANDING_BOOK_TYPES.has(it.type);
+        const restBase = isHang ? 0 : (REST_ROT[it.type] || 0);
+        const isFlat = !isStandingBook && (FLAT_LAY_CATS.has(it.cat) || restBase !== 0);
+        const isBookStack = !isStandingBook && (it.cat === 'books' || it.cat === 'notebooks');
+        // Bám đúng độ dốc phối cảnh của mặt bàn/kệ + tự động xoay nằm ngang các món vẽ chéo 45° (REST_ROT).
+        const rot = isHang
+          ? Math.round((r() - 0.5) * 6)
+          : isStandingBook
+            ? Math.round(g.slopeDeg * 0.42 + (r() - 0.5) * 4)
+            : isBookStack
+              ? Math.round(g.slopeDeg * (g.isShelf ? 0.68 : 0.52) + (r() - 0.5) * (g.isShelf ? 4 : 8))
+              : isFlat
+                ? Math.round(restBase + g.slopeDeg * (g.isShelf ? 0.78 : 0.65) + (r() - 0.5) * (g.isShelf ? 5 : 12))
+                : it.cat === 'shoes'
+                  ? Math.round(g.slopeDeg * 0.55 + (r() - 0.5) * 6)
+                  : Math.round(g.slopeDeg * 0.16 + (r() - 0.5) * (g.isShelf ? 5 : 8));
         const offset = contactOffset(it.type, rot, isHang);
-        const depthScale = isHang ? 0.96 : (0.80 + 0.25 * clamp((g.midY - 340) / 1060, 0, 1));
+        const shelfScale = g.isShelf ? 0.88 : 1.0;
+        const depthScale = isHang ? 0.96 : (0.78 + 0.24 * clamp((g.midY - 340) / 1060, 0, 1)) * shelfScale;
         const size = Math.round(Math.min(baseSize * depthScale, surface.maxSize));
-        // Nếu treo: neo tại mép trên (offset.y âm); nếu đặt: đế hơi lún vào mặt phẳng 3/4.
-        const footY = isHang ? Math.min(-0.18, offset.y + 0.04) : Math.max(0.16, offset.y - (g.isShelf ? 0.055 : 0.075));
+        // Đồ nằm phẳng 3/4 có mặt đáy rộng lùi sâu hơn vào lòng kệ/bàn; đồ đứng chạm đế sát bề mặt.
+        const sink = isStandingBook ? 0.055 : isBookStack ? (g.isShelf ? 0.085 : 0.115) : isFlat ? (g.isShelf ? 0.115 : 0.145) : (it.cat === 'shoes' ? 0.105 : (g.isShelf ? 0.065 : 0.085));
+        const footY = isHang ? Math.min(-0.18, offset.y + 0.04) : Math.max(0.12, offset.y - sink);
+        // Nén phối cảnh góc nhìn thấp cho đồ nằm phẳng khi xếp trên kệ tủ hẹp hoặc mặt bàn cao (tránh méo cho đồ xoay bù REST_ROT hoặc sách đứng).
+        const flatScale = (isHang || isStandingBook || restBase !== 0) ? 1 : isBookStack ? (g.isShelf ? 0.92 : 0.96) : isFlat ? (g.isShelf ? 0.84 : (g.midY < 960 ? 0.89 : 0.94)) : 1;
         const messySurface = !g.isShelf && !isHang;
         for (let t = 0; t < P.tries; t++) {
-          const [contactX, contactY] = sampleContact(surface, size, g, idx, messySurface);
+          const [contactX, contactY] = sampleContact(surface, size, g, idx, messySurface, t);
           const x = contactX - offset.x * size, y = contactY - footY * size;
           let md = 1e9;
           for (let j = 0; j < i; j++) md = Math.min(md, Math.hypot(items[j].x - x, items[j].y - y));
-          const cand = [x, y, contactY, contactX, size, footY, idx, rot, offset.x, isHang];
+          const cand = [x, y, contactY, contactX, size, footY, idx, rot, offset.x, isHang, flatScale, g.slopeDeg, g.inShelf];
           const visible = (isHang ? (y + size * 0.44 <= safeBottom && contactY >= safeTop) : (contactY <= safeBottom && y - size * 0.42 >= safeTop)) &&
             x - size * 0.42 >= xMin && x + size * 0.42 <= xMax;
           if (!visible) { if (!fallback) fallback = cand; continue; }
-          // Trên kệ tủ: ưu tiên xếp thoáng theo hàng ngang; trên bàn/ghế/thảm rộng: gom cụm lộn xộn tự nhiên.
+          // Kệ tủ: ưu tiên xếp thoáng ngay ngắn theo hàng ngang; bàn/ghế rộng: có khoảng thở rõ mặt bàn, tránh chồng cục đặc kịt.
           const score = messySurface
-            ? (md < size * 0.22 ? md - 1000 : (md <= size * 0.88 ? 200 - Math.abs(md - size * 0.54) : 140 - md * 0.12))
-            : (md < size * 0.34 ? md - 800 : md);
+            ? (md < size * 0.38 ? md - 1000 : (md <= size * 0.96 ? 210 - Math.abs(md - size * 0.64) : 145 - md * 0.10))
+            : (md < size * 0.52 ? md - 900 : md);
           if (score > bestScore) { bestScore = score; best = cand; }
         }
         if (best) region = idx;
       }
       if (!best) { // hiếm: không bề mặt nào còn chỗ — giữ món trong khung nhìn thấy
-        const [x, y, , , size, footY, idx, rot, ox, isHang] = fallback;
+        const [x, y, , , size, footY, idx, rot, ox, isHang, flatScale, slopeDeg, inShelf] = fallback;
         const cx = clamp(x, xMin + size * 0.42, xMax - size * 0.42);
         const cy = clamp(y, safeTop + size * 0.42, safeBottom - Math.max(0.2, footY) * size);
-        best = [cx, cy, cy + footY * size, cx + ox * size, size, footY, idx, rot, ox, isHang];
+        best = [cx, cy, cy + footY * size, cx + ox * size, size, footY, idx, rot, ox, isHang, flatScale, slopeDeg, inShelf];
         region = idx;
       }
-      const [x, y, contactY, contactX, size, footY, , rot, ox, isHang] = best;
+      const [x, y, contactY, contactX, size, footY, , rot, ox, isHang, flatScale, slopeDeg, inShelf] = best;
       surfaceCount[region]++;
       if (isHang) hungCount++;
       it.rot = rot;
       it.hung = !!isHang;
+      it.flat = flatScale;
+      it.slope = Math.round(slopeDeg * 10) / 10;
+      it.inShelf = !!inShelf;
       it.size = size;
       it.id = i; it.z = i + 1;
       it.x = Math.round(x); it.y = Math.round(y);

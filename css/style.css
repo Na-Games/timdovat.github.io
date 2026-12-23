@@ -566,20 +566,28 @@ button.ph:active{scale:.96}
 #scene{filter:none}
 #room{background:transparent;filter:var(--scene-filter)}
 .item{filter:none;transition:opacity .18s}
-/* Lớp bóng tiếp xúc 2 tầng thực tế: ::before là bóng áp sát chân đế (ambient occlusion), ::after là bóng đổ mềm hướng xuống-phải theo ánh sáng cửa sổ */
-.item::before{content:"";position:absolute;left:var(--sx,50%);top:var(--by,88%);width:var(--sw,64%);height:calc(var(--sh,13%) * 1.15);transform:translate(-50%,-38%) rotate(var(--slope,0deg));border-radius:50%;background:radial-gradient(ellipse at 50% 48%,#1d0b02c8 0%,#2d13058a 40%,#3d1c082c 72%,transparent 100%);filter:blur(.14cqw);pointer-events:none;z-index:0}
-.item::after{content:"";position:absolute;left:var(--sx,50%);top:var(--by,88%);width:calc(var(--sw,64%) * 1.38);height:calc(var(--sh,13%) * 1.85);transform:translate(-40%,-18%) rotate(var(--slope,0deg));border-radius:50%;background:radial-gradient(ellipse at 46% 48%,#2b130566 0%,#3a1d0a2b 52%,transparent 84%);filter:blur(.3cqw);pointer-events:none;z-index:0}
-.item-art{z-index:1;transform-origin:50% var(--sy,86%);transform:scaleY(var(--flat,1));filter:drop-shadow(0 .1cqw .06cqw #1d0a026e)}
+/* Lớp bóng tiếp xúc 2 tầng thực tế: ::before áp sát & ôm dưới đế đồ (AO, không tràn khỏi mép kệ), ::after là bóng đổ mềm lan nhẹ trên mặt bàn/sàn */
+.item::before{content:"";position:absolute;left:var(--sx,50%);top:calc(var(--by,88%) - 2.5%);width:var(--sw,64%);height:calc(var(--sh,11%) * .94);transform:translate(-50%,-62%) rotate(var(--slope,0deg));border-radius:50%;background:radial-gradient(ellipse at 50% 52%,#1a0902d4 0%,#2b12048f 42%,#3a1a0728 74%,transparent 100%);filter:blur(.13cqw);pointer-events:none;z-index:0}
+.item::after{content:"";position:absolute;left:var(--sx,50%);top:calc(var(--by,88%) - 1%);width:calc(var(--sw,64%) * 1.24);height:calc(var(--sh,11%) * 1.32);transform:translate(-44%,-46%) rotate(var(--slope,0deg));border-radius:50%;background:radial-gradient(ellipse at 48% 50%,#28110459 0%,#36190824 54%,transparent 85%);filter:blur(.28cqw);pointer-events:none;z-index:0}
+.item-art{z-index:1;transform-origin:50% var(--sy,86%);transform:scaleY(var(--flat,1));filter:var(--env-filter,none) drop-shadow(0 .08cqw .05cqw #1a090264)}
 .item-rot{transform-origin:50% 50%;transform:rotate(var(--r,0deg))}
-.item.is-flat::before{height:calc(var(--sh,12%) * .88);transform:translate(-50%,-44%) rotate(var(--slope,0deg))}
-.item.is-flat::after{height:calc(var(--sh,12%) * 1.3);transform:translate(-44%,-26%) rotate(var(--slope,0deg));opacity:.78}
-.item.on-shelf::before{background:radial-gradient(ellipse at 50% 48%,#160701d9 0%,#240f049c 44%,#35170636 74%,transparent 100%)}
-.item.on-shelf .item-art{filter:brightness(.91) contrast(1.04) saturate(1.02) drop-shadow(0 .11cqw .07cqw #16070182)}
-.item.on-glass::before{background:radial-gradient(ellipse at 50% 48%,#22140c7a 0%,#2c1a1038 46%,transparent 78%);filter:blur(.1cqw)}
-.item.on-glass::after{opacity:.42}
-.item.on-glass .item-art{filter:brightness(1.03) drop-shadow(0 .08cqw .05cqw #22140c4d)}
-.item.on-soft::before{height:calc(var(--sh,15%) * 1.32);background:radial-gradient(ellipse at 50% 50%,#1f0c02c2 0%,#30150580 48%,#3d1d092e 78%,transparent 100%);filter:blur(.2cqw)}
-.item.on-soft::after{height:calc(var(--sh,15%) * 2.05);filter:blur(.36cqw)}
+#items.env-warm{--env-filter:sepia(.055) saturate(1.01) brightness(.975)}
+#items.env-sun{--env-filter:brightness(1.01) saturate(1.03) contrast(1.01)}
+#items.env-shade{--env-filter:brightness(.945) saturate(.98) contrast(1.02)}
+#items.env-cool{--env-filter:brightness(.98) contrast(1.01)}
+.item.is-flat::before{top:calc(var(--by,88%) - 3.5%);height:calc(var(--sh,11%) * .84);transform:translate(-50%,-66%) rotate(var(--slope,0deg))}
+.item.is-flat::after{top:calc(var(--by,88%) - 2%);height:calc(var(--sh,11%) * 1.05);transform:translate(-46%,-54%) rotate(var(--slope,0deg));opacity:.70}
+/* Trên kệ tủ gỗ: bóng áp chặt mặt kệ không rớt ra ngoài mép gỗ + ánh sáng dịu bên trong hộc tủ */
+.item.on-shelf::before{top:calc(var(--by,88%) - 3%);height:calc(var(--sh,8.5%) * .88);transform:translate(-50%,-68%) rotate(var(--slope,0deg));background:radial-gradient(ellipse at 50% 54%,#140601e0 0%,#230e049e 46%,#34160530 76%,transparent 100%)}
+.item.on-shelf::after{top:calc(var(--by,88%) - 2.5%);width:calc(var(--sw,64%) * 1.08);height:calc(var(--sh,8.5%) * .82);transform:translate(-48%,-68%) rotate(var(--slope,0deg));opacity:.58;filter:blur(.18cqw)}
+.item.on-shelf .item-art{filter:var(--env-filter,none) brightness(.90) contrast(1.03) sepia(.04) drop-shadow(0 .09cqw .05cqw #1406017c)}
+/* Trong tủ kính trưng bày / tủ mát: dịu nhẹ độ tương phản & ánh phản chiếu trong suốt */
+.item.on-glass::before{top:calc(var(--by,88%) - 2.5%);height:calc(var(--sh,8%) * .82);transform:translate(-50%,-66%) rotate(var(--slope,0deg));background:radial-gradient(ellipse at 50% 52%,#1c272e66 0%,#25343c2a 48%,transparent 78%);filter:blur(.09cqw)}
+.item.on-glass::after{opacity:.32;transform:translate(-48%,-64%) rotate(var(--slope,0deg))}
+.item.on-glass .item-art{filter:brightness(1.03) contrast(.94) saturate(.92) drop-shadow(0 .07cqw .05cqw #1a2d3640)}
+/* Trên nệm, giường, ghế bọc, thảm, khăn bãi biển, cát: bóng lún mềm ôm rộng quanh đáy */
+.item.on-soft::before{top:calc(var(--by,88%) - 3%);height:calc(var(--sh,14%) * 1.15);transform:translate(-50%,-60%) rotate(var(--slope,0deg));background:radial-gradient(ellipse at 50% 52%,#1e0b02c4 0%,#2f14057e 50%,#3d1d0928 80%,transparent 100%);filter:blur(.22cqw)}
+.item.on-soft::after{top:calc(var(--by,88%) - 1.5%);height:calc(var(--sh,14%) * 1.52);transform:translate(-45%,-48%) rotate(var(--slope,0deg));filter:blur(.34cqw)}
 .item.hung::before{left:52%;top:55%;width:72%;height:74%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at 50% 50%,#2b170838 0%,#2b170818 52%,transparent 76%);filter:blur(.32cqw)}
 .item.hung::after{content:"";position:absolute;left:var(--sx,50%);top:calc(var(--sy,14%) - 10%);width:22%;height:15%;transform:translate(-50%,-40%);border:.3cqw solid #7a5228;border-bottom:0;border-radius:50% 50% 0 0;background:none;filter:none;box-shadow:inset 0 .18cqw 0 #f6d591;pointer-events:none;z-index:2}
 .item svg,.item image{image-rendering:auto;shape-rendering:geometricPrecision}

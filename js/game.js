@@ -89,6 +89,10 @@
       ? `<img class="room-img" src="${room.file}" alt="" decoding="async" draggable="false">`
       : room.svg;
     els.items.innerHTML = '';
+    const sunRooms = new Set(['beach', 'seaside', 'picnic', 'garden', 'market', 'greenhouse', 'florist', 'icecream', 'patisserie', 'laundry']);
+    const shadeRooms = new Set(['forest', 'campsite']);
+    const coolRooms = new Set(['bathroom', 'aquarium', 'supermarket', 'sportsroom', 'studio', 'petroom', 'bedroom']);
+    els.items.className = sunRooms.has(lv.sceneKind) ? 'env-sun' : shadeRooms.has(lv.sceneKind) ? 'env-shade' : coolRooms.has(lv.sceneKind) ? 'env-cool' : 'env-warm';
     els.items.style.setProperty('--view-scale', '1');
     lastBlurScale = 1;
     $('#fly').innerHTML = ''; els.praise.innerHTML = '';

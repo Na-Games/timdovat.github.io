@@ -366,23 +366,22 @@
     const flatIndices = surfaces.map((s, idx) => (s.hang ? -1 : idx)).filter((idx) => idx >= 0);
     const regions = shuffle(flatIndices.length ? flatIndices : surfaces.map((_, index) => index), r);
     // Phân biệt 3 nhóm phối cảnh đồ vật để đặt giống thực tế:
-    // 1) TOP_DOWN_FLAT: mẫu vẽ phẳng từ trên xuống hoặc mặt thẳng 2D (đĩa, bánh quy, đĩa than, sao biển, quần áo trải phẳng, dao kéo, bút...) → ép phối cảnh nằm bệt 0.64–0.78.
-    // 2) FLAT_LAY_CATS / SOFT_34_FLAT: đồ gấp 3/4 (áo gấp, khăn gấp, giày dép, sách nằm) → ép nhẹ 0.88–0.94 giữ nguyên khối 3D.
-    // 3) Đồ đứng 3D (ly, bình, bánh kem, thú bông, đèn, chậu cây, vali...) → giữ nguyên chiều cao 1.0.
+    // 1) TOP_DOWN_FLAT: mẫu vẽ phẳng thực sự từ trên xuống hoặc 2D thẳng (đĩa than, bánh quy, sao biển, chìa khóa, dao kéo, bút, quần áo 2D...) → ép phối cảnh nằm bệt 0.74–0.84.
+    // 2) FLAT_LAY_CATS / SOFT_34_FLAT: đồ đã vẽ phối cảnh 3/4 nằm (đĩa 3/4, pizza 3/4, khay, thớt, sổ sách, váy/tất/khăn gấp 3/4) → ép nhẹ 0.90–0.96 giữ nguyên khối 3D tự nhiên.
+    // 3) Đồ đứng 3D (ly, bình, bánh kem, thú bông, đèn, chậu cây, vali, sách đứng...) → giữ nguyên chiều cao 1.0.
     const TOP_DOWN_FLAT = new Set([
-      'vinylRecord','paintedCeramicPlate','plate','pastelDinnerPlate','servingPlatterOval','cookie','donut','pizza',
-      'starfishPastel','shell','swimRing','mat','polaroid','seedPacket','ticketPair','clipboard','pillow',
-      'gloves','ovenMittGingham','gardenGloves','earrings','necklace','hairBow','ribbon','keys','paintPalette','swatchFan',
-      'paperStack','stickyNotePad','bookmark','ruler','pencil','pen','paintbrush','marker','scissors','fabricScissors','pruningShears',
-      'spoon','fork','knife','chopsticks','bambooCutlerySet','butterKnife','cakeServer','soupLadle','woodenSpatula','rollingPinWood',
-      'medicalThermometer','toothbrush','comb','seashellBrush','hairCurler','hairStraightener','hairClip','hairClawDaisy','lintRoller',
+      'vinylRecord','paintedCeramicPlate','cookie','donut',
+      'starfishPastel','shell','swimRing','mat','polaroid','ticketPair','pillow',
+      'gloves','ovenMittGingham','gardenGloves','earrings','necklace','hairBow','ribbon','keys','swatchFan',
+      'stickyNotePad','bookmark','ruler','pencil','pen','paintbrush','marker','scissors','fabricScissors','pruningShears',
+      'spoon','fork','knife','chopsticks','bambooCutlerySet','butterKnife','cakeServer','soupLadle','woodenSpatula',
+      'toothbrush','comb','seashellBrush','hairCurler','hairStraightener','hairClip','hairClawDaisy','lintRoller',
       'hammer','wrench','screwdriver','trowel','swissPocketKnife','laundryPeg','badmintonRacket','skippingRope','flute','remote',
-      'phone','gamepad','calculator','chocolate','candy','lollipop','popsicleStrawberry','fishNet','featherWand',
-      'flipFlopsBeach','polkaDotSocks','sock','holidayStocking','stripedCrewSocks','winterWoolSocks','compass','explorerCompassMap',
-      'dangoSkewer','pretzelTwist','carrot','corn','sausage','shrimp','fish','woodPlank','bakingTray','cuttingBoard',
+      'gamepad','calculator','chocolate','candy','lollipop','popsicleStrawberry','fishNet','featherWand',
+      'flipFlopsBeach','sock','holidayStocking','compass','explorerCompassMap',
+      'pretzelTwist','carrot','corn','sausage','shrimp','fish','woodPlank',
       'dress','sunDress','womensBlousePink','womensGownLavender','hoodie','jacket','shirt','sweater','mensBomberJacket','winterCoat',
-      'jeans','trousers','shorts','overallsDenim','joggerPantsGray','floralApron','denimMiniSkirt','floralMiniSkirt','plaidMiniSkirtRed',
-      'pleatedSkirtLilac','skirt','tennisSkirtWhite','scarf','hanger','guitar','electricGuitar','pinkUkulele','violin','trumpet','flashlight'
+      'jeans','trousers','shorts','overallsDenim','joggerPantsGray','floralApron','scarf','hanger','guitar','electricGuitar','pinkUkulele','violin','trumpet','flashlight'
     ]);
     const FLAT_LAY_CATS = new Set(['menswear', 'womenswear', 'outerwear', 'pants', 'skirts', 'scarves', 'socks', 'towels', 'linens', 'books', 'notebooks', 'cutlery', 'bakingtools', 'eyewear']);
     const STANDING_BOOK_TYPES = new Set(['openbook', 'musicBook']);
@@ -502,9 +501,9 @@
         const slots = Math.max(2, surfaceCap[sIdx]);
         const slot = (surfaceCount[sIdx] + tryIdx) % slots;
         const baseU = uMin + ((slot + 0.5) / slots) * (uMax - uMin);
-        u = clamp(baseU + (r() - 0.5) * (0.16 / slots) * (uMax - uMin), uMin, uMax);
+        u = clamp(baseU + (r() - 0.5) * (0.14 / slots) * (uMax - uMin), uMin, uMax);
         const deepFloor = /\b(floor|bottom)\b/i.test(surface.name || '') && g.depth >= 40;
-        v = deepFloor ? (0.58 + r() * 0.24) : (0.44 + r() * 0.26);
+        v = deepFloor ? (0.42 + r() * 0.24) : (0.28 + r() * 0.24);
       } else if (messy && clusters[sIdx] && clusters[sIdx].length && r() < 0.28) {
         const c = clusters[sIdx][Math.floor(r() * clusters[sIdx].length)];
         u = clamp(c.u + (r() - 0.5) * 0.32, uMin, uMax);
@@ -604,30 +603,35 @@
                     ? Math.round(g.slopeDeg * 0.62 + (r() - 0.5) * 4)
                     : Math.round(g.slopeDeg * (g.isShelf ? 0.28 : 0.14) + (r() - 0.5) * (g.isShelf ? 2 : 4));
         const offset = contactOffset(it.type, rot, isHang);
-        // Ép phối cảnh thực tế: đồ phẳng 2D/top-down nằm bệt trên bàn/kệ (0.66–0.78); đồ gấp 3/4 ép nhẹ (0.88–0.94); đồ 3D đứng giữ 1.0.
+        // Ép phối cảnh thực tế: đồ 2D top-down nằm bệt tự nhiên (0.74–0.84); đồ đã vẽ 3/4 ép nhẹ giữ nguyên khối (0.90–0.96); đồ 3D đứng giữ 1.0.
         const flatScale = (isHang || isStandingBook) ? 1
-          : isTopDownFlat ? (g.isShelf ? 0.68 : (g.midY < 880 ? 0.72 : 0.78))
-          : isBookStack ? (g.isShelf ? 0.90 : 0.95)
-          : isSoftFlat ? (g.isShelf ? 0.86 : 0.93)
+          : isTopDownFlat ? (g.isShelf ? 0.74 : (g.midY < 880 ? 0.78 : 0.84))
+          : isBookStack ? (g.isShelf ? 0.92 : 0.96)
+          : isSoftFlat ? (g.isShelf ? 0.90 : 0.95)
           : 1;
-        const shelfScale = g.isSill ? 0.80 : (g.isShelf ? 0.86 : 1.0);
-        const depthScale = isHang ? 0.96 : (0.78 + 0.24 * clamp((g.midY - 340) / 1060, 0, 1)) * shelfScale;
+        // Tỉ lệ phối cảnh theo chiều sâu phòng thật: kệ cao/tường sau nhỏ gọn (0.64–0.74), bàn giữa vừa (0.84–0.92), tiền cảnh rõ lớn (0.96–1.02).
+        const shelfScale = g.isSill ? 0.80 : g.isGlass ? 0.84 : (g.isShelf ? 0.85 : 1.0);
+        const depthScale = isHang ? 0.94 : (0.64 + 0.38 * clamp((g.midY - 260) / 1080, 0, 1)) * shelfScale;
         const visH = Math.max(0.32, (offset.y - offset.top) * flatScale);
         const visW = Math.max(0.45, offset.maxX - offset.minX);
         const maxByHeadroom = Number.isFinite(surfaceHeadroom[idx]) ? surfaceHeadroom[idx] / visH : Infinity;
-        const maxByWidth = g.isHang ? Infinity : (g.width * (g.isShelf ? 0.80 : 0.86)) / visW;
-        const surfMax = g.isSill ? Math.min(surface.maxSize, 88) : surface.maxSize;
-        const size = Math.round(Math.max(46, Math.min(baseSize * depthScale, surfMax, maxByHeadroom, maxByWidth)));
-        const baseSink = isHang ? 0 : (g.isShelf || g.isGlass) ? 0.012 : (isTopDownFlat || isSoftFlat || it.cat === 'shoes' ? 0.022 : 0.014);
+        const maxByWidth = g.isHang ? Infinity : (g.width * (g.isShelf ? 0.76 : 0.84)) / visW;
+        const surfMax = g.isSill ? Math.min(surface.maxSize, 82) : g.isGlass ? Math.min(surface.maxSize, 88) : g.isShelf ? Math.min(surface.maxSize, 96) : surface.maxSize;
+        const size = Math.round(Math.max(44, Math.min(baseSize * depthScale, surfMax, maxByHeadroom, maxByWidth)));
+        // Độ lún tiếp xúc thật vào lòng bề mặt: đồ 3/4 đặt trên nệm/cát/thảm lún êm (0.07–0.09), mặt bàn/sàn (0.048–0.068), kệ gỗ/kính vừa khít (0.028–0.036).
+        const baseSink = isHang ? 0
+          : (g.isShelf || g.isGlass) ? (isStandingBook ? 0.024 : (isTopDownFlat || isSoftFlat || isBookStack) ? 0.036 : 0.028)
+          : g.isSoft ? (isTopDownFlat || isSoftFlat || isBookStack ? 0.088 : 0.068)
+          : (isTopDownFlat || isSoftFlat || isBookStack || it.cat === 'shoes') ? 0.066 : 0.048;
         const surfType = isHang ? 'hung' : g.isGlass ? 'on-glass' : g.inShelf ? 'on-shelf' : g.isSoft ? 'on-soft' : '';
-        const shadowW = Math.round(clamp(offset.footW * (g.isSoft ? 1.22 : isTopDownFlat ? 1.06 : 1.14), 0.36, 0.94) * 100);
-        const shadowH = g.isSoft ? 15.0 : g.isGlass ? 10.0 : g.isShelf ? 11.5 : 13.0;
+        const shadowW = Math.round(clamp(offset.footW * (g.isSoft ? 1.12 : g.isShelf ? 0.96 : isTopDownFlat ? 0.98 : 1.04), 0.34, 0.90) * 100);
+        const shadowH = g.isSoft ? 14.0 : g.isGlass ? 8.0 : g.isShelf ? 8.5 : 11.5;
         const messySurface = !g.isShelf && !isHang;
         for (let t = 0; t < P.tries; t++) {
           const [contactX, contactY, frontEdgeY] = sampleContact(surface, size, g, idx, messySurface, t, offset);
-          const maxSink = isHang ? 0 : Math.max(0, (frontEdgeY - contactY - 2) / size * 0.45);
+          const maxSink = isHang ? 0 : g.isShelf ? Math.max(0.018, (frontEdgeY - contactY) / size * 0.72) : Math.max(0.025, (frontEdgeY - contactY) / size * 0.80);
           const sink = Math.min(baseSink, maxSink);
-          const footY = isHang ? Math.min(-0.18, offset.y + 0.04) : Math.max(0.12, offset.y - sink);
+          const footY = isHang ? Math.min(-0.18, offset.y + 0.04) : Math.max(0.10, offset.y - sink);
           const x = contactX - offset.x * size, y = contactY - footY * size;
           let md = 1e9;
           for (let j = 0; j < i; j++) md = Math.min(md, Math.hypot(items[j].x - x, items[j].y - y));
@@ -730,14 +734,15 @@
       return offset;
     }
     const visH = Math.max(0.1, bottom - top);
-    const band = Math.max(1.5 / side, visH * 0.10);
+    // Đáy tiếp xúc thật của đồ 3/4 nằm ở dải 22% dưới cùng (tránh chỉ bắt 1 góc nhọn phía trước làm lệch tâm & bóng quá nhỏ).
+    const band = Math.max(2.0 / side, visH * 0.22);
     const feet = pixels.filter((p) => p.y >= bottom - band);
     let footMinX = minX, footMaxX = maxX;
     if (feet.length) {
       footMinX = Math.min(...feet.map((p) => p.x));
       footMaxX = Math.max(...feet.map((p) => p.x));
     }
-    const footW = clamp(footMaxX - footMinX + 1.5 / side, 0.24, 0.92);
+    const footW = clamp(footMaxX - footMinX + 1.2 / side, 0.28, 0.90);
     const offset = { x: (footMinX + footMaxX) / 2, y: bottom, top, minX, maxX, footW };
     contactCache.set(key, offset);
     return offset;

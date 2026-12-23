@@ -72,7 +72,6 @@
   /* ---------- bắt đầu màn ---------- */
   G.start = function (num) {
     if (!els) init();
-    els.scr.classList.toggle('bigtray', !!store.d.bigTray);
     timers.forEach(clearTimeout); timers.clear();
     n = num; lv = core.genLevel(n, uiBand(n)); E = new core.Engine(lv);
     over = false; paused = false; busy = 0; flights = 0; combo = 0; maxCombo = 0; lastHit = 0;
@@ -173,14 +172,13 @@
   const catBadge = (cat) => `<i class="cat-badge" aria-hidden="true">${art.item(core.CATS[cat].icon, 0)}</i>`;
   function mkItem(it, delay) {
     const d = document.createElement('div');
-    const surfCls = it.surfType ? ' ' + it.surfType : (it.hung ? ' hung' : (it.inShelf ? ' on-shelf' : ''));
-    d.className = 'item' + surfCls + (delay !== undefined ? ' in' : '');
+    d.className = 'item' + (it.hung ? ' hung' : '') + (it.inShelf ? ' on-shelf' : '') + (delay !== undefined ? ' in' : '');
     d.dataset.id = it.id;
     d.dataset.cat = it.cat;
     d.title = SN.t('c_' + it.cat);
     // Neo tại điểm chạm bề mặt: (sx, sy) là chân món trong khung vuông → (left, top) = điểm chạm thật.
     const ax = it.x + ((it.sx ?? 50) / 100 - 0.5) * it.size, ay = it.y + ((it.sy ?? 86) / 100 - 0.5) * it.size;
-    d.style.cssText = `left:${ax / lv.worldWidth * 100}%;top:${ay / lv.worldHeight * 100}%;width:${it.size / lv.worldWidth * 100}%;--r:${it.rot}deg;--slope:${it.slope ?? 0}deg;--flat:${it.flat ?? 1};--sx:${it.sx ?? 50}%;--sy:${it.sy ?? 86}%;--by:${it.by ?? it.sy ?? 88}%;--sw:${it.sw ?? 64}%;--sh:${it.sh ?? 12}%;z-index:${it.z};--d:${delay || 0}ms`;
+    d.style.cssText = `left:${ax / lv.worldWidth * 100}%;top:${ay / lv.worldHeight * 100}%;width:${it.size / lv.worldWidth * 100}%;--r:${it.rot}deg;--slope:${it.slope ?? 0}deg;--flat:${it.flat ?? 1};--sx:${it.sx ?? 50}%;--sy:${it.sy ?? 86}%;z-index:${it.z};--d:${delay || 0}ms`;
     d.style.setProperty('--c', core.CATS[it.cat].color);
     d.innerHTML = art.item(it.type, it.col) + catBadge(it.cat);
     return d;
@@ -199,7 +197,7 @@
     els.items.appendChild(el);
     const to = itemRect(el, it);
     flights++;
-    fx.fly(svgOf(it), { x: from.x, y: from.y, w: Math.min(from.w, from.h) * 0.82 }, to, { delay: delay || 0, dur: 480, arc: 0.1 }).then(() => {
+    fx.fly(svgOf(it), { x: from.x, y: from.y, w: from.w * 0.85 }, to, { delay: delay || 0, dur: 480, arc: 0.1 }).then(() => {
       flights--; el.style.opacity = ''; el.classList.remove('returning'); el.classList.add('pop');
       audio.sfx('land'); refreshBlocked(); settle();
     });
@@ -279,7 +277,7 @@
     ids.forEach((id, k) => {
       const it = E.items.get(id), from = rects[before.indexOf(id)];
       flights++;
-      fx.fly(svgOf(it), { x: from.x, y: from.y, w: Math.min(from.w, from.h) * 0.82 }, boxTarget(ui), { delay: 240 + k * 110, arc: 0.06 }).then(() => { flights--; landInBox(ui, it); settle(); });
+      fx.fly(svgOf(it), { x: from.x, y: from.y, w: from.w * 0.85 }, boxTarget(ui), { delay: 240 + k * 110, arc: 0.06 }).then(() => { flights--; landInBox(ui, it); settle(); });
     });
   }
   // paid = đã trả (bằng xu hoặc quảng cáo) qua hộp thoại "Nhận miễn phí"
@@ -364,7 +362,7 @@
       inFlight.add(id);
       const c = fx.center(els.tray.children[res.index]);
       flights++;
-      fx.fly(svgOf(it), from, { x: c.x, y: c.y, w: Math.min(c.w, c.h) * 0.82 }, { arc: 0.1 }).then(() => {
+      fx.fly(svgOf(it), from, { x: c.x, y: c.y, w: c.w * 0.85 }, { arc: 0.1 }).then(() => {
         flights--; inFlight.delete(id); renderTray();
         if (!store.d.tut.tray) { store.d.tut.tray = 1; store.save(); tutShow(SN.t('tut4'), fx.center(els.tray), { auto: 3600, r: 0.3 }); }
         settle();
@@ -750,12 +748,9 @@
       const it = E.items.get(+node.dataset.id);
       if (!it) return false;
       const rect = node.getBoundingClientRect();
-      const size = node.offsetWidth * view.s;
-      const dx = x - rect.left - rect.width / 2, dyRaw = y - rect.top - rect.height / 2;
-      const flat = it.flat || 1;
-      const syOff = ((it.sy ?? 86) / 100 - 0.5) * size;
-      const dy = flat !== 1 ? syOff + (dyRaw - syOff) / flat : dyRaw;
+      const dx = x - rect.left - rect.width / 2, dy = y - rect.top - rect.height / 2;
       const angle = it.rot * Math.PI / 180;
+      const size = node.offsetWidth * view.s;
       const mask = SN.itemMasks[it.type], side = mask.length;
       const u = Math.floor(((dx * Math.cos(angle) + dy * Math.sin(angle)) / size + .5) * side);
       const v = Math.floor(((dy * Math.cos(angle) - dx * Math.sin(angle)) / size + .5) * side);

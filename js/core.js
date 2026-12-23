@@ -207,8 +207,6 @@
     const side = shape.length;
     const angle = it.rot * Math.PI / 180;
     const c = Math.cos(angle), s = Math.sin(angle);
-    const flat = it.flat || 1;
-    const syOff = ((it.sy ?? 86) / 100 - 0.5) * it.size;
     const radius = it.size * (Math.abs(c) + Math.abs(s)) / 2;
     const left = Math.max(0, Math.floor((it.x - radius) / CELL));
     const right = Math.min(COLS - 1, Math.floor((it.x + radius) / CELL));
@@ -217,8 +215,7 @@
     const scale = side / it.size;
     const cells = [];
     for (let y = top; y <= bottom; y++) {
-      const dyRaw = (y + .5) * CELL - it.y;
-      const dy = flat !== 1 ? syOff + (dyRaw - syOff) / flat : dyRaw;
+      const dy = (y + .5) * CELL - it.y;
       for (let x = left; x <= right; x++) {
         const dx = (x + .5) * CELL - it.x;
         const u = Math.floor((dx * c + dy * s) * scale + side / 2);
@@ -370,15 +367,13 @@
     const FLAT_LAY_CATS = new Set(['menswear', 'womenswear', 'outerwear', 'pants', 'skirts', 'scarves', 'socks', 'towels', 'linens', 'books', 'notebooks', 'cutlery', 'bakingtools', 'eyewear']);
     const STANDING_BOOK_TYPES = new Set(['openbook', 'musicBook']);
     const HANGABLE_CATS = new Set(['menswear', 'womenswear', 'outerwear', 'pants', 'skirts', 'scarves']);
-    // Bù góc xoay cho các mẫu vật vốn vẽ chéo 30°–60° để tự động nằm ngang phẳng phiu trên mặt kệ/mặt bàn, không chống mũi lơ lửng.
+    // Bù góc xoay cho các mẫu vật vốn vẽ chéo 30°–55° để tự động nằm ngang phẳng phiu trên mặt kệ/mặt bàn, không chống mũi lơ lửng.
     const REST_ROT = {
-      pencil: 48, ruler: 42, scissors: 42, pen: 46, paintbrush: 48, marker: 46, bookmark: 62, calculator: -14,
-      toothbrush: 44, hairCurler: 40, comb: 45, seashellBrush: 45, lintRoller: 42, hairStraightener: 28, hairClip: 24,
+      pencil: 48, ruler: 42, scissors: 42, pen: 46, paintbrush: 48, marker: 46, bookmark: 62, calculator: 26,
+      toothbrush: 44, hairCurler: 40, comb: 45, seashellBrush: 45, lintRoller: 42, hairStraightener: 28,
       hammer: -48, wrench: -42, screwdriver: 48, trowel: 46, woodPlank: 34, swissPocketKnife: 30, pruningShears: 42, laundryPeg: 40, fabricScissors: 44,
-      spoon: 44, knife: 40, chopsticks: 42, fork: 46, bambooCutlerySet: 46, butterKnife: -44, cakeServer: 45, chopstickRest: 28, soupLadle: 46,
-      carrot: 44, corn: 40, sausage: 24, candy: 22, chocolate: 60, lollipop: 56, popsicleStrawberry: 58,
-      badmintonRacket: 46, dumbbell: 20, harmonica: 25, flute: 44, trumpet: 26, guitar: 46, electricGuitar: 44, pinkUkulele: 44, violin: 48,
-      remote: 44, flashlight: 26, fishNet: 44, featherWand: 44,
+      spoon: 44, knife: 40, chopsticks: 42, fork: 46, bambooCutlerySet: 46, butterKnife: -44, cakeServer: 45, chopstickRest: 28,
+      carrot: 44, candy: 22, chocolate: 26, badmintonRacket: 46, harmonica: 25, flute: 44, remote: 44, fishNet: 44,
       stripedCrewSocks: 24, winterWoolSocks: 32,
       rollingPinWood: 24, medicalThermometer: 24,
     };
@@ -391,34 +386,9 @@
         ? (surface.ellipse.deg || 0) * Math.PI / 180
         : Math.atan2(((frontRight[1] - frontLeft[1]) + (backRight[1] - backLeft[1])) / 2, ((frontRight[0] - frontLeft[0]) + (backRight[0] - backLeft[0])) / 2);
       const slopeDeg = clamp(slopeRad * 180 / Math.PI, -14, 14);
-      const nm = surface.name || '';
-      const isGlass = !surface.hang && /\b(showcase|display case|fridge)\b/i.test(nm);
-      const inShelf = !surface.hang && !isGlass && /\b(shelf|bookcase|cubby|hutch|pantry|niche|alcove|wardrobe|rack)\b/i.test(nm) && !/\b(floor|top|counter|base|rail)\b/i.test(nm);
-      const isSoft = !surface.hang && /\b(sofa|bench|bed|daybed|cushion|ottoman|armchair|chair|stool|rug|mat|carpet|blanket|towel|sand|quilt|tatami)\b/i.test(nm);
-      const isRound = !surface.hang && (!!surface.ellipse || /\b(round|oval|cafe table|bistro table|stool|ottoman|stump|rock|pedestal)\b/i.test(nm));
-      return { width, depth, isShelf: !surface.hang && (depth < 68 || isGlass || inShelf), isHang: !!surface.hang, midY, slopeDeg, inShelf, isGlass, isSoft, isRound };
+      const inShelf = !surface.hang && /\b(shelf|bookcase|cubby|hutch|pantry|showcase|niche|alcove|wardrobe)\b/i.test(surface.name || '') && !/\b(floor|top)\b/i.test(surface.name || '');
+      return { width, depth, isShelf: !surface.hang && depth < 68, isHang: !!surface.hang, midY, slopeDeg, inShelf };
     };
-    // Tính khoảng trống chiều cao (headroom) dưới tấm kệ ngay phía trên để đồ vật xếp tầng không bao giờ xuyên lên mặt kệ trên.
-    const allBox = asset.surfaces.map((s) => {
-      const xs = s.points.map((p) => p[0]);
-      const [bl, br, fr, fl] = s.points;
-      return { x0: Math.min(...xs), x1: Math.max(...xs), backY: (bl[1] + br[1]) / 2, frontY: (fl[1] + fr[1]) / 2, hang: !!s.hang };
-    });
-    const surfaceHeadroom = surfaces.map((s) => {
-      if (s.hang) return Infinity;
-      const xs = s.points.map((p) => p[0]);
-      const [bl, br] = s.points;
-      const x0 = Math.min(...xs), x1 = Math.max(...xs), w = Math.max(1, x1 - x0), backY = (bl[1] + br[1]) / 2;
-      let minGap = Infinity;
-      for (const o of allBox) {
-        if (o.hang) continue;
-        const overlap = Math.min(x1, o.x1) - Math.max(x0, o.x0);
-        if (overlap < w * 0.35) continue;
-        const gap = backY - o.frontY;
-        if (gap >= 42 && gap <= 250) minGap = Math.min(minGap, gap);
-      }
-      return Number.isFinite(minGap) ? Math.max(54, minGap - 10) : Infinity;
-    });
     // Cụm lộn xộn tự nhiên trên từng bề mặt rộng (mặt bàn, ghế, thảm, cỏ, cát): tạo đống đồ có chỗ dày chỗ thoáng như thực tế.
     const clusters = surfaces.map((s) => {
       const g = geom(s);
@@ -434,64 +404,52 @@
     const surfaceCap = surfaces.map((s) => {
       const g = geom(s);
       if (g.isHang) return 6;
-      if (g.isShelf) return Math.max(2, Math.min(5, Math.round(g.width / 88)));
+      if (g.isShelf) return Math.max(2, Math.min(5, Math.round(g.width / 92)));
       return Math.max(4, Math.round((g.width * Math.min(g.depth, 340)) / 10800));
     });
-    // Một điểm chạm ngẫu nhiên nằm trong lòng bề mặt (kệ hẹp chia đều gọn gàng; bàn tròn/ghế đôn/gốc cây lấy mẫu trong hình elip nội tiếp).
-    const sampleContact = (surface, size, g, sIdx, messy, tryIdx, offset) => {
+    // Một điểm chạm ngẫu nhiên nằm trong lòng bề mặt (kệ hẹp chia đều theo slot gọn gàng; mặt rộng gom cụm tự nhiên).
+    const sampleContact = (surface, size, g, sIdx, messy, tryIdx) => {
       if (surface.ellipse) {
         const e = surface.ellipse, a = e.deg * Math.PI / 180;
-        const rx = Math.max(6, e.rx - size * 0.40), ry = Math.max(6, e.ry * 0.72);
+        const rx = Math.max(6, e.rx - size * 0.44), ry = Math.max(6, e.ry * 0.78);
         const t = r() * Math.PI * 2, d = Math.sqrt(r());
         const u = Math.cos(t) * d * rx, v = Math.sin(t) * d * ry;
-        const cx = e.cx + u * Math.cos(a) - v * Math.sin(a), cy = e.cy + u * Math.sin(a) + v * Math.cos(a);
-        return [cx, cy, e.cy + e.ry];
+        return [e.cx + u * Math.cos(a) - v * Math.sin(a), e.cy + u * Math.sin(a) + v * Math.cos(a)];
       }
       const [backLeft, backRight, frontRight, frontLeft] = surface.points;
-      const halfLeft = Math.max(0.26, offset ? (offset.x - offset.minX) : 0.42);
-      const halfRight = Math.max(0.26, offset ? (offset.maxX - offset.x) : 0.42);
-      const marginMul = g.isShelf ? 0.96 : 0.86;
-      const insetL = clamp((halfLeft * size * marginMul) / g.width, 0.04, 0.46);
-      const insetR = clamp((halfRight * size * marginMul) / g.width, 0.04, 0.46);
-      const uMin = Math.min(0.48, insetL), uMax = Math.max(0.52, 1 - insetR);
+      const inset = g.isShelf ? Math.min(.46, size * .50 / g.width) : Math.min(.44, size * .46 / g.width);
       let u, v;
       if (g.isHang) {
-        u = uMin + r() * (uMax - uMin);
+        u = inset + r() * (1 - 2 * inset);
         v = 0.25 + r() * 0.35;
-      } else if (g.isRound && !g.isShelf) {
-        const ang = r() * Math.PI * 2, rad = Math.sqrt(r()) * 0.84;
-        const uMid = (uMin + uMax) / 2, uSpan = Math.max(0.06, (uMax - uMin) / 2);
-        u = clamp(uMid + Math.cos(ang) * rad * uSpan, uMin, uMax);
-        v = clamp(0.48 + Math.sin(ang) * rad * 0.32, 0.16, 0.80);
       } else if (g.isShelf) {
         const slots = Math.max(2, surfaceCap[sIdx]);
         const slot = (surfaceCount[sIdx] + tryIdx) % slots;
-        const baseU = uMin + ((slot + 0.5) / slots) * (uMax - uMin);
-        u = clamp(baseU + (r() - 0.5) * (0.20 / slots) * (uMax - uMin), uMin, uMax);
-        const deepFloor = /\b(floor|bottom)\b/i.test(surface.name || '') && g.depth >= 40;
-        v = deepFloor ? (0.58 + r() * 0.24) : (0.44 + r() * 0.28);
+        const baseU = inset + ((slot + 0.5) / slots) * (1 - 2 * inset);
+        u = clamp(baseU + (r() - 0.5) * (0.24 / slots), inset, 1 - inset);
+        v = 0.52 + r() * 0.26;
       } else if (messy && clusters[sIdx] && clusters[sIdx].length && r() < 0.45) {
         const c = clusters[sIdx][Math.floor(r() * clusters[sIdx].length)];
-        u = clamp(c.u + (r() - 0.5) * 0.34, uMin, uMax);
-        v = clamp(c.v + (r() - 0.5) * 0.30, 0.24, 0.76);
+        u = clamp(c.u + (r() - 0.5) * 0.34, inset, 1 - inset);
+        v = clamp(c.v + (r() - 0.5) * 0.32, 0.26, 0.78);
       } else {
-        u = uMin + r() * (uMax - uMin);
-        v = 0.24 + r() * 0.52;
+        u = inset + r() * (1 - 2 * inset);
+        v = 0.28 + r() * 0.50;
       }
       const backX = backLeft[0] + u * (backRight[0] - backLeft[0]);
       const backY = backLeft[1] + u * (backRight[1] - backLeft[1]);
       const frontX = frontLeft[0] + u * (frontRight[0] - frontLeft[0]);
       const frontY = frontLeft[1] + u * (frontRight[1] - frontLeft[1]);
-      return [backX + v * (frontX - backX), backY + v * (frontY - backY), frontY];
+      return [backX + v * (frontX - backX), backY + v * (frontY - backY)];
     };
     // Ưu tiên bề mặt chuẩn thực tế theo loại đồ:
     // - Giày dép: lên đáy tủ (bottom), sàn tủ (floor), thảm (rug) — KHÔNG nhảy lên ghế nệm, bàn phấn hay kệ khăn!
     // - Váy, quần áo, khăn, tất: lên kệ tủ trên/giữa, ghế nệm, bàn phấn, thanh treo — nhường đáy tủ & sàn cho giày!
-    // - Mũ, túi, mỹ phẩm, trang sức, đồ ăn: lên bàn, quầy, bệ cửa sổ, kệ tủ, khăn trải picnic/bãi biển — hạn chế xuống sàn!
+    // - Mũ, túi, mỹ phẩm, trang sức: lên bàn phấn, bệ cửa sổ, kệ tủ, ghế — hạn chế xuống sàn!
     const FLOOR_RE = /\b(floor|rug|mat|bottom|sand|paving|deck|cobble|tatami|carpet|aisle)\b/i;
-    const BENCH_RE = /\b(bench|sofa|seat|bed|daybed|chair|stool|ottoman|cushion|blanket|towel)\b/i;
+    const BENCH_RE = /\b(bench|sofa|seat|bed|daybed|chair|stool|ottoman|cushion)\b/i;
     const TABLE_RE = /\b(vanity|table|desk|counter|sill|bar|island|worktop|console|tray|boardwalk|stump|rock|crate|chest)\b/i;
-    const SHELF_RE = /\b(shelf|rack|bookcase|cubby|hutch|pantry|showcase|display|niche|alcove|cabinet|wardrobe|mantel|ledge|fridge)\b/i;
+    const SHELF_RE = /\b(shelf|rack|bookcase|cubby|hutch|pantry|showcase|display|niche|alcove|cabinet|wardrobe|mantel|ledge)\b/i;
     const hasLowSurface = surfaces.some((s) => !s.hang && FLOOR_RE.test(s.name || ''));
     const SHOE_CATS = new Set(['shoes']);
     const LOW_CATS = new Set(['suitcases', 'baskets', 'vehicles', 'tools']);
@@ -502,20 +460,17 @@
       if (s.hang) return 0;
       const nm = s.name || '';
       if (SHOE_CATS.has(cat)) {
-        if (/\b(bottom|floor|rug|mat|sand|paving|deck|cobble|boardwalk)\b/i.test(nm)) return 6.0;
+        if (/\b(bottom|floor|rug|mat|sand|paving|deck|cobble)\b/i.test(nm)) return 6.0;
         if (SHELF_RE.test(nm)) return hasLowSurface ? 0.14 : 1.4;
         if (BENCH_RE.test(nm) || TABLE_RE.test(nm)) return 0.04;
         return 0.3;
       }
       if (LOW_CATS.has(cat)) return FLOOR_RE.test(nm) ? 3.5 : (BENCH_RE.test(nm) ? 0.6 : 0.25);
       if (BOOK_CATS.has(cat)) return FLOOR_RE.test(nm) ? 0.12 : (SHELF_RE.test(nm) ? 3.2 : (TABLE_RE.test(nm) ? 2.4 : 0.9));
-      if (VANITY_CATS.has(cat)) {
-        if (/\b(blanket|towel)\b/i.test(nm)) return 2.2;
-        return FLOOR_RE.test(nm) ? 0.08 : (TABLE_RE.test(nm) || SHELF_RE.test(nm) ? 2.4 : 1.0);
-      }
+      if (VANITY_CATS.has(cat)) return FLOOR_RE.test(nm) ? 0.08 : (TABLE_RE.test(nm) || SHELF_RE.test(nm) ? 2.4 : 1.0);
       if (WARDROBE_CATS.has(cat)) {
         if (/\b(bottom|floor|rug|mat)\b/i.test(nm) && !/\b(blanket|towel|sand)\b/i.test(nm)) return 0.08;
-        if (/\b(wardrobe|shelf|rack|bench|bed|sofa|vanity|table|blanket|towel)\b/i.test(nm)) return 2.8;
+        if (/\b(wardrobe|shelf|rack|bench|bed|sofa|vanity|table|blanket)\b/i.test(nm)) return 2.8;
         return 0.9;
       }
       return 1.0;
@@ -552,65 +507,53 @@
         const restBase = isHang ? 0 : (REST_ROT[it.type] || 0);
         const isFlat = !isStandingBook && (FLAT_LAY_CATS.has(it.cat) || restBase !== 0);
         const isBookStack = !isStandingBook && (it.cat === 'books' || it.cat === 'notebooks');
-        // Bám đúng độ dốc phối cảnh của mặt bàn/kệ + tự động xoay nằm ngang các món vẽ chéo 30°–60° (REST_ROT).
+        // Bám đúng độ dốc phối cảnh của mặt bàn/kệ + tự động xoay nằm ngang các món vẽ chéo 45° (REST_ROT).
         const rot = isHang
-          ? Math.round((r() - 0.5) * 5)
+          ? Math.round((r() - 0.5) * 6)
           : isStandingBook
-            ? Math.round(g.slopeDeg * 0.45 + (r() - 0.5) * 3)
+            ? Math.round(g.slopeDeg * 0.42 + (r() - 0.5) * 4)
             : isBookStack
-              ? Math.round(g.slopeDeg * (g.isShelf ? 0.72 : 0.56) + (r() - 0.5) * (g.isShelf ? 3 : 7))
+              ? Math.round(g.slopeDeg * (g.isShelf ? 0.68 : 0.52) + (r() - 0.5) * (g.isShelf ? 4 : 8))
               : isFlat
-                ? Math.round(restBase + g.slopeDeg * (g.isShelf ? 0.82 : 0.68) + (r() - 0.5) * (g.isShelf ? 4 : 10))
+                ? Math.round(restBase + g.slopeDeg * (g.isShelf ? 0.78 : 0.65) + (r() - 0.5) * (g.isShelf ? 5 : 12))
                 : it.cat === 'shoes'
-                  ? Math.round(g.slopeDeg * 0.62 + (r() - 0.5) * 5)
-                  : Math.round(g.slopeDeg * (g.isShelf ? 0.32 : 0.18) + (r() - 0.5) * (g.isShelf ? 3 : 6));
+                  ? Math.round(g.slopeDeg * 0.55 + (r() - 0.5) * 6)
+                  : Math.round(g.slopeDeg * 0.16 + (r() - 0.5) * (g.isShelf ? 5 : 8));
         const offset = contactOffset(it.type, rot, isHang);
-        // Nén phối cảnh góc nhìn thấp cho đồ nằm phẳng (kể cả món đã xoay ngang REST_ROT nhờ tách rotate/scaleY trong CSS).
-        const flatScale = (isHang || isStandingBook) ? 1
-          : isBookStack ? (g.isShelf ? 0.90 : 0.95)
-          : isFlat ? (g.isShelf ? 0.84 : (g.midY < 960 ? 0.89 : 0.94))
-          : 1;
-        const shelfScale = g.isShelf ? 0.86 : 1.0;
+        const shelfScale = g.isShelf ? 0.88 : 1.0;
         const depthScale = isHang ? 0.96 : (0.78 + 0.24 * clamp((g.midY - 340) / 1060, 0, 1)) * shelfScale;
-        const visH = Math.max(0.35, (offset.y - offset.top) * flatScale);
-        const visW = Math.max(0.45, offset.maxX - offset.minX);
-        const maxByHeadroom = Number.isFinite(surfaceHeadroom[idx]) ? surfaceHeadroom[idx] / visH : Infinity;
-        const maxByWidth = g.isHang ? Infinity : (g.width * (g.isShelf ? 0.82 : 0.88)) / visW;
-        const size = Math.round(Math.max(46, Math.min(baseSize * depthScale, surface.maxSize, maxByHeadroom, maxByWidth)));
-        const baseSink = isHang ? 0 : (g.isShelf || g.isGlass) ? 0.012 : (isFlat || it.cat === 'shoes' ? 0.024 : 0.014);
-        const surfType = isHang ? 'hung' : g.isGlass ? 'on-glass' : g.inShelf ? 'on-shelf' : g.isSoft ? 'on-soft' : '';
-        const shadowW = Math.round(clamp(offset.footW * (g.isSoft ? 1.18 : 1.12), 0.34, 0.92) * 100);
-        const shadowH = g.isSoft ? 14.5 : g.isGlass ? 9.5 : g.isShelf ? 10.5 : 12.2;
+        const size = Math.round(Math.min(baseSize * depthScale, surface.maxSize));
+        // Đồ nằm phẳng 3/4 có mặt đáy rộng lùi sâu hơn vào lòng kệ/bàn; đồ đứng chạm đế sát bề mặt.
+        const sink = isStandingBook ? 0.055 : isBookStack ? (g.isShelf ? 0.085 : 0.115) : isFlat ? (g.isShelf ? 0.115 : 0.145) : (it.cat === 'shoes' ? 0.105 : (g.isShelf ? 0.065 : 0.085));
+        const footY = isHang ? Math.min(-0.18, offset.y + 0.04) : Math.max(0.12, offset.y - sink);
+        // Nén phối cảnh góc nhìn thấp cho đồ nằm phẳng khi xếp trên kệ tủ hẹp hoặc mặt bàn cao (tránh méo cho đồ xoay bù REST_ROT hoặc sách đứng).
+        const flatScale = (isHang || isStandingBook || restBase !== 0) ? 1 : isBookStack ? (g.isShelf ? 0.92 : 0.96) : isFlat ? (g.isShelf ? 0.84 : (g.midY < 960 ? 0.89 : 0.94)) : 1;
         const messySurface = !g.isShelf && !isHang;
         for (let t = 0; t < P.tries; t++) {
-          const [contactX, contactY, frontEdgeY] = sampleContact(surface, size, g, idx, messySurface, t, offset);
-          const maxSink = isHang ? 0 : Math.max(0, (frontEdgeY - contactY - 2) / size * 0.45);
-          const sink = Math.min(baseSink, maxSink);
-          const footY = isHang ? Math.min(-0.18, offset.y + 0.04) : Math.max(0.12, offset.y - sink);
+          const [contactX, contactY] = sampleContact(surface, size, g, idx, messySurface, t);
           const x = contactX - offset.x * size, y = contactY - footY * size;
           let md = 1e9;
           for (let j = 0; j < i; j++) md = Math.min(md, Math.hypot(items[j].x - x, items[j].y - y));
-          const cand = [x, y, contactY, contactX, size, footY, idx, rot, offset.x, isHang, flatScale, g.slopeDeg, g.inShelf, offset.y, shadowW, shadowH, surfType];
-          const topY = y + offset.top * size * flatScale;
-          const visible = (isHang ? (y + size * 0.44 <= safeBottom && contactY >= safeTop) : (contactY <= safeBottom && topY >= safeTop)) &&
-            x + offset.minX * size >= xMin && x + offset.maxX * size <= xMax;
+          const cand = [x, y, contactY, contactX, size, footY, idx, rot, offset.x, isHang, flatScale, g.slopeDeg, g.inShelf];
+          const visible = (isHang ? (y + size * 0.44 <= safeBottom && contactY >= safeTop) : (contactY <= safeBottom && y - size * 0.42 >= safeTop)) &&
+            x - size * 0.42 >= xMin && x + size * 0.42 <= xMax;
           if (!visible) { if (!fallback) fallback = cand; continue; }
           // Kệ tủ: ưu tiên xếp thoáng ngay ngắn theo hàng ngang; bàn/ghế rộng: có khoảng thở rõ mặt bàn, tránh chồng cục đặc kịt.
           const score = messySurface
             ? (md < size * 0.38 ? md - 1000 : (md <= size * 0.96 ? 210 - Math.abs(md - size * 0.64) : 145 - md * 0.10))
-            : (md < size * 0.54 ? md - 900 : md);
+            : (md < size * 0.52 ? md - 900 : md);
           if (score > bestScore) { bestScore = score; best = cand; }
         }
         if (best) region = idx;
       }
       if (!best) { // hiếm: không bề mặt nào còn chỗ — giữ món trong khung nhìn thấy
-        const [x, y, , , size, footY, idx, rot, ox, isHang, flatScale, slopeDeg, inShelf, trueBotY, shadowW, shadowH, surfType] = fallback;
+        const [x, y, , , size, footY, idx, rot, ox, isHang, flatScale, slopeDeg, inShelf] = fallback;
         const cx = clamp(x, xMin + size * 0.42, xMax - size * 0.42);
         const cy = clamp(y, safeTop + size * 0.42, safeBottom - Math.max(0.2, footY) * size);
-        best = [cx, cy, cy + footY * size, cx + ox * size, size, footY, idx, rot, ox, isHang, flatScale, slopeDeg, inShelf, trueBotY, shadowW, shadowH, surfType];
+        best = [cx, cy, cy + footY * size, cx + ox * size, size, footY, idx, rot, ox, isHang, flatScale, slopeDeg, inShelf];
         region = idx;
       }
-      const [x, y, contactY, contactX, size, footY, , rot, ox, isHang, flatScale, slopeDeg, inShelf, trueBotY, shadowW, shadowH, surfType] = best;
+      const [x, y, contactY, contactX, size, footY, , rot, ox, isHang, flatScale, slopeDeg, inShelf] = best;
       surfaceCount[region]++;
       if (isHang) hungCount++;
       it.rot = rot;
@@ -618,16 +561,12 @@
       it.flat = flatScale;
       it.slope = Math.round(slopeDeg * 10) / 10;
       it.inShelf = !!inShelf;
-      it.surfType = surfType;
       it.size = size;
       it.id = i; it.z = i + 1;
       it.x = Math.round(x); it.y = Math.round(y);
-      // (sx, sy): điểm chạm (hoặc điểm móc treo) trong khung vuông không xoay (%). by = đáy thực của đồ để vẽ bóng tiếp xúc khít.
+      // (sx, sy): điểm chạm (hoặc điểm móc treo) trong khung vuông của món (%). game.js neo khung tại đúng điểm này.
       it.sx = Math.round((0.5 + ox) * 1000) / 10;
       it.sy = Math.round((0.5 + footY) * 1000) / 10;
-      it.by = Math.round((0.5 + trueBotY) * 1000) / 10;
-      it.sw = shadowW;
-      it.sh = shadowH;
       // Đồ treo trên thanh ngang tủ phía sau có độ sâu z ưu tiên đứng sau đồ đặt trên mặt bàn/ghế phía trước.
       it.support = { surface: region, x: contactX, y: isHang ? contactY + size * 0.35 : contactY };
       it.ox = it.x; it.oy = it.y; it.oz = it.z;
@@ -677,26 +616,16 @@
       const u=(x+.5)/side-.5, v=(y+.5)/side-.5;
       return {x:u*Math.cos(angle)-v*Math.sin(angle),y:u*Math.sin(angle)+v*Math.cos(angle)};
     });
-    const top = Math.min(0, ...pixels.map((p) => p.y));
-    const bottom = Math.max(0, ...pixels.map((p) => p.y));
-    const minX = Math.min(0, ...pixels.map((p) => p.x));
-    const maxX = Math.max(0, ...pixels.map((p) => p.x));
     if (topAnchor) {
-      const head = pixels.filter((p) => p.y <= top + 1.5 / side);
-      const offset = { x: head.length ? head.reduce((sum, p) => sum + p.x, 0) / head.length : 0, y: top, top, minX, maxX, footW: 0.68 };
+      const top=Math.min(0,...pixels.map(p=>p.y));
+      const head=pixels.filter(p=>p.y<=top+1.5/side);
+      const offset={x:head.length?head.reduce((sum,p)=>sum+p.x,0)/head.length:0,y:top};
       contactCache.set(key, offset);
       return offset;
     }
-    const visH = Math.max(0.1, bottom - top);
-    const band = Math.max(1.5 / side, visH * 0.10);
-    const feet = pixels.filter((p) => p.y >= bottom - band);
-    let footMinX = minX, footMaxX = maxX;
-    if (feet.length) {
-      footMinX = Math.min(...feet.map((p) => p.x));
-      footMaxX = Math.max(...feet.map((p) => p.x));
-    }
-    const footW = clamp(footMaxX - footMinX + 1.5 / side, 0.24, 0.92);
-    const offset = { x: (footMinX + footMaxX) / 2, y: bottom, top, minX, maxX, footW };
+    const bottom=Math.max(0,...pixels.map(p=>p.y));
+    const feet=pixels.filter(p=>p.y>=bottom-1/side);
+    const offset={x:feet.length?feet.reduce((sum,p)=>sum+p.x,0)/feet.length:0,y:bottom};
     contactCache.set(key, offset);
     return offset;
   }

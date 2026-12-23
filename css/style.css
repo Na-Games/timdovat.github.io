@@ -566,18 +566,20 @@ button.ph:active{scale:.96}
 #scene{filter:none}
 #room{background:transparent;filter:var(--scene-filter)}
 .item{filter:none;transition:opacity .18s}
-/* Lớp bóng tiếp xúc 2 tầng ôm sát đáy; xoay và nén phối cảnh đặt lên thẻ HTML bọc (.item-art/.item-rot) thay vì <svg> để tương thích tuyệt đối mọi trình duyệt/WebView */
-.item::before{content:"";position:absolute;left:var(--sx,50%);top:var(--by,88%);width:var(--sw,64%);height:var(--sh,12%);transform:translate(-50%,-68%) rotate(var(--slope,0deg));border-radius:50%;background:radial-gradient(ellipse at 50% 54%,#1c0a02c2 0%,#2a120580 42%,#3a1b0824 72%,transparent 100%);filter:blur(.13cqw);pointer-events:none;z-index:0}
-.item::after{content:"";position:absolute;left:var(--sx,50%);top:var(--by,88%);width:calc(var(--sw,64%) * 1.22);height:calc(var(--sh,12%) * 1.45);transform:translate(-46%,-52%) rotate(var(--slope,0deg));border-radius:50%;background:radial-gradient(ellipse at 48% 52%,#2812054f 0%,#351a0920 55%,transparent 84%);filter:blur(.26cqw);pointer-events:none;z-index:0}
-.item-art{z-index:1;transform-origin:50% var(--sy,86%);transform:scaleY(var(--flat,1));filter:drop-shadow(0 .14cqw .09cqw #1d0a028c)}
+/* Lớp bóng tiếp xúc 2 tầng thực tế: ::before là bóng áp sát chân đế (ambient occlusion), ::after là bóng đổ mềm hướng xuống-phải theo ánh sáng cửa sổ */
+.item::before{content:"";position:absolute;left:var(--sx,50%);top:var(--by,88%);width:var(--sw,64%);height:calc(var(--sh,13%) * 1.15);transform:translate(-50%,-38%) rotate(var(--slope,0deg));border-radius:50%;background:radial-gradient(ellipse at 50% 48%,#1d0b02c8 0%,#2d13058a 40%,#3d1c082c 72%,transparent 100%);filter:blur(.14cqw);pointer-events:none;z-index:0}
+.item::after{content:"";position:absolute;left:var(--sx,50%);top:var(--by,88%);width:calc(var(--sw,64%) * 1.38);height:calc(var(--sh,13%) * 1.85);transform:translate(-40%,-18%) rotate(var(--slope,0deg));border-radius:50%;background:radial-gradient(ellipse at 46% 48%,#2b130566 0%,#3a1d0a2b 52%,transparent 84%);filter:blur(.3cqw);pointer-events:none;z-index:0}
+.item-art{z-index:1;transform-origin:50% var(--sy,86%);transform:scaleY(var(--flat,1));filter:drop-shadow(0 .1cqw .06cqw #1d0a026e)}
 .item-rot{transform-origin:50% 50%;transform:rotate(var(--r,0deg))}
-.item.on-shelf::before{background:radial-gradient(ellipse at 50% 54%,#160701d1 0%,#240f0492 44%,#35170630 74%,transparent 100%)}
-.item.on-shelf .item-art{filter:brightness(.95) contrast(1.03) saturate(1.02) drop-shadow(0 .15cqw .1cqw #1607019e)}
-.item.on-glass::before{background:radial-gradient(ellipse at 50% 54%,#22140c68 0%,#2c1a1030 46%,transparent 78%);filter:blur(.1cqw)}
-.item.on-glass::after{opacity:.38}
-.item.on-glass .item-art{filter:brightness(1.02) drop-shadow(0 .1cqw .07cqw #22140c59)}
-.item.on-soft::before{height:calc(var(--sh,14.5%) * 1.06);background:radial-gradient(ellipse at 50% 54%,#200c02b8 0%,#30150576 48%,#3d1d0928 78%,transparent 100%);filter:blur(.16cqw)}
-.item.on-soft::after{filter:blur(.32cqw)}
+.item.is-flat::before{height:calc(var(--sh,12%) * .88);transform:translate(-50%,-44%) rotate(var(--slope,0deg))}
+.item.is-flat::after{height:calc(var(--sh,12%) * 1.3);transform:translate(-44%,-26%) rotate(var(--slope,0deg));opacity:.78}
+.item.on-shelf::before{background:radial-gradient(ellipse at 50% 48%,#160701d9 0%,#240f049c 44%,#35170636 74%,transparent 100%)}
+.item.on-shelf .item-art{filter:brightness(.91) contrast(1.04) saturate(1.02) drop-shadow(0 .11cqw .07cqw #16070182)}
+.item.on-glass::before{background:radial-gradient(ellipse at 50% 48%,#22140c7a 0%,#2c1a1038 46%,transparent 78%);filter:blur(.1cqw)}
+.item.on-glass::after{opacity:.42}
+.item.on-glass .item-art{filter:brightness(1.03) drop-shadow(0 .08cqw .05cqw #22140c4d)}
+.item.on-soft::before{height:calc(var(--sh,15%) * 1.32);background:radial-gradient(ellipse at 50% 50%,#1f0c02c2 0%,#30150580 48%,#3d1d092e 78%,transparent 100%);filter:blur(.2cqw)}
+.item.on-soft::after{height:calc(var(--sh,15%) * 2.05);filter:blur(.36cqw)}
 .item.hung::before{left:52%;top:55%;width:72%;height:74%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at 50% 50%,#2b170838 0%,#2b170818 52%,transparent 76%);filter:blur(.32cqw)}
 .item.hung::after{content:"";position:absolute;left:var(--sx,50%);top:calc(var(--sy,14%) - 10%);width:22%;height:15%;transform:translate(-50%,-40%);border:.3cqw solid #7a5228;border-bottom:0;border-radius:50% 50% 0 0;background:none;filter:none;box-shadow:inset 0 .18cqw 0 #f6d591;pointer-events:none;z-index:2}
 .item svg,.item image{image-rendering:auto;shape-rendering:geometricPrecision}

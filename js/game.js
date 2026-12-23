@@ -174,7 +174,7 @@
   function mkItem(it, delay) {
     const d = document.createElement('div');
     const surfCls = it.surfType ? ' ' + it.surfType : (it.hung ? ' hung' : (it.inShelf ? ' on-shelf' : ''));
-    d.className = 'item' + surfCls + (delay !== undefined ? ' in' : '');
+    d.className = 'item' + surfCls + (it.isFlat ? ' is-flat' : '') + (delay !== undefined ? ' in' : '');
     d.dataset.id = it.id;
     d.dataset.cat = it.cat;
     d.title = SN.t('c_' + it.cat);

@@ -495,7 +495,7 @@
       if (g) {
         const k = g.dataset.tg;
         audio.sfx('click');
-        d[k] = !d[k]; g.classList.toggle('on', d[k]); store.save();
+        d[k] = !d[k]; if (k === 'assist') d.assistVer = 2; g.classList.toggle('on', d[k]); store.save();
         g.setAttribute('aria-pressed', String(d[k]));
         if (k === 'vibrate' && d[k]) audio.vibrate(40);
         applyTheme(); SN.game.applySettings();

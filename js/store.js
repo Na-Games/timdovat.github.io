@@ -8,8 +8,9 @@
   const KEY = 'snugnook.save.v1';
   const MAX_HEARTS = 5, REGEN = 20 * 60 * 1000;
   const DEFAULT_THEME = 'honey', THEME_VER = 2;
+  const DEFAULT_ASSIST = false, ASSIST_VER = 2;
   const fresh = () => ({
-    lang: 'en', music: 55, sound: 80, vibrate: true, theme: DEFAULT_THEME, themeVer: THEME_VER, assist: true, coveredStrength: 35, timer: true, calm: false, bigTray: false,
+    lang: 'en', music: 55, sound: 80, vibrate: true, theme: DEFAULT_THEME, themeVer: THEME_VER, assist: DEFAULT_ASSIST, assistVer: ASSIST_VER, coveredStrength: 35, timer: true, calm: false, bigTray: false,
     first: true, coins: 120, hearts: MAX_HEARTS, heartTs: 0, unlocked: 1, levels: {},
     boost: { hint: 3, magnet: 2, undo: 3 }, tut: {}, newPhotos: 0,
   });
@@ -24,19 +25,27 @@
         st.d.boost = Object.assign(fresh().boost, raw.boost || {});
         st.d.levels = raw.levels || {};
         st.d.tut = raw.tut || {};
+        let migrated = false;
         // Chuyển các bản lưu cũ (mặc định 'mint' trước đây) sang giao diện mặc định mới ('honey').
         if ((raw.themeVer || 0) < THEME_VER) {
           if (!st.d.theme || st.d.theme === 'mint') st.d.theme = DEFAULT_THEME;
           st.d.themeVer = THEME_VER;
-          st.save();
+          migrated = true;
         }
+        // Chuyển các bản lưu cũ (mặc định bật làm mờ đồ bị che trước đây) sang mặc định tắt mới.
+        if ((raw.assistVer || 0) < ASSIST_VER) {
+          st.d.assist = DEFAULT_ASSIST;
+          st.d.assistVer = ASSIST_VER;
+          migrated = true;
+        }
+        if (migrated) st.save();
       }
     } catch (e) { st.d = fresh(); }
     st.tickHearts();
   };
   st.save = function () { try { localStorage.setItem(KEY, JSON.stringify(st.d)); } catch (e) { /* chế độ riêng tư: bỏ qua */ } };
   st.reset = function () {
-    const keep = { lang: st.d.lang, music: st.d.music, sound: st.d.sound, vibrate: st.d.vibrate, theme: st.d.theme, themeVer: st.d.themeVer, assist: st.d.assist, coveredStrength: st.d.coveredStrength, timer: st.d.timer, calm: st.d.calm, bigTray: st.d.bigTray };
+    const keep = { lang: st.d.lang, music: st.d.music, sound: st.d.sound, vibrate: st.d.vibrate, theme: st.d.theme, themeVer: st.d.themeVer, assist: st.d.assist, assistVer: st.d.assistVer, coveredStrength: st.d.coveredStrength, timer: st.d.timer, calm: st.d.calm, bigTray: st.d.bigTray };
     st.d = Object.assign(fresh(), keep, { first: false });
     st.save();
   };
